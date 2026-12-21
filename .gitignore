@@ -1,0 +1,11 @@
+.DS_Store
+.idea/
+*.iml
+.venv/
+.env
+.env.*
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+*.sqlite3*

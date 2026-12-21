@@ -1,0 +1,39 @@
+@font-face {
+  font-family: "Nunito Sans";
+  src: url("vendor/nunito-sans-5.3.1/nunito-sans-latin-wght-normal.woff2") format("woff2");
+  font-weight: 200 1000;
+  font-display: swap;
+}
+
+body {
+  min-height: 100svh;
+  place-items: center;
+  font-family: "Nunito Sans", sans-serif;
+  background: #fef5e8;
+  color: #103b8b;
+}
+
+.logo {
+  width: clamp(9rem, min(52vw, 32svh), 15rem);
+}
+
+h1 {
+  font-size: clamp(2.2rem, 8vw, 4rem);
+  font-weight: 900;
+  letter-spacing: -.04em;
+}
+
+p { color: #17233b; }
+main span {
+  font-weight: 700;
+  font-size: .95rem;
+  background: #fdd4a2;
+}
+
+main span::before {
+  content: "";
+  width: .6rem;
+  height: .6rem;
+  border-radius: 50%;
+  background: #17664b;
+}
