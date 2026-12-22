@@ -77,6 +77,8 @@ DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
         'NAME': DATABASE_DIR / 'db.sqlite3',
+        # Serialize checks and writes for US-103/105 (last Administrator).
+        'OPTIONS': {'transaction_mode': 'IMMEDIATE'},
     }
 }
 

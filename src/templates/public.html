@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<p class="context">{% if screen == 'register' %}Registratie{% else %}Toegang{% endif %}</p>
+<h1>{% if screen == 'login' %}Inloggen{% elif screen == 'register' %}Account aanmaken{% elif screen == 'request' %}Wachtwoord vergeten?{% elif screen == 'sent' %}Controleer je mailbox{% elif screen == 'reset' %}Nieuw wachtwoord kiezen{% elif screen == 'expired' %}Deze link is ongeldig of verlopen.{% elif screen == 'changed' %}Wachtwoord gewijzigd{% else %}Wachtwoord opnieuw instellen{% endif %}</h1>
+<section>
+{% if notice %}<p role="status" class="notice">{{ notice }}</p>{% endif %}
+{% if screen == 'exchange' %}
+  <form method="post" id="exchange">{% csrf_token %}<input type="hidden" name="token"><button>Link controleren</button></form>
+{% elif screen == 'expired' %}
+  <a href="/recover/">Nieuwe resetlink aanvragen</a>
+{% elif form %}
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% if token %}<input type="hidden" name="token" value="{{ token }}"><input type="hidden" name="save" value="1">{% endif %}
+    {% include "fields.html" %}
+    <button>{% if screen == 'login' %}Inloggen{% elif screen == 'register' %}Account aanmaken{% elif screen == 'request' %}Resetlink versturen{% else %}Wachtwoord opslaan{% endif %}</button>
+  </form>
+{% endif %}
+{% if screen == 'login' %}
+  <div class="actions"><a href="/recover/">Wachtwoord vergeten?</a><a href="/register/">Account aanmaken</a></div>
+{% elif screen != 'exchange' %}
+  <a href="/">{% if user.is_authenticated %}Naar overzicht{% else %}Inloggen{% endif %}</a>
+{% endif %}
+</section>
+{% endblock %}

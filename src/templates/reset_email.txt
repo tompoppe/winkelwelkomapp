@@ -1,0 +1,6 @@
+Wachtwoord opnieuw instellen
+
+Gebruik deze link binnen 24 uur om je wachtwoord opnieuw in te stellen.
+{{ url|safe }}
+
+Heb je dit niet aangevraagd? Negeer dan deze e-mail. Je wachtwoord blijft ongewijzigd.

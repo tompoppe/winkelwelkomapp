@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<p class="context">Beheer</p>
+<h1>{% if queue %}Registraties{% else %}Gebruikers{% endif %}</h1>
+<section>
+{% if queue %}<a href="/users/">Alle gebruikers</a>{% else %}<a href="/registrations/">Registraties beoordelen</a>{% endif %}
+<ul>{% for person in people %}
+<li><a href="{% if queue %}{% url 'review' person.pk %}{% else %}{% url 'manage' person.pk %}{% endif %}">{{ person.name }}</a> · {{ person.get_status_display }}</li>
+{% empty %}<li>Geen openstaande registraties</li>{% endfor %}</ul>
+</section>
+{% endblock %}

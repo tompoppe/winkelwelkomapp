@@ -14,7 +14,7 @@ def test_landing(client):
     assert response.status_code == 200
     html = response.content.decode()
     assert '<html lang="nl-be">' in html
-    assert "Winkel Welkom" in html and "Lokale server actief" in html
+    assert "Winkel Welkom" in html and "Inloggen" in html
     assert '<img src="/static/winkel-welkom.webp" alt="Sociale kruidenier"' in html
     assert 'rel="icon" type="image/webp" href="/static/winkel-welkom.webp"' in html
     assert "https://" not in html and "http://" not in html
@@ -38,13 +38,13 @@ def test_local_accounts(django_user_model):
     users = django_user_model.objects
     for email in ("", "invalid"):
         with pytest.raises(ValidationError):
-            users.create_user(email)
+            users.create_user(email, name="Test")
     email = "test@example.org"
-    user = users.create_user(email)
+    user = users.create_user(email, name="Test")
     assert not user.has_usable_password()
     assert email not in str(user)
     with pytest.raises(IntegrityError), transaction.atomic():
-        users.create_user(email)
+        users.create_user(email, name="Other")
     user.set_password("synthetic-test")
     user.save()
     assert user.password.startswith("argon2$argon2id$")

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<p class="context">Gebruikers</p>
+<h1>{{ target.name }}</h1>
+<section>
+<p>{{ target.get_status_display }}</p>
+<dl><dt>Huidige rollen</dt><dd>{{ roles|join:", "|default:"Geen rollen" }}</dd></dl>
+{% if not operation %}
+{% if approved %}
+  {% for key, title, held in choices %}
+  <div><a href="{% url 'role' target.pk held|yesno:'remove,add' key %}">{{ title }} {% if held %}verwijderen{% else %}toevoegen{% endif %}</a></div>
+  {% endfor %}
+{% elif target.status == "pending" %}<a href="{% url 'review' target.pk %}">Registratie beoordelen</a>{% endif %}
+<div class="actions"><a href="/users/">Alle gebruikers</a><a class="destructive" href="{% url 'remove' target.pk %}">Account verwijderen of anonimiseren</a></div>
+{% else %}
+<h2>{% if operation == "add" %}Nieuwe rol{% else %}Te verwijderen rol{% endif %} · {{ label }}</h2>
+{% if blocked %}
+<p role="alert">Er moet minstens één beheerder blijven. Geef eerst iemand anders de rol Beheerder.</p>
+<button disabled>Rol verwijderen</button>
+{% else %}
+{% if operation == "remove" %}
+  <p>Resterende rollen · {{ remaining|join:", "|default:"Geen rollen" }}</p>
+  {% if target == user %}<p>Je verwijdert de rol {{ label }} van je eigen account. Wil je doorgaan?</p>{% endif %}
+  {% if not remaining %}<p>Het account blijft bestaan. {% if target == user %}Je kunt pas weer inloggen als je een rol krijgt.{% else %}Inloggen kan pas weer na het toekennen van een rol.{% endif %}</p>{% endif %}
+  {% if role == "Volunteer" %}<p>Het vrijwilligersprofiel en alle bestaande toewijzingen blijven behouden. De instellingen worden hersteld zodra de rol opnieuw wordt toegekend.</p>{% endif %}
+  <strong>Toegang vervalt</strong>
+{% else %}
+  {% if not roles %}<p>Met de eerste rol kan deze gebruiker inloggen.</p>{% endif %}
+  {% if first %}<p>Het nieuwe profiel heeft geen maandlimiet. De vrijwilliger kan pas worden ingepland voor een taak als die taak aan het profiel is toegevoegd.</p>{% endif %}
+  <strong>Toegang via deze rol</strong>
+{% endif %}
+<p>{% if role == "Administrator" %}Registraties, accounts en rollen beheren.{% elif role == "Coordinator" %}Vrijwilligers helpen.{% else %}Eigen vrijwilligersprofiel, beschikbaarheid, taken en maandlimieten.{% endif %}
+{% if role != "Administrator" and "Vrijwilliger" not in remaining and "Coördinator" not in remaining %} Planning en vrijwilligers bekijken.{% endif %}</p>
+<form method="post">{% csrf_token %}<input name="preview" type="hidden" value="{{ preview }}">
+{% if operation == "add" %}<button>Rol toevoegen</button>{% else %}<button class="danger">Rol verwijderen</button>{% endif %}</form>
+{% endif %}
+<a href="{% url 'manage' target.pk %}">Annuleren</a>
+{% endif %}
+</section>
+{% endblock %}

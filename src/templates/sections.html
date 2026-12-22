@@ -1,0 +1,14 @@
+<div class="actions">
+{% if assisting %}
+<a href="{% url 'assist' person.pk 'availability' %}">Beschikbaarheid</a>
+<a href="{% url 'assist' person.pk 'tasks' %}">Taken</a>
+<a href="{% url 'assist' person.pk 'limits' %}">Maandlimiet</a>
+<a href="{% url 'assist' person.pk 'planning' %}">Planning</a>
+<a href="{% url 'assist' person.pk 'assignments' %}">Toewijzingen</a>
+{% else %}
+<a href="/personal/availability/">Beschikbaarheid</a>
+<a href="/personal/tasks/">Taken</a>
+<a href="/personal/limits/">Maandlimiet</a>
+<a href="/personal/assignments/">Toewijzingen</a>
+{% endif %}
+</div>

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<p class="context">Registraties</p><h1>Registratie beoordelen</h1>
+<section>
+<dl><dt>Aanvrager</dt><dd>{{ target.name }}</dd><dt>Status</dt><dd>{{ target.get_status_display }}</dd></dl>
+<form method="post" class="actions">{% csrf_token %}
+<button name="decision" value="approve">Registratie goedkeuren</button>
+<button class="danger" name="decision" value="reject">Registratie afwijzen</button>
+<a href="/registrations/">Annuleren</a></form>
+</section>
+{% endblock %}

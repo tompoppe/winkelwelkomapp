@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<p class="context">Gebruikers</p>
+<h1>{% if action == 'anonymise' %}Profiel anonimiseren{% else %}Account verwijderen{% endif %}</h1>
+<section>
+<h2>{{ target.name }}</h2><p>{{ roles|join:", "|default:"Geen rollen" }}</p>
+{% if action == 'blocked' %}
+<p role="alert">Dit is de laatste beheerder. Je kunt dit account niet verwijderen of anonimiseren.</p>
+<a href="{% url 'manage' target.pk %}">Terug</a>
+{% else %}
+<p>{% if action == 'anonymise' %}Dit account heeft toewijzingen. {% endif %}
+{% if target == user %}Je verliest toegang. Je wordt uitgelogd.{% else %}{{ target.name }} verliest toegang.{% endif %}
+{% if action == 'anonymise' %}De naam en het e-mailadres worden vervangen door fictieve gegevens. De toewijzingen blijven bestaan. De oorspronkelijke naam en het e-mailadres blijven gereserveerd.
+{% else %}Alle accountgegevens worden definitief verwijderd. De naam en het e-mailadres komen vrij voor hergebruik.{% endif %}</p>
+<form method="post" class="actions">{% csrf_token %}
+<a autofocus href="{% url 'manage' target.pk %}">Annuleren</a>
+<button name="confirm" value="{{ action }}" class="danger">{% if action == 'anonymise' %}Profiel anonimiseren{% else %}Account verwijderen{% endif %}</button>
+</form>
+{% endif %}
+</section>
+{% endblock %}

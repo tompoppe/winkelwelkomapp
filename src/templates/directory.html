@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Vrijwilligers</h1>
+<section>
+<form role="search">
+<label for="q">Zoeken op naam</label>
+<input id="q" name="q" value="{{ q }}" type="search">
+<div class="actions"><button>Zoeken</button><a href="/volunteers/">Filter wissen</a></div>
+</form>
+<ul>{% for person in people %}
+<li><a {% if focus == person.pk|stringformat:"s" %}autofocus{% endif %} href="{% url 'other' person.pk %}?q={{ q|urlencode }}">{{ person.user.name }}</a></li>
+{% empty %}<li>Geen vrijwilligers gevonden</li>{% endfor %}</ul>
+</section>
+{% endblock %}

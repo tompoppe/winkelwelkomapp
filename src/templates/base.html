@@ -1,0 +1,49 @@
+{% load static i18n %}
+{% get_current_language as language %}
+<!doctype html>
+<html lang="{{ language }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Winkel Welkom</title>
+  <link rel="icon" type="image/webp" href="{% static 'winkel-welkom.webp' %}">
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap-5.3.9/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'landing.css' %}">
+  <script defer src="{% static 'vendor/htmx.org-2.0.11/htmx.min.js' %}"></script>
+  <script defer src="{% static 'app.js' %}"></script>
+</head>
+<body data-access="{{ request.version }}">
+<header>
+  <a class="brand" href="/"><img src="{% static 'winkel-welkom.webp' %}" alt="Sociale kruidenier" width="54"> Winkel Welkom</a>
+  {% if user.is_authenticated %}
+    <details class="account">
+      <summary>{{ user.name }}</summary>
+      <div class="panel">
+        <a href="{% url 'account' %}">Mijn account</a>
+        <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button>Uitloggen</button></form>
+      </div>
+    </details>
+  {% endif %}
+</header>
+<div class="{% if request.grants %}layout{% else %}public{% endif %}">
+{% if request.grants %}
+  <nav aria-label="Hoofdnavigatie">
+    <button id="menu" aria-expanded="false" aria-controls="tabs">Menu</button>
+    <div id="tabs">
+      <a href="/overview/">Overzicht</a>
+      {% if 'personal' in request.grants %}<a href="/profile/">Mijn gegevens</a>{% endif %}
+      {% if 'schedule' in request.grants %}<a href="/planning/">Planning</a>{% endif %}
+      {% if 'directory' in request.grants %}<a href="/volunteers/">Vrijwilligers</a>{% endif %}
+      {% if 'manage_accounts' in request.grants %}<a href="/users/">Beheer</a>{% endif %}
+    </div>
+  </nav>
+{% endif %}
+<main>
+  {% for message in messages %}<p role="status" class="notice">{{ message }}</p>{% endfor %}
+  <div id="busy" role="status" hidden>Even geduld…</div>
+  <div id="offline" role="alert" hidden>Verbinding verbroken. <a href="">Probeer opnieuw</a></div>
+  {% block content %}{% endblock %}
+</main>
+</div>
+</body>
+</html>

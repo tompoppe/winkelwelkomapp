@@ -29,3 +29,21 @@ Sources — US-101, US-102, US-104 AC-03, US-111 and US-112. US-102 retains reje
 Must an account be approved before receiving a role? Which pending or rejected accounts, if any, may request a reset? These decisions affect role assignment, sign-in and reset eligibility.
 
 Decision — The project owner accepted the Q-004 recommendations in this conversation. An Administrator must approve a registration before assigning any role. Only approved accounts may receive a password-reset link, including accounts without a role. Pending and rejected accounts are ineligible. A password reset leaves registration status, roles and access rights unchanged. Sign-in still requires a role under BR-010.
+
+## Q-005 · Epic 1 boundaries · Resolved
+
+Sources — US-110, US-111, UX-109, UX-110 and architecture §3. Which later-epic functions should open from navigation? May the assistance layout also support personal edits, with read-only planning and assignments and scheduling, reporting and configuration screens deferred? This determines routes, forms and tests.
+
+Decision — Project owner reply in the Epic 1 implementation conversation. Use UX-110 for delegated and personal availability, eligibility and limits. Include read-only planning and assignments. Defer scheduling, reports and configuration screens, including the US-109 assignment shortcut.
+
+## Q-006 · Identity comparison · Resolved
+
+Sources — US-101, US-103, US-111, US-112 and domain model, Identity and privacy. Should names and emails ignore surrounding spaces and case while preserving spelling? This affects registration, reservations, login and recovery.
+
+Decision — Project owner reply in the Epic 1 implementation conversation. Trim surrounding spaces and compare names and emails case-insensitively throughout, preserving displayed spelling.
+
+## Q-007 · Retained Volunteer profiles · Resolved
+
+Sources — US-105, US-107 and US-110. Should the directory and assistance include former Volunteers or only current role holders? Existing assignments must retain their links either way.
+
+Decision — Project owner reply in the Epic 1 implementation conversation. Only current Volunteer role holders appear in the directory and assistance. Keep historical assignment links.

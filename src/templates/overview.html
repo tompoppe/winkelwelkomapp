@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<p class="context">Overzicht</p>
+<h1>Welkom, {{ user.name }}</h1>
+<div class="cards">
+{% if 'personal' in request.grants %}
+<section><h2>Mijn gegevens</h2>
+<a href="/profile/">Mijn profiel</a>
+<a href="/personal/availability/">Mijn beschikbaarheid</a>
+<a href="/personal/tasks/">Mijn taken</a>
+<a href="/personal/limits/">Mijn maandlimiet</a>
+<a href="/personal/assignments/">Mijn toewijzingen</a></section>
+{% endif %}
+{% if 'schedule' in request.grants %}
+<section><h2>Planning</h2><a href="/planning/">Planning en toewijzingen bekijken</a></section>
+<section><h2>Vrijwilligers</h2><a href="/volunteers/">Vrijwilligers zoeken{% if 'assist' in request.grants %} en helpen{% endif %}</a>
+{% if 'assist' in request.grants %}<a href="/register/">Account aanmaken</a>{% endif %}</section>
+{% endif %}
+{% if 'manage_accounts' in request.grants %}
+<section><h2>Beheer</h2><a href="/registrations/">Registraties beoordelen</a><a href="/users/">Gebruikers en rollen beheren</a></section>
+{% endif %}
+</div>
+{% endblock %}

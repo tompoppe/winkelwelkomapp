@@ -1,6 +1,6 @@
 # Winkel Welkom
 
-Local development setup for the Dutch-language Django application. Only the startup page is available. See [technical architecture](docs/specs/08%20Technical%20architecture/technical-architecture.md).
+Local development setup for the Dutch-language Django application. Epic 1 covers registration, roles, profiles, assistance, sign-in and password recovery. See [technical architecture](docs/specs/08%20Technical%20architecture/technical-architecture.md).
 
 ## Install on macOS
 
@@ -27,7 +27,23 @@ Open [Winkel Welkom](http://127.0.0.1:8010/). Stop with Ctrl+C. The settings ena
 
 By default, SQLite lives in a sibling folder named after the checkout with `db` appended. For `~/gits/winkelwelkomapp`, the file is `~/gits/winkelwelkomappdb/db.sqlite3`. The Django secret remains in `~/.local/share/winkelwelkom/dev/secret.key`.
 
-To override both locations for a validation run, set `export WINKELWELKOM_DATA_DIR="$HOME/.local/share/winkelwelkom/validation"` before migrating and running. Use a private local directory outside Git and cloud sync. Use synthetic data only. No account is needed for the landing page.
+To override both locations for a validation run, set `export WINKELWELKOM_DATA_DIR="$HOME/.local/share/winkelwelkom/validation"` before migrating and running. Use a private local directory outside Git and cloud sync. Use synthetic data only. Registration and recovery are public. The overview requires approval and an assigned role.
+
+## Initialise Epic 1
+
+Migrations seed the three application roles and the activity and task definitions in [Default provisioning](docs/specs/08%20Technical%20architecture/Default%20provisioning.md) once. A pre-Epic 1 database containing unnamed accounts requires a reviewed name mapping before migration 0004 can proceed. Preserve the Django secret with the database because it protects reservations for anonymised identities.
+
+On a **new** database, create the first application Administrator once. Substitute the authorised name and address for the example below.
+
+```sh
+python src/manage.py bootstrap_admin --name "Test Beheerder" --email beheerder@example.org
+```
+
+Save the generated password privately. The command prints it once and refuses to run when an Administrator already exists. The Administrator can approve registrations under **Beheer → Registraties beoordelen** and then assign roles under **Gebruikers**.
+
+Use **Wachtwoord vergeten?** for recovery. Open the latest local `.eml` in `~/.local/share/winkelwelkom/dev/outbox/` (or `outbox/` under the data override) when using offline delivery. JavaScript transfers the single-use token from the link fragment to the reset form. Links expire after 24 hours. Request a new link after delivery failure.
+
+As agreed in [Q-005 through Q-007](docs/questions.md), planning and assignments are read-only. Scheduling, reporting and configuration screens are deferred. Current Volunteers manage their own data, and Coordinators can assist them through **Vrijwilligers**. Server permissions apply on every request. Open protected tabs check for changes every two seconds and on focus.
 
 ## IntelliJ IDEA
 
@@ -74,7 +90,7 @@ The command sends one message to the specified address. Omitting `--to` sends to
 
 ### Optional application configuration
 
-For ongoing Gmail delivery, provide both `WINKELWELKOM_GMAIL_ADDRESS` and `WINKELWELKOM_GMAIL_APP_PASSWORD` through a private process environment before starting Django. Restart the server after changing them. Keep credentials out of Git, shared run configurations, command arguments and shell history. With both set, Django uses [Gmail SMTP](https://support.google.com/mail/answer/7104828?hl=en) with STARTTLS on port 587 and the authenticated address as sender. Otherwise application mail stays local. Keep the variable names in `settings.py` unchanged. The command prompts for missing credentials. No web workflow currently triggers email.
+For ongoing Gmail delivery, provide both `WINKELWELKOM_GMAIL_ADDRESS` and `WINKELWELKOM_GMAIL_APP_PASSWORD` through a private process environment before starting Django. Restart the server after changing them. Keep credentials out of Git, shared run configurations, command arguments and shell history. With both set, Django uses [Gmail SMTP](https://support.google.com/mail/answer/7104828?hl=en) with STARTTLS on port 587 and the authenticated address as sender. Otherwise application mail stays local. Keep the variable names in `settings.py` unchanged. The command prompts for missing credentials. Password recovery uses the same configured backend.
 
 ## Verify
 
@@ -87,4 +103,4 @@ python src/manage.py migrate --check
 python -m pytest -q
 ```
 
-Pytest uses an isolated SQLite test database. Tests cover the startup page, local assets, Belgian formatting, the Brussels spring clock change, SQLite foreign keys and the initial email-based account model. The remaining functional packages reserve the module names in the architecture for future stories.
+Pytest uses an isolated SQLite test database. Tests cover Epic 1 account flows, provisioning, permissions, session invalidation, recovery, volunteer data, local assets, Belgian formatting and mail delivery behaviour.

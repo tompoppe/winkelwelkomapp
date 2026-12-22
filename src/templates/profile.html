@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{% if other %}Vrijwilligersprofiel{% else %}Mijn profiel{% endif %}</h1>
+<section>
+{% if person %}
+<dl><dt>Naam</dt><dd>{{ person.user.name }}</dd>
+<dt>Inzetbaar voor</dt><dd>{% if tasks_failed %}Niet beschikbaar{% else %}{{ tasks|join:", "|default:"Nog geen taken ingesteld" }}{% endif %}</dd>
+<dt>Maximum per maand</dt><dd>{{ month|date:"F Y" }} · {% if limit_failed %}Niet beschikbaar{% elif limit %}{{ limit.days }} {% if limit.days == 1 %}werkdag{% else %}werkdagen{% endif %}{% else %}Geen maandlimiet{% endif %}</dd></dl>
+{% if other and 'assist' in request.grants %}<a class="primary" href="{% url 'assist' person.pk 'availability' %}">Vrijwilliger helpen</a>{% endif %}
+{% if not other %}{% include 'sections.html' %}{% endif %}
+{% else %}
+<p role="alert">Profiel niet beschikbaar</p><a href="">Probeer opnieuw</a>
+{% endif %}
+{% if other %}<a href="/volunteers/?q={{ q|urlencode }}&amp;focus={{ person.pk }}">Alle vrijwilligers</a>{% else %}<a href="/overview/">Naar overzicht</a>{% endif %}
+</section>
+{% endblock %}
