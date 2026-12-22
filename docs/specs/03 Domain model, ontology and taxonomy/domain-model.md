@@ -41,7 +41,7 @@ erDiagram
     UserAccount ||--o| Volunteer : represents
     UserAccount ||--o| Coordinator : represents
     UserAccount ||--o| Administrator : represents
-    UserAccount }o--|{ Role : has
+    UserAccount }o--o{ Role : has
 
     UserAccount {
         string Email "mandatory; unique across users; login identifier; owner-only"
@@ -372,11 +372,12 @@ Mandatory conceptual account of one person (D, D12, D15).
 | Attribute / relationship | Meaning |
 | --- | --- |
 | Email | Mandatory, unique, format-validated email address used for login; owner-only |
-| Roles | One or more independent roles |
+| Roles | zero or more independent roles |
 | User-type profiles | Applicable Volunteer, Coordinator and/or Administrator profiles |
 
 - Every person has exactly one UserAccount, even if they do not use the application.
-- Every account has at least one role and corresponding user-type profile.
+- Each account has zero or more roles and one corresponding user-type profile per assigned role.
+- New accounts start without a role. An Administrator may remove the last assigned role without deleting the account. While no role is assigned, the application treats the user as blocked for login. Even with valid credentials, it rejects login and displays “Je hebt nog geen profiel. Neem contact op met de beheerder.” Assigning a role lifts this restriction.
 - Each role can be assigned to multiple accounts.
 - A person may hold multiple roles on the same account; none is a prerequisite for another.
 
@@ -411,7 +412,7 @@ A Role grants Permissions — allowed application actions.
 - A Coordinator performs volunteer functions on behalf of any Volunteer using the Coordinator's own account, not the Volunteer’s identity.
 - Volunteers maintain their own eligibility, availability and monthly maximum, and may view other Volunteers’ profiles for eligibility and monthly maximum.
 - Blank permission cells mean No: the permission is not granted by that role. Access is denied unless at least one assigned role grants the requested permission, subject to mandatory constraints. No additional profile fields are specified.
-- Account provisioning, activation/deactivation and handling unused accounts are out of scope for now.
+- Other account provisioning, activation/deactivation and handling unused accounts are out of scope for now.
 
 See [users and roles](../02%20Users%20and%20roles/users-and-roles.md) for the detailed permission model.
 
@@ -426,7 +427,7 @@ config:
 ---
 
 flowchart TD
-    UA["UserAccount — one per person"] -->|"has one or more"| ROLE["Role"]
+    UA["UserAccount — one per person"] -->|"has zero or more"| ROLE["Role"]
     ROLE -->|"grants"| PERM["Permission"]
     ROLE -->|"may be"| VR["Volunteer role"]
     ROLE -->|"may be"| CR["Coordinator role"]
@@ -598,7 +599,7 @@ No remaining open domain-model items. The following details are explicitly defer
 - **Technical design:** Identifier formats, physical data representation (including authentication and logically shared identity values), exact validation/comparison implementation, and general archive/deletion handling. Confirmed non-retroactive configuration removal rules remain in effect.
 - **Development:** Report content and format. Date-range inclusion/boundary details and retention remain unspecified.
 - **User stories:** Detailed interaction and presentation of monthly assignment comparisons; create/reschedule Activity acceptance criteria for duplicate prevention; delete Activity interaction and acceptance criteria (BR-014).
-- **Release scope:** Account provisioning, activation/deactivation and unused-account handling; dedicated configuration GUI.
+- **Release scope:** Other account provisioning, activation/deactivation and unused-account handling; dedicated configuration GUI.
 
 ## Sources and decision history
 

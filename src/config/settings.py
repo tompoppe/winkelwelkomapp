@@ -4,9 +4,13 @@ import secrets
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-DATA_DIR = Path(os.environ.get("WINKELWELKOM_DATA_DIR", Path.home() / ".local/share/winkelwelkom/dev"))
-DATA_DIR.mkdir(mode=0o700, parents=True, exist_ok=True)
-key_file = DATA_DIR / "secret.key"
+data_override = os.environ.get("WINKELWELKOM_DATA_DIR")
+SECRET_DIR = Path(data_override) if data_override else Path.home() / ".local/share/winkelwelkom/dev"
+project = BASE_DIR.parent
+DATABASE_DIR = Path(data_override) if data_override else project.with_name(project.name + "db")
+SECRET_DIR.mkdir(mode=0o700, parents=True, exist_ok=True)
+DATABASE_DIR.mkdir(mode=0o700, parents=True, exist_ok=True)
+key_file = SECRET_DIR / "secret.key"
 if not key_file.exists():
     with key_file.open("x") as stream:
         key_file.chmod(0o600)
@@ -72,7 +76,7 @@ WSGI_APPLICATION = 'config.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': DATA_DIR / 'db.sqlite3',
+        'NAME': DATABASE_DIR / 'db.sqlite3',
     }
 }
 
@@ -120,3 +124,19 @@ STATICFILES_DIRS = [BASE_DIR / 'static']
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+
+# Offline by default. Both environment variables opt this process into Gmail.
+EMAIL_FILE_PATH = SECRET_DIR / "outbox"
+EMAIL_HOST = "smtp.gmail.com"
+EMAIL_PORT = 587
+EMAIL_USE_TLS = True
+EMAIL_TIMEOUT = 15
+EMAIL_HOST_USER = os.environ.get("WINKELWELKOM_GMAIL_ADDRESS", "").strip()
+EMAIL_HOST_PASSWORD = os.environ.get("WINKELWELKOM_GMAIL_APP_PASSWORD", "").replace(" ", "")
+if EMAIL_HOST_USER and EMAIL_HOST_PASSWORD:
+    EMAIL_BACKEND = "config.mail.GmailBackend"
+    DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
+else:
+    EMAIL_BACKEND = "config.mail.LocalOutbox"
+    DEFAULT_FROM_EMAIL = "winkelwelkom@example.invalid"

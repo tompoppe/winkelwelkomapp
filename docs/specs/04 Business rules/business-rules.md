@@ -500,7 +500,7 @@ flowchart TD
 - Assignments reference the Volunteer entity linked to that person's account.
 - Multiple roles share the same account (BR-010).
 - Every account has a mandatory, unique, format-validated login email (BR-013).
-- Account provisioning, activation/deactivation and handling unused accounts are out of scope. Mandatory account linkage is unchanged.
+- Other account provisioning, activation/deactivation and handling unused accounts are out of scope. Mandatory account linkage is unchanged.
 
 #### Assisted volunteer access
 
@@ -540,7 +540,8 @@ flowchart TD
 
 #### Role model
 
-- Each UserAccount has one or more independent roles; no role is a prerequisite for another.
+- New accounts start without a role. An Administrator may remove the last assigned role without deleting the account. While no role is assigned, the application treats the user as blocked for login. Even with valid credentials, it rejects login and displays “Je hebt nog geen profiel. Neem contact op met de beheerder.” Assigning a role lifts this restriction.
+- Each UserAccount has zero or more independent roles; no role is a prerequisite for another.
 - A Coordinator can organise planning, assign Volunteers and act on their behalf without holding the Volunteer role or having a personal Volunteer profile.
 - A Coordinator who is also a Volunteer uses the same account and follows ordinary volunteer assignment rules when participating.
 
@@ -761,7 +762,7 @@ No remaining open domain-model items. The following details are explicitly defer
 - **Planning lifecycle:** Handling of drafts without tasks (BR-002); no additional lifecycle states or override mechanisms specified.
 - **Reports:** Content, format, precise selection boundaries, retention and distribution (BR-011).
 - **User stories:** Detailed monthly assignment comparison interaction and presentation (BR-012); create/reschedule Activity acceptance criteria and Dutch duplicate-activity feedback (BR-002); delete Activity interaction and acceptance criteria (BR-014).
-- **Release scope:** Account provisioning, activation/deactivation, unused-account handling, dedicated configuration GUI and automatic planning generation.
+- **Release scope:** Other account provisioning, activation/deactivation, unused-account handling, dedicated configuration GUI and automatic planning generation.
 - No additional automatic notifications, scheduling algorithms, physical schema or migration rules are introduced.
 
 ## 8. Resolved domain model items

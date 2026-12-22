@@ -13,3 +13,15 @@ Branding decision — In a follow-up to Q-001, the project owner confirmed that 
 Source — Local environment setup request. Which remote URL should be configured?
 
 Decision — The project owner supplied [tompoppe/winkelwelkomapp](https://github.com/tompoppe/winkelwelkomapp) in their reply to Q-002. Following the request for a dedicated push key, this checkout fetches from `https://github.com/tompoppe/winkelwelkomapp.git` and pushes to `git@github.com:tompoppe/winkelwelkomapp.git` via SSH.
+
+## Q-003 · Recovery when email is unavailable · Open
+
+Sources — US-112 AC-02 and AC-05, UX-111, technical architecture sections 5.3 and 6.1, and the project owner's request to demonstrate sending mail via Gmail. US-112 requires an emailed link. Section 5.3 proposes offline recovery without email. The development setup supports a local preview and optional Gmail delivery.
+
+When delivery fails, should the application queue a retry or require a new request? Is an offline recovery procedure still needed? This affects recovery behaviour, expiry and support instructions. The request response must preserve account privacy.
+
+## Q-004 · Registration status and access · Open
+
+Sources — US-101, US-102, US-104 AC-03, US-111 and US-112. US-102 retains rejected accounts and separates approval from role assignment. US-104 allows assigning a first role after registration without specifying an approval check.
+
+Must an account be approved before receiving a role? Which pending or rejected accounts, if any, may request a reset? These decisions affect role assignment, sign-in and reset eligibility.

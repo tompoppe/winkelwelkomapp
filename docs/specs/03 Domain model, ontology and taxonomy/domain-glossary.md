@@ -13,7 +13,7 @@ This glossary establishes the authoritative mapping between English domain termi
 | Volunteer (Volunteer worker) | Vrijwilliger | A person performing tasks in scheduled activities. Every volunteer has one UserAccount, even if they do not personally use the application. |
 | Coordinator (Planning coordinator) | Coördinator | Person who organises volunteer work and manages operational planning. A Coordinator can assign Volunteers and act on behalf of any Volunteer using their own UserAccount without holding the Volunteer role. Only a person with the Volunteer role/profile can participate as a Volunteer. |
 | Administrator (Application administrator) | Beheerder | A person responsible for managing user accounts, access rights and application configuration. |
-| UserAccount (User account) | Gebruikersaccount | The mandatory account of one person, linked to the applicable user types and holding one or more roles. Has one mandatory, unique, format-validated Email used to log in. Required even if the person does not personally use the application. |
+| UserAccount (User account) | Gebruikersaccount | The mandatory account of one person, linked to the applicable user types and holding zero or more roles. Login is blocked whenever the account has no assigned role. Has one mandatory, unique, format-validated Email used to log in. Required even if the person does not personally use the application. |
 | User type (User classification) | Gebruikerstype | Classification of a person as Volunteer, Coordinator or Administrator. One person can have multiple user types linked to the same account. |
 | User-type profile | Gebruikersprofiel | The domain information associated with a particular user type, linked to the person's single UserAccount. This is a conceptual link, not a prescribed separate record. |
 | Role | Rol | An access-control classification granting permissions. A person may hold multiple roles on one account. |
@@ -130,7 +130,7 @@ These translations cover the model's named properties where they are exposed in 
 | StartDate (Report start date) | Begindatum rapport | Calendar start date chosen when generating the planning report. |
 | EndDate (Report end date) | Einddatum rapport | Calendar end date chosen when generating the planning report. |
 | Activities | Activiteiten | The activities listed in a PlanningPublication. |
-| Roles | Rollen | The one or more role assignments on a person's UserAccount. |
+| Roles | Rollen | The zero or more role assignments on a person's UserAccount. |
 | Permissions | Toegangsrechten | The permissions granted by a Role. |
 
 ## Usage conventions
