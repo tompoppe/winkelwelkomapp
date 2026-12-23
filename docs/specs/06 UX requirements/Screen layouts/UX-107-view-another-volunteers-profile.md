@@ -1,6 +1,6 @@
-# UX-107 — Vrijwilligersprofiel
+# UX-107 — Gebruikers zoeken en vrijwilligersprofiel
 
-**User role** — a Volunteer or Coordinator  
+**User role** — any signed-in user for search, Volunteer or Coordinator for Volunteer profile access  
 **Related story** — [US-107](https://docs.google.com/document/d/11qzX4IMJDcRWvC5IEFmMybV2rRs_SLW7/edit?usp=drivesdk&ouid=116132984894844860500&rtpof=true&sd=true) · BR-005, BR-008, BR-010, BR-013
 
 **UX references** — [Epic 1 index](https://drive.google.com/open?id=1EK3uqAU-GP5Vn0u9EJh6AmeP8bGlfyZ-) · [Design system](https://drive.google.com/open?id=1Rkh-aa6VDzCGqO-00MqtU77HzQTazCF9) · [Application layout JPG](https://drive.google.com/open?id=1tsSpAbuVcnd9hZ-gRSp0TLP3ly0isGka)  
@@ -8,15 +8,15 @@
 
 ## User goal
 
-Consult another Volunteer’s profile so that I can check their task eligibility and monthly limit.
+Find any other user by name. When permitted, consult another Volunteer’s profile so that I can check their task eligibility and monthly limit.
 
 ## Entry and exit
 
-Open Vrijwilligers to browse all Volunteers alphabetically by displayed name. Filter by all or part of a name, then select a name to open the read-only profile. Keep login emails private in the directory, search and profile. Return to the results with the filter and keyboard focus preserved.
+Open Gebruikers zoeken to browse all other users alphabetically by displayed name. Filter by all or part of a name. Every signed-in user can search for every other user by full or partial displayed name, regardless of either person’s roles or profile. Results include accounts with no role or Volunteer profile and show names only. Search grants no additional access to profiles, account management or assistance. Keep login emails private in the directory, search and profile. Return to the results with the filter and keyboard focus preserved.
 
 ## Layout and wireframes
 
-Show Vrijwilligers context, then the heading, fields in table order, feedback and actions. Use the signed-in sidebar only after authentication. On narrow screens move navigation into Menu, stack labels above values and expand actions to full width.
+Show Gebruikers zoeken, then the heading, fields in table order, feedback and actions. Use the signed-in sidebar only after authentication. On narrow screens move navigation into Menu, stack labels above values and expand actions to full width.
 
 | View | Wireframe | State |
 | --- | --- | --- |
@@ -28,15 +28,15 @@ Show Vrijwilligers context, then the heading, fields in table order, feedback an
 | Control | Action | Response |
 | --- | --- | --- |
 | Zoeken op naam | Enter or clear text | Filter the alphabetical list by full or partial name. Clearing the filter restores the full list. |
-| Vrijwilligers | Select a name | Open the selected profile and clear the previous person’s details immediately. |
+| Gebruikers zoeken | Browse results | Only Volunteers and Coordinators can open a current Volunteer’s read-only profile. Clear the previous person’s details immediately on selection. Show all other results as names without a profile link. |
 | Naam | Read | Show the selected Volunteer’s name |
 | Inzetbaar voor | Read | List the eligible task types |
 | Maximum per maand | Read | Show the maximum working days for the displayed month and year |
-| Alle vrijwilligers | Activate | Restore the directory search and selection |
+| Alle gebruikers | Activate | Restore the directory search and selection |
 
 ## Screen states
 
-When a filter matches no names, show “Geen vrijwilligers gevonden” and keep the filter available so the viewer can clear it.
+When a filter matches no names, show “Geen gebruikers gevonden” and keep the filter available so the viewer can clear it.
 
 After the profile loads, display each field independently.
 
@@ -66,26 +66,26 @@ Use semantic headings and persistent labels. Follow visual order by keyboard wit
 
 ### AC-02 — Administrator alone
 
-- **Given** the viewer holds only Administrator  
+- **Given** the viewer holds only Administrator and can find a Volunteer by name  
 - **When** they request another Volunteer’s profile  
 - **Then** the application denies access to that profile.
 
-### AC-03 — Find a Volunteer by name
+### AC-03 — Find any other user by name
 
-- **Given** a Volunteer or Coordinator opens Vrijwilligers
+- **Given** any signed-in user, including an Administrator without other roles, opens Gebruikers zoeken
 - **When** they browse the list or filter by all or part of a name
-- **Then** the application lists Volunteers alphabetically by displayed name and keeps matching names in that order. The directory uses names only and never exposes login emails.
+- **Then** the directory lists every matching user except the viewer, alphabetically by displayed name. Include each account once, regardless of roles or profile, including former Volunteers and accounts with no role. Show names only and never expose login emails.
 
 ### AC-04 — Clear a filter with no matches
 
-- **Given** a name filter matches no Volunteers
-- **When** the application shows “Geen vrijwilligers gevonden” and the viewer clears the filter
+- **Given** a name filter matches no other users
+- **When** the application shows “Geen gebruikers gevonden” and the viewer clears the filter
 - **Then** the full alphabetical list reappears.
 
 ### AC-05 — Return to the directory
 
-- **Given** the viewer selects a Volunteer from the filtered list
-- **When** they return from the read-only profile using “Alle vrijwilligers”
+- **Given** a Volunteer or Coordinator selects a current Volunteer from the filtered list
+- **When** they return from the read-only profile using “Alle gebruikers”
 - **Then** the directory restores the filter and returns keyboard focus to the selected Volunteer.
 
 ### AC-06 — Distinguish an empty list from unavailable information

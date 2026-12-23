@@ -47,3 +47,5 @@ Decision — Project owner reply in the Epic 1 implementation conversation. Trim
 Sources — US-105, US-107 and US-110. Should the directory and assistance include former Volunteers or only current role holders? Existing assignments must retain their links either way.
 
 Decision — Project owner reply in the Epic 1 implementation conversation. Only current Volunteer role holders appear in the directory and assistance. Keep historical assignment links.
+
+Update — The project owner revised US-107 on 23 December 2026. Every signed-in user can search all other accounts by name, regardless of roles or profile. This supersedes the directory restriction above. Only current Volunteers remain eligible for assistance. Volunteer profile access, login restrictions and email privacy are unchanged.

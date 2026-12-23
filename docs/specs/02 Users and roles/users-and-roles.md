@@ -94,6 +94,7 @@ Permissions granted by multiple roles are cumulative under the role-based access
 | View own Volunteer profile (at least name, eligibility and monthly maximum) | Yes | Via Volunteer role |  |
 | View own user email | Yes | Yes | Yes |
 | View another user's email | No | No | No |
+| Search all other accounts by full or partial name, including users without a role or profile (names only) | Yes | Yes | Yes |
 | View other Volunteers’ profiles (name, eligibility and monthly maximum; not email) | Yes | Yes |  |
 | View relevant scheduled activities | Yes | Yes |  |
 | Update own availability | Yes | Via Volunteer role |  |

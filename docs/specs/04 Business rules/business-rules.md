@@ -547,6 +547,8 @@ flowchart TD
 
 #### Permissions
 
+Every signed-in user can search for every other user by full or partial displayed name, regardless of either person’s roles or profile. Results include accounts with no role or Volunteer profile and show names only. Search grants no additional access to profiles, account management or assistance.
+
 | Role | Main responsibilities and permissions |
 | --- | --- |
 | Volunteer | Maintain own availability, eligibility and monthly maximum; consult other Volunteers’ eligibility and monthly maximum; read full current planning, including all assignments |

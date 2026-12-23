@@ -23,10 +23,10 @@ def test_us106_107_108(client, person, admin):
     assert client.get(path).status_code == 403
     grant(admin, "Coordinator")
     assert client.get("/profile/").status_code == 403
-    assert "Geen vrijwilligers gevonden" in client.get("/volunteers/?q=xyz").content.decode()
+    assert "Geen gebruikers gevonden" in client.get("/volunteers/?q=xyz").content.decode()
     page = client.get(path + "?q=JO").content.decode()
     assert "0 werkdagen" in page and person.email not in page
-    assert "q=JO&amp;focus=" in page
+    assert f"q=JO&amp;focus={profile.pk}" in page and "Alle gebruikers" in page
     assert "autofocus" in client.get(f"/volunteers/?q=JO&focus={profile.pk}").content.decode()
     revoke(person, "Volunteer")
     assert "Profiel niet beschikbaar" in client.get(path).content.decode()
@@ -94,3 +94,35 @@ def test_us107_independent_fields(client, person, admin, monkeypatch):
     monkeypatch.setattr(type(profile.tasks), "all", fail)
     page = client.get(f"/volunteers/{profile.pk}/").content.decode()
     assert "Niet beschikbaar" in page and "2 werkdagen" in page
+
+
+def test_us107_search_all_accounts(client, person, admin):
+    assert client.get("/volunteers/").url == "/"
+    grant(person, "Volunteer")
+    grant(person, "Coordinator")
+    former = User.objects.create_user("former@example.org", name="zoë", status=User.Status.APPROVED)
+    grant(former, "Volunteer")
+    revoke(former, "Volunteer")
+    pending = User.objects.create_user("pending@example.org", name="Alex")
+    client.force_login(admin)
+    assert "Gebruikers zoeken" in client.get("/overview/").content.decode()
+
+    def results(query=""):
+        response = client.get("/volunteers/", {"q": query})
+        assert response.status_code == 200
+        page = response.content.decode()
+        assert all(user.email not in page for user in (person, former, pending, admin))
+        return page.split("<ul>")[1].split("</ul>")[0]
+
+    assert "Geen gebruikers gevonden" in results("Anna")
+    assert "Geen gebruikers gevonden" in results("example.org")
+    assert "<li>zoë</li>" in results(" ZOË ")
+    listing = results()
+    assert listing.index("Alex") < listing.index("Jos") < listing.index("zoë")
+    assert listing.count("Jos") == 1 and "<a " not in listing
+
+    grant(admin, "Volunteer")
+    listing = results()
+    assert "<li>zoë</li>" in listing and "<li>Alex</li>" in listing
+    assert listing.count("<a ") == 1
+    assert f'/volunteers/{person.volunteer.pk}/?q=oS' in results("oS")

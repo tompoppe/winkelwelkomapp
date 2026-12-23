@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block content %}
-<h1>Vrijwilligers</h1>
+<h1>Gebruikers zoeken</h1>
 <section>
 <form role="search">
 <label for="q">Zoeken op naam</label>
@@ -8,7 +8,7 @@
 <div class="actions"><button>Zoeken</button><a href="/volunteers/">Filter wissen</a></div>
 </form>
 <ul>{% for person in people %}
-<li><a {% if focus == person.pk|stringformat:"s" %}autofocus{% endif %} href="{% url 'other' person.pk %}?q={{ q|urlencode }}">{{ person.user.name }}</a></li>
-{% empty %}<li>Geen vrijwilligers gevonden</li>{% endfor %}</ul>
+<li>{% if person.profile_id %}<a {% if focus == person.profile_id|stringformat:"s" %}autofocus{% endif %} href="{% url 'other' person.profile_id %}?q={{ q|urlencode }}">{{ person.name }}</a>{% else %}{{ person.name }}{% endif %}</li>
+{% empty %}<li>Geen gebruikers gevonden</li>{% endfor %}</ul>
 </section>
 {% endblock %}

@@ -11,6 +11,6 @@
 {% else %}
 <p role="alert">Profiel niet beschikbaar</p><a href="">Probeer opnieuw</a>
 {% endif %}
-{% if other %}<a href="/volunteers/?q={{ q|urlencode }}&amp;focus={{ person.pk }}">Alle vrijwilligers</a>{% else %}<a href="/overview/">Naar overzicht</a>{% endif %}
+{% if other %}<a href="/volunteers/?q={{ q|urlencode }}&amp;focus={{ person.pk }}">Alle gebruikers</a>{% else %}<a href="/overview/">Naar overzicht</a>{% endif %}
 </section>
 {% endblock %}

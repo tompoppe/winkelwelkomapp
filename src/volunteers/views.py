@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.db import DatabaseError
+from django.db.models import OuterRef, Subquery
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -13,18 +14,24 @@ from .models import Volunteer, VolunteerAvailabilityList
 
 
 def current():
-    # Q-007: historical profiles remain linked, outside directory and assistance.
+    # Q-007: historical profiles remain linked, outside profile access and assistance.
     return Volunteer.objects.select_related("user").filter(
         user__is_active=True, user__status=User.Status.APPROVED,
         user__groups__name="Volunteer",
     ).order_by("user__name_key")
 
 
-@protected("directory")
+@protected()
 def directory(request):
     query = request.GET.get("q", "")
+    people = User.objects.exclude(pk=request.user.pk).filter(
+        name_key__contains=identity(query),
+    ).order_by("name_key").values("name")
+    if "directory" in request.grants:
+        profiles = current().filter(user_id=OuterRef("pk")).order_by()
+        people = people.annotate(profile_id=Subquery(profiles.values("pk")))
     return render(request, "directory.html", {
-        "people": current().filter(user__name_key__contains=identity(query)),
+        "people": people,
         "q": query, "focus": request.GET.get("focus"),
     })
 

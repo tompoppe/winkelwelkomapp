@@ -1,18 +1,21 @@
-# US-107 — View another Volunteer’s profile
+# US-107 — Search for other users and view permitted Volunteer profiles
 
 ## User story
+
+As a signed-in user, I want to find any other user by name, regardless of either person’s roles or profile.
 
 As a Volunteer or Coordinator, I want to consult another Volunteer’s profile so that I can check their task eligibility and monthly limit.
 
 ## Description
 
-1. Open Vrijwilligers and browse the alphabetical list or filter it by all or part of a name.
-2. Select a Volunteer to view their name, eligible task types and monthly maximum in a read-only profile.
-3. Choose Alle vrijwilligers to return to the same results.
+1. Open Gebruikers zoeken and browse the alphabetical list or filter it by all or part of a name.
+2. If you hold the Volunteer or Coordinator role, select a current Volunteer to view their name, eligible task types and monthly maximum in a read-only profile.
+3. Choose Alle gebruikers to return to the same results.
 
 ## Preconditions
 
-- A Volunteer profile exists for the person of interest.
+- Search requires sign-in. The person being searched for needs only a user account.
+- Viewing a Volunteer profile requires a viewer with the Volunteer or Coordinator role and a current Volunteer as the selected user.
 
 ## Acceptance criteria
 
@@ -24,26 +27,26 @@ As a Volunteer or Coordinator, I want to consult another Volunteer’s profile s
 
 ### AC-02 — Administrator alone
 
-- **Given** the viewer holds only Administrator  
+- **Given** the viewer holds only Administrator and can find a Volunteer by name  
 - **When** they request another Volunteer’s profile  
 - **Then** the application denies access to that profile.
 
-### AC-03 — Find a Volunteer by name
+### AC-03 — Find any other user by name
 
-- **Given** a Volunteer or Coordinator opens Vrijwilligers
+- **Given** any signed-in user, including an Administrator without other roles, opens Gebruikers zoeken
 - **When** they browse the list or filter by all or part of a name
-- **Then** the application lists Volunteers alphabetically by displayed name and keeps matching names in that order. The directory uses names only and never exposes login emails.
+- **Then** the directory lists every matching user except the viewer, alphabetically by displayed name. Include each account once, regardless of roles or profile, including former Volunteers and accounts with no role. Show names only and never expose login emails.
 
 ### AC-04 — Clear a filter with no matches
 
-- **Given** a name filter matches no Volunteers
-- **When** the application shows “Geen vrijwilligers gevonden” and the viewer clears the filter
+- **Given** a name filter matches no other users
+- **When** the application shows “Geen gebruikers gevonden” and the viewer clears the filter
 - **Then** the full alphabetical list reappears.
 
 ### AC-05 — Return to the directory
 
-- **Given** the viewer selects a Volunteer from the filtered list
-- **When** they return from the read-only profile using “Alle vrijwilligers”
+- **Given** a Volunteer or Coordinator selects a current Volunteer from the filtered list
+- **When** they return from the read-only profile using “Alle gebruikers”
 - **Then** the directory restores the filter and returns keyboard focus to the selected Volunteer.
 
 ### AC-06 — Distinguish an empty list from unavailable information
