@@ -6,7 +6,7 @@ As a Coordinator, I want to perform Volunteer functions using my own account so 
 
 ## Description
 
-1. Select the Volunteer by name in Vrijwilligers. A Coordinator may assist any Volunteer, including one who signs in regularly.
+1. Select the Volunteer by name in Vrijwilligers. A Coordinator may assist only a current Volunteer with a non-anonymised account, whether or not the Volunteer signs in regularly.
 2. Check the Volunteer’s name on each screen. The Coordinator remains signed in under their own name in the account menu.
 3. Edit the Volunteer’s availability, task eligibility or monthly limits, or view their planning and assignments.
 4. Save changes for the selected Volunteer. Choose Stoppen to return to the directory.
@@ -15,7 +15,7 @@ In the first release, the application keeps current values only. It maintains no
 
 ## Preconditions
 
-- The Coordinator and target Volunteer each have their own account.
+- The Coordinator and target Volunteer each have their own account. The selected person must still hold the Volunteer role and have a non-anonymised account when assistance starts and when changes are saved.
 
 ## Acceptance criteria
 
@@ -54,6 +54,12 @@ In the first release, the application keeps current values only. It maintains no
 - **Given** a Coordinator is assisting a Volunteer
 - **When** the Coordinator switches to another Volunteer or selects Stoppen
 - **Then** switching updates the visible name and loads the newly selected Volunteer’s data. Stopping clears the selection and returns to Vrijwilligers. Neither action transfers edits between Volunteers or changes the signed-in account.
+
+### AC-07 — Restrict assistance to current Volunteers
+
+- **Given** a Volunteer loses the Volunteer role or their account is anonymised
+- **When** a Coordinator selects someone to assist or tries to save changes from an earlier selection
+- **Then** the person is unavailable for assistance and the application rejects the save without changing data. Role removal alone leaves the profile readable under US-107. Anonymisation hides the account from all user lists and blocks profile access.
 
 ## Related specifications
 

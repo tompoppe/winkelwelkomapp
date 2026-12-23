@@ -6,13 +6,13 @@ As an Administrator, I want to assign a role to an existing account so that the 
 
 ## Description
 
-1. Select an existing account by name. Administrators may select their own account to add Volunteer or Coordinator.
+1. Select a non-anonymised account by name. Administrators may select their own account to add Volunteer or Coordinator.
 2. Choose a role the account does not yet have and apply it. The available roles are Volunteer, Coordinator and Administrator.
 3. When the application creates a Volunteer profile for the first time, it uses the account’s name and requires no additional input. The profile starts with no eligible tasks and no monthly limit.
 
 ## Preconditions
 
-- The person has a UserAccount and lacks the selected role.
+- The person has a non-anonymised UserAccount and lacks the selected role.
 
 ## Acceptance criteria
 
@@ -51,6 +51,12 @@ As an Administrator, I want to assign a role to an existing account so that the 
 - **Given** a new Volunteer profile has no eligible tasks and no monthly maximum
 - **When** a Coordinator tries to assign the Volunteer to a task
 - **Then** the application blocks the assignment until the Volunteer is eligible for that task (BR-005). An unset monthly maximum imposes no limit on working days (BR-008).
+
+### AC-07 — Exclude anonymised accounts from role assignment
+
+- **Given** an account has been anonymised under US-103
+- **When** an Administrator searches for it or tries to assign a role through an earlier selection
+- **Then** the account is absent from the list under both its original and dummy names. The application refuses the assignment and leaves the account unchanged.
 
 ## Related specifications
 

@@ -6,11 +6,11 @@ As an Administrator, I want to remove a role from a user account so that access 
 
 ## Description
 
-1. Select an account, including your own, and choose one of its current roles.
+1. Select a non-anonymised account, including your own, and choose one of its current roles.
 2. Review the remaining roles and the permissions the person will lose. If the account will have no roles, explain that login will be blocked until a role is added.
 3. Confirm the change or cancel. The application must always retain at least one Administrator, regardless of how many other roles the selected account holds.
 
-Removing a role preserves the account, its linked profile and all existing assignments. Adding the role again restores the saved settings. The initial defaults in US-104 apply only when the Volunteer profile is first created.
+Removing a role preserves the account, its linked profile and all existing assignments. Removing a role leaves retained profiles visible to other signed-in users under US-107. Anonymisation under US-103 hides the account from user lists and blocks profile access. Adding the role again restores the saved settings. The initial defaults in US-104 apply only when the Volunteer profile is first created.
 
 ## Preconditions
 
@@ -60,6 +60,12 @@ Removing a role preserves the account, its linked profile and all existing assig
 - **Given** an Administrator is reviewing a proposed removal on their own or another account
 - **When** the Administrator cancels
 - **Then** roles, permissions, profile settings and assignments remain unchanged.
+
+### AC-08 — Keep retained profiles visible after role removal
+
+- **Given** an Administrator removes a role, even the account’s last role, without anonymising the account
+- **When** another signed-in user searches for the person
+- **Then** the account remains listed and each retained profile remains readable under US-107. If the account is later anonymised, it disappears from user lists and its profiles can no longer be opened.
 
 ## Related specifications
 

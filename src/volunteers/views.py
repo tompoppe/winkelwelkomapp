@@ -1,53 +1,86 @@
 from django.contrib import messages
 from django.db import DatabaseError
-from django.db.models import OuterRef, Subquery
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.formats import date_format
 
 from accounts.access import protected
+from accounts.copy import ROLES
 from accounts.models import User, identity
+from accounts.roles import PROFILES
 from activities.models import Activity
 from .forms import FORMS, SAVED
 from .models import Volunteer, VolunteerAvailabilityList
 
 
 def current():
-    # Q-007: historical profiles remain linked, outside profile access and assistance.
+    # Only personal work and assistance require a current Volunteer role.
     return Volunteer.objects.select_related("user").filter(
         user__is_active=True, user__status=User.Status.APPROVED,
         user__groups__name="Volunteer",
     ).order_by("user__name_key")
 
 
-@protected()
+def focus_key(role, pk):
+    # Preserve existing Volunteer return links. Profile tables can share a PK.
+    return str(pk) if role == "Volunteer" else f"{role.lower()}-{pk}"
+
+
+@protected("directory")
 def directory(request):
     query = request.GET.get("q", "")
-    people = User.objects.exclude(pk=request.user.pk).filter(
-        name_key__contains=identity(query),
-    ).order_by("name_key").values("name")
-    if "directory" in request.grants:
-        profiles = current().filter(user_id=OuterRef("pk")).order_by()
-        people = people.annotate(profile_id=Subquery(profiles.values("pk")))
+    # Q-008: join the stored profiles, including those without a current role.
+    people = User.objects.filter(
+        is_active=True, name_key__contains=identity(query),
+    ).exclude(pk=request.user.pk).order_by("name_key").values(
+        "name", "volunteer", "coordinator", "administrator",
+    )
+    for person in people:
+        person["profiles"] = []
+        for role in PROFILES:
+            pk = person[role.lower()]
+            if pk is not None:
+                route = "other" if role == "Volunteer" else role.lower()
+                person["profiles"].append({
+                    "label": ROLES[role], "url": reverse(route, args=[pk]),
+                    "focus": focus_key(role, pk),
+                })
     return render(request, "directory.html", {
-        "people": people,
-        "q": query, "focus": request.GET.get("focus"),
+        "people": people, "q": query, "focus": request.GET.get("focus"),
     })
 
 
 @protected("directory")
-def profile(request, pk=None):
+def profile(request, pk=None, role="Volunteer"):
     """US-106/107: an unavailable field is different from an empty value."""
     if pk is None and "personal" not in request.grants:
         return render(request, "denied.html", status=403)
-    context = {"other": pk is not None, "q": request.GET.get("q", ""),
-               "month": timezone.localdate().replace(day=1)}
+    context = {
+        "other": pk is not None, "q": request.GET.get("q", ""),
+        "focus": focus_key(role, pk), "label": ROLES[role],
+        "volunteer": role == "Volunteer",
+    }
+    model = PROFILES[role]
     try:
-        person = current().get(pk=pk) if pk else current().get(user=request.user)
-    except (DatabaseError, Volunteer.DoesNotExist):
-        return render(request, "profile.html", context)
+        if pk is None:
+            person = current().get(user=request.user)
+        else:
+            person = model.objects.select_related("user").exclude(user=request.user).get(
+                pk=pk, user__is_active=True,
+            )
+    except model.DoesNotExist:
+        return render(request, "profile.html", context, status=404)
+    except DatabaseError:
+        return render(request, "profile.html", context, status=503)
     context["person"] = person
+    if role != "Volunteer":
+        return render(request, "profile.html", context)
+    context["can_assist"] = (
+        pk is not None and "assist" in request.grants and current().filter(pk=pk).exists()
+    )
+    context["month"] = timezone.localdate().replace(day=1)
     try:
         context["tasks"] = list(person.tasks.all())
     except DatabaseError:

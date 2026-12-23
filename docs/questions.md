@@ -49,3 +49,13 @@ Sources — US-105, US-107 and US-110. Should the directory and assistance inclu
 Decision — Project owner reply in the Epic 1 implementation conversation. Only current Volunteer role holders appear in the directory and assistance. Keep historical assignment links.
 
 Update — The project owner revised US-107 on 23 December 2026. Every signed-in user can search all other accounts by name, regardless of roles or profile. This supersedes the directory restriction above. Only current Volunteers remain eligible for assistance. Volunteer profile access, login restrictions and email privacy are unchanged.
+
+Further update — Revised BR-010, US-103 AC-05, US-105 AC-08, US-107 AC-01–03 and US-110 AC-07 supersede the earlier profile access rule. Every signed-in user can find every other non-anonymised account and read each existing profile, including retained profiles. Anonymised accounts are excluded from user lists and profile access. Assistance remains limited to current Volunteers with non-anonymised accounts.
+
+## Q-008 · Selecting multiple profiles · Resolved
+
+Sources — US-107 AC-03 and AC-05, UX-107 Interactions and the domain model’s UserAccount profiles. Each account appears once by name only, yet each existing profile must be reachable. All profiles share the same displayed name.
+
+When one account has multiple current or retained profiles, how should viewers distinguish and select them while keeping results names-only? The interaction, accessible link labels and keyboard navigation tests depend on this decision.
+
+Decision — Project owner reply during US-107 validation. Show the account name once and list each existing profile as a separate link, separated by a comma and a space as on the detail screen. Include retained profiles. This qualifies the names-only rule in US-107 and UX-107. Accounts without profiles still show only the name.

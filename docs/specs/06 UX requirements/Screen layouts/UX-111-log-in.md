@@ -27,7 +27,7 @@ Show Toegang context, then the heading, fields in table order, feedback and acti
 
 [UX-109 screen layout](https://drive.google.com/open?id=1-8-G5ZfShMSNXtAPzmZkPSeMl0aDqEoy) · [Desktop JPG](https://drive.google.com/open?id=1ZP5zgK6drAHmnbbByMnWCDDZbjR0dWZA) · [Mobile JPG](https://drive.google.com/open?id=18RHwEz5A_raRDLOguNZG5lsrd_eke8AK)
 
-Open Overzicht and follow the task tabs defined in UX-109. Hide empty tabs and show each permitted function once. A Volunteer who also holds the Coordinator role can open personal availability and assign Volunteers from the same page. Account administration requires the Administrator role.
+Open Overzicht and follow the task tabs defined in UX-109. Every signed-in user can open Gebruikers zoeken to find other non-anonymised users and view their profiles read-only (US-107). Only Coordinators can assist current Volunteers with non-anonymised accounts (US-110). Hide empty tabs and show each permitted function once. A Volunteer who also holds the Coordinator role can open personal availability and assign Volunteers from the same page. Account administration requires the Administrator role.
 
 ## Interactions
 
@@ -100,3 +100,9 @@ Use semantic headings and persistent labels. Follow visual order by keyboard wit
 - **Given** a signed-in user loses their last role
 - **When** the role removal is saved
 - **Then** the application immediately ends the user’s active sessions, clears protected content and returns the user to Inloggen. A subsequent login with valid credentials follows AC-03.
+
+### AC-09 — Give every signed-in user directory access
+
+- **Given** a user signs in with any role or combination of roles, including Administrator alone
+- **When** they open Vrijwilligers and choose Gebruikers zoeken
+- **Then** they can find every other non-anonymised account and open each existing profile read-only under US-107. Anonymised users never appear, and direct links to their profiles reveal no details.

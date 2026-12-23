@@ -70,7 +70,7 @@ class User(AbstractBaseUser, PermissionsMixin):
         permissions = [
             ("manage_accounts", "Manage registrations, roles and accounts"),
             ("personal", "Use personal volunteer functions"),
-            ("directory", "View volunteer profiles"),
+            ("directory", "View user profiles"),
             ("assist", "Assist a volunteer"),
             ("schedule", "View planning and assignments"),
         ]

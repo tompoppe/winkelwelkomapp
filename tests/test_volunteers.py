@@ -20,7 +20,9 @@ def test_us106_107_108(client, person, admin):
     assert "0 werkdagen" in client.get("/profile/").content.decode()
     client.force_login(admin)
     path = f"/volunteers/{profile.pk}/"
-    assert client.get(path).status_code == 403
+    page = client.get(path).content.decode()
+    assert "0 werkdagen" in page and "Vrijwilliger helpen" not in page
+    assert client.get("/profile/").status_code == 403
     grant(admin, "Coordinator")
     assert client.get("/profile/").status_code == 403
     assert "Geen gebruikers gevonden" in client.get("/volunteers/?q=xyz").content.decode()
@@ -29,7 +31,10 @@ def test_us106_107_108(client, person, admin):
     assert f"q=JO&amp;focus={profile.pk}" in page and "Alle gebruikers" in page
     assert "autofocus" in client.get(f"/volunteers/?q=JO&focus={profile.pk}").content.decode()
     revoke(person, "Volunteer")
-    assert "Profiel niet beschikbaar" in client.get(path).content.decode()
+    page = client.get(path).content.decode()
+    assert "0 werkdagen" in page and "Vrijwilliger helpen" not in page
+    assert client.post(f"/assist/{profile.pk}/limits/", {"month": "2026-05", "days": 7}).status_code == 404
+    assert profile.availability.limits.get().days == 0
     assert client.get(f"/assist/{profile.pk}/tasks/").status_code == 404
 
 
@@ -105,24 +110,68 @@ def test_us107_search_all_accounts(client, person, admin):
     revoke(former, "Volunteer")
     pending = User.objects.create_user("pending@example.org", name="Alex")
     client.force_login(admin)
-    assert "Gebruikers zoeken" in client.get("/overview/").content.decode()
+    overview = client.get("/overview/").content.decode()
+    assert "Gebruikers zoeken" in overview and "Vrijwilligers" in overview
 
     def results(query=""):
         response = client.get("/volunteers/", {"q": query})
         assert response.status_code == 200
         page = response.content.decode()
         assert all(user.email not in page for user in (person, former, pending, admin))
-        return page.split("<ul>")[1].split("</ul>")[0]
+        return " ".join(page.split("<ul>")[1].split("</ul>")[0].split())
 
     assert "Geen gebruikers gevonden" in results("Anna")
     assert "Geen gebruikers gevonden" in results("example.org")
-    assert "<li>zoë</li>" in results(" ZOË ")
+    assert f"/volunteers/{former.volunteer.pk}/" in results(" ZOË ")
     listing = results()
     assert listing.index("Alex") < listing.index("Jos") < listing.index("zoë")
-    assert listing.count("Jos") == 1 and "<a " not in listing
-
-    grant(admin, "Volunteer")
-    listing = results()
-    assert "<li>zoë</li>" in listing and "<li>Alex</li>" in listing
-    assert listing.count("<a ") == 1
+    assert ">Alex</span> </li>" in listing
+    assert listing.count("Jos") == 1 and listing.count("<a ") == 3
+    assert ">Vrijwilliger</a>, <a " in listing
+    assert ">Coördinator</a>" in listing
     assert f'/volunteers/{person.volunteer.pk}/?q=oS' in results("oS")
+
+
+@pytest.mark.parametrize("role", ["Volunteer", "Coordinator", "Administrator"])
+def test_us107_profile_links(client, person, admin, role):
+    grant(person, role)
+    grant(admin, "Coordinator")
+    revoke(admin, "Coordinator")
+    client.force_login(person)
+    for kind, label in [("coordinator", "Coördinator"), ("administrator", "Beheerder")]:
+        pk = getattr(admin, kind).pk
+        path = f"/volunteers/{kind}/{pk}/?q=Ann"
+        page = client.get("/volunteers/?q=Ann").content.decode()
+        assert f'href="{path}">{label}</a>' in page
+        detail = client.get(path).content.decode()
+        assert "Anna" in detail and label in detail and admin.email not in detail
+        assert "Inzetbaar voor" not in detail and "Maximum per maand" not in detail
+        assert "Vrijwilliger helpen" not in detail
+        focus = f"{kind}-{pk}"
+        assert f"q=Ann&amp;focus={focus}" in detail
+        listing = client.get(f"/volunteers/?q=Ann&focus={focus}").content.decode()
+        assert listing.count("autofocus") == 1 and f'autofocus href="{path}"' in listing
+
+
+def test_us107_anonymised_profiles(client, person, admin, task):
+    grant(person, "Volunteer")
+    grant(person, "Coordinator")
+    grant(admin, "Coordinator")
+    profile = person.volunteer
+    profile.tasks.add(task.definition)
+    Assignment.objects.create(volunteer=profile, task=task)
+    client.force_login(admin)
+    path = f"/volunteers/{profile.pk}/"
+    assert "Vrijwilliger helpen" in client.get(path).content.decode()
+    client.post(f"/users/{person.pk}/delete/", {"confirm": "anonymise"})
+    person.refresh_from_db()
+    assert not person.is_active
+    for query in ("", "Jos", person.name):
+        assert "Geen gebruikers gevonden" in client.get("/volunteers/", {"q": query}).content.decode()
+    for url in (path, f"/volunteers/coordinator/{person.coordinator.pk}/"):
+        response = client.get(url)
+        assert response.status_code == 404
+        assert "Profiel niet beschikbaar" in response.content.decode()
+        assert person.name not in response.content.decode()
+    assert client.post(f"/assist/{profile.pk}/tasks/", {}).status_code == 404
+    assert profile.tasks.get() == task.definition

@@ -12,7 +12,7 @@ Remove a role from a user account so that access reflects the duties the person 
 
 ## Entry and exit
 
-Select an account in Gebruikers, including your own. Choose a current role and preview which roles will remain and which permissions will be lost. Require explicit confirmation. Annuleren leaves the account unchanged.
+Select a non-anonymised account in Gebruikers, including your own. Choose a current role and preview which roles will remain and which permissions will be lost. Require explicit confirmation. Annuleren leaves the account unchanged.
 
 ## Layout and wireframes
 
@@ -34,6 +34,8 @@ Show Gebruikers context, then the heading, fields in table order, feedback and a
 | Annuleren | Activate | Leave without submitting |
 
 ## Screen states
+
+Removing a role leaves retained profiles visible to other signed-in users under US-107. Anonymisation under US-103 hides the account from user lists and blocks profile access.
 
 Hide the removal action for an account with no roles. For a selected role, show the applicable messages below. A blocked removal takes precedence over all confirmation messages.
 
@@ -97,3 +99,9 @@ Use semantic headings and persistent labels. Follow visual order by keyboard wit
 - **Given** an Administrator is reviewing a proposed removal on their own or another account
 - **When** the Administrator cancels
 - **Then** roles, permissions, profile settings and assignments remain unchanged.
+
+### AC-08 — Keep retained profiles visible after role removal
+
+- **Given** an Administrator removes a role, even the account’s last role, without anonymising the account
+- **When** another signed-in user searches for the person
+- **Then** the account remains listed and each retained profile remains readable under US-107. If the account is later anonymised, it disappears from user lists and its profiles can no longer be opened.

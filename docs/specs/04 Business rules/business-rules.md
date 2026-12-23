@@ -547,7 +547,7 @@ flowchart TD
 
 #### Permissions
 
-Every signed-in user can search for every other user by full or partial displayed name, regardless of either person’s roles or profile. Results include accounts with no role or Volunteer profile and show names only. Search grants no additional access to profiles, account management or assistance.
+Every signed-in user can find every other non-anonymised account by full or partial displayed name and view all existing profiles read-only, regardless of either person’s roles. Include accounts without roles or profiles. Show names only in results and keep login emails private. Never list anonymised former users or allow anyone to open their profiles, even by direct link. Viewing a profile grants no account management or assistance permissions.
 
 | Role | Main responsibilities and permissions |
 | --- | --- |

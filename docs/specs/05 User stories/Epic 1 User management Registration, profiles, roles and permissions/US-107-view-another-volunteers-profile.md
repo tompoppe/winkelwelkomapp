@@ -1,41 +1,39 @@
-# US-107 — Search for other users and view permitted Volunteer profiles
+# US-107 — Find users and view their profiles
 
 ## User story
 
-As a signed-in user, I want to find any other user by name, regardless of either person’s roles or profile.
-
-As a Volunteer or Coordinator, I want to consult another Volunteer’s profile so that I can check their task eligibility and monthly limit.
+As a signed-in user, I want to find other users by name and view their profiles so I can check task eligibility and monthly limits where applicable.
 
 ## Description
 
 1. Open Gebruikers zoeken and browse the alphabetical list or filter it by all or part of a name.
-2. If you hold the Volunteer or Coordinator role, select a current Volunteer to view their name, eligible task types and monthly maximum in a read-only profile.
+2. Select any listed profile to view it read-only. Accounts without a profile appear by name only.
 3. Choose Alle gebruikers to return to the same results.
 
 ## Preconditions
 
-- Search requires sign-in. The person being searched for needs only a user account.
-- Viewing a Volunteer profile requires a viewer with the Volunteer or Coordinator role and a current Volunteer as the selected user.
+- The viewer is signed in.
+- Anonymised former users are excluded from all user lists and profile access. Removing a role alone does not anonymise an account.
 
 ## Acceptance criteria
 
-### AC-01 — View another Volunteer’s profile
+### AC-01 — View any existing profile
 
-- **Given** the viewer holds either Volunteer or Coordinator  
-- **When** they consult another Volunteer’s profile  
-- **Then** they see the name, eligible task types and maximum working days per month without the person’s email.
+- **Given** a signed-in user, including an Administrator with no other role
+- **When** they open any profile of another non-anonymised user, regardless of that person’s roles
+- **Then** they see the user’s name in a read-only view. Volunteer profiles also show eligible task types and maximum working days per month. Login emails remain private.
 
-### AC-02 — Administrator alone
+### AC-02 — Exclude anonymised former users
 
-- **Given** the viewer holds only Administrator and can find a Volunteer by name  
-- **When** they request another Volunteer’s profile  
-- **Then** the application denies access to that profile.
+- **Given** an account has been anonymised under US-103
+- **When** any user browses a user list, searches by original or dummy name, or requests the profile through a saved link or an earlier result
+- **Then** the former user never appears in the list or results. The application denies profile access and clears any previously displayed details.
 
-### AC-03 — Find any other user by name
+### AC-03 — Find other users by name
 
-- **Given** any signed-in user, including an Administrator without other roles, opens Gebruikers zoeken
-- **When** they browse the list or filter by all or part of a name
-- **Then** the directory lists every matching user except the viewer, alphabetically by displayed name. Include each account once, regardless of roles or profile, including former Volunteers and accounts with no role. Show names only and never expose login emails.
+- **Given** any signed-in user opens Gebruikers zoeken
+- **When** they browse or filter by all or part of a name
+- **Then** show each matching non-anonymised account except the viewer once, alphabetically by displayed name. Include users who lost the Volunteer role and accounts without roles or profiles. Show names only and link to each existing profile.
 
 ### AC-04 — Clear a filter with no matches
 
@@ -45,13 +43,13 @@ As a Volunteer or Coordinator, I want to consult another Volunteer’s profile s
 
 ### AC-05 — Return to the directory
 
-- **Given** a Volunteer or Coordinator selects a current Volunteer from the filtered list
+- **Given** a signed-in user selects a profile from the filtered list
 - **When** they return from the read-only profile using “Alle gebruikers”
-- **Then** the directory restores the filter and returns keyboard focus to the selected Volunteer.
+- **Then** the directory restores the filter and returns keyboard focus to the selected user.
 
 ### AC-06 — Distinguish an empty list from unavailable information
 
-- **Given** the selected profile has loaded
+- **Given** the selected Volunteer profile has loaded
 - **When** the application displays the profile fields
 - **Then** a confirmed empty list under “Inzetbaar voor” shows “Nog geen taken ingesteld”. If the application cannot retrieve the task list or monthly maximum, only the affected field shows “Niet beschikbaar”. Other available values remain visible.
 
@@ -63,7 +61,7 @@ As a Volunteer or Coordinator, I want to consult another Volunteer’s profile s
 
 ### AC-08 — Handle an unavailable profile
 
-- **Given** the viewer selects another Volunteer
+- **Given** the viewer selects an existing profile
 - **When** the application cannot load the selected profile
 - **Then** it shows “Profiel niet beschikbaar” and offers “Probeer opnieuw”. No details from the previous profile remain visible.
 

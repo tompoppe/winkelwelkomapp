@@ -23,7 +23,7 @@ Group navigation by task in the order below. Show only permitted functions and h
 | Overzicht | Shared starting page with a summary of the user’s available tasks |
 | Mijn gegevens | The Volunteer’s own profile, availability, task eligibility and monthly limits |
 | Planning | View the schedule and assignments. Coordinators can also manage activities, staffing and assignments and generate reports. |
-| Vrijwilligers | Browse the directory and view Volunteer profiles. Coordinators can also assist a selected Volunteer. |
+| Vrijwilligers | Every signed-in user can open Gebruikers zoeken to find other non-anonymised users and view their profiles read-only (US-107). Only Coordinators can assist current Volunteers with non-anonymised accounts (US-110). |
 | Beheer | Manage registrations, accounts, roles, activity and task definitions and staffing defaults |
 
 ## Layout and wireframes
@@ -42,7 +42,7 @@ Show Overzicht context, then the heading, fields in table order, feedback and ac
 | Mijn beschikbaarheid | Open authorised destination | Open the selected function |
 | Vrijwilligers inplannen | Open authorised destination | Open the selected function |
 | Mijn profiel | Open authorised destination | Open the selected function |
-| Vrijwilligers | Open authorised destination | Open the selected function |
+| Vrijwilligers | Choose Gebruikers zoeken | Open the directory for any signed-in user (UX-107) |
 | Mijn account | Activate | Open the signed-in owner’s account details |
 
 ## Screen states
@@ -90,5 +90,11 @@ For the illustrated Volunteer and Coordinator account, show Overzicht, Mijn gege
 - **Given** a signed-in user loses their last role
 - **When** the role removal is saved
 - **Then** the application immediately ends the user’s active sessions, clears protected content and returns the user to Inloggen. A subsequent login with valid credentials follows AC-03.
+
+### AC-09 — Give every signed-in user directory access
+
+- **Given** a user signs in with any role or combination of roles, including Administrator alone
+- **When** they open Vrijwilligers and choose Gebruikers zoeken
+- **Then** they can find every other non-anonymised account and open each existing profile read-only under US-107. Anonymised users never appear, and direct links to their profiles reveal no details.
 
 [Authorisation tests for BR-010 and US-111](https://drive.google.com/open?id=1uMd31i-MRlt4gy04_On5RC5JnVIy4YgC)

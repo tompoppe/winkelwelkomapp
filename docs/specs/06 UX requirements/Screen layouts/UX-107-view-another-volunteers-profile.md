@@ -1,6 +1,6 @@
-# UX-107 — Gebruikers zoeken en vrijwilligersprofiel
+# UX-107 — Gebruikers zoeken en profielen bekijken
 
-**User role** — any signed-in user for search, Volunteer or Coordinator for Volunteer profile access  
+**User role** — any signed-in user  
 **Related story** — [US-107](https://docs.google.com/document/d/11qzX4IMJDcRWvC5IEFmMybV2rRs_SLW7/edit?usp=drivesdk&ouid=116132984894844860500&rtpof=true&sd=true) · BR-005, BR-008, BR-010, BR-013
 
 **UX references** — [Epic 1 index](https://drive.google.com/open?id=1EK3uqAU-GP5Vn0u9EJh6AmeP8bGlfyZ-) · [Design system](https://drive.google.com/open?id=1Rkh-aa6VDzCGqO-00MqtU77HzQTazCF9) · [Application layout JPG](https://drive.google.com/open?id=1tsSpAbuVcnd9hZ-gRSp0TLP3ly0isGka)  
@@ -8,11 +8,11 @@
 
 ## User goal
 
-Find any other user by name. When permitted, consult another Volunteer’s profile so that I can check their task eligibility and monthly limit.
+Find any other user by name. View their profiles and check task eligibility and monthly limits where applicable.
 
 ## Entry and exit
 
-Open Gebruikers zoeken to browse all other users alphabetically by displayed name. Filter by all or part of a name. Every signed-in user can search for every other user by full or partial displayed name, regardless of either person’s roles or profile. Results include accounts with no role or Volunteer profile and show names only. Search grants no additional access to profiles, account management or assistance. Keep login emails private in the directory, search and profile. Return to the results with the filter and keyboard focus preserved.
+Open Gebruikers zoeken to browse all other users alphabetically by displayed name. Filter by all or part of a name. Every signed-in user can find every other non-anonymised account by full or partial displayed name and view all existing profiles read-only, regardless of either person’s roles. Include accounts without roles or profiles. Show names only in results and keep login emails private. Never list anonymised former users or allow anyone to open their profiles, even by direct link. Viewing a profile grants no account management or assistance permissions. Keep login emails private in the directory, search and profile. Return to the results with the filter and keyboard focus preserved.
 
 ## Layout and wireframes
 
@@ -28,8 +28,8 @@ Show Gebruikers zoeken, then the heading, fields in table order, feedback and ac
 | Control | Action | Response |
 | --- | --- | --- |
 | Zoeken op naam | Enter or clear text | Filter the alphabetical list by full or partial name. Clearing the filter restores the full list. |
-| Gebruikers zoeken | Browse results | Only Volunteers and Coordinators can open a current Volunteer’s read-only profile. Clear the previous person’s details immediately on selection. Show all other results as names without a profile link. |
-| Naam | Read | Show the selected Volunteer’s name |
+| Gebruikers zoeken | Browse results | Open any listed profile read-only. Show accounts without profiles as names only. Clear previous details on selection. If the account has since been anonymised, remove it from results and show no profile details. |
+| Naam | Read | Show the selected user’s name |
 | Inzetbaar voor | Read | List the eligible task types |
 | Maximum per maand | Read | Show the maximum working days for the displayed month and year |
 | Alle gebruikers | Activate | Restore the directory search and selection |
@@ -38,7 +38,7 @@ Show Gebruikers zoeken, then the heading, fields in table order, feedback and ac
 
 When a filter matches no names, show “Geen gebruikers gevonden” and keep the filter available so the viewer can clear it.
 
-After the profile loads, display each field independently.
+Show the name on each profile. Display the following fields independently on Volunteer profiles.
 
 | Field | Condition | Display |
 | --- | --- | --- |
@@ -58,23 +58,23 @@ Use semantic headings and persistent labels. Follow visual order by keyboard wit
 
 ## Acceptance checks from US-107
 
-### AC-01 — View another Volunteer’s profile
+### AC-01 — View any existing profile
 
-- **Given** the viewer holds either Volunteer or Coordinator  
-- **When** they consult another Volunteer’s profile  
-- **Then** they see the name, eligible task types and maximum working days per month without the person’s email.
+- **Given** a signed-in user, including an Administrator with no other role
+- **When** they open any profile of another non-anonymised user, regardless of that person’s roles
+- **Then** they see the user’s name in a read-only view. Volunteer profiles also show eligible task types and maximum working days per month. Login emails remain private.
 
-### AC-02 — Administrator alone
+### AC-02 — Exclude anonymised former users
 
-- **Given** the viewer holds only Administrator and can find a Volunteer by name  
-- **When** they request another Volunteer’s profile  
-- **Then** the application denies access to that profile.
+- **Given** an account has been anonymised under US-103
+- **When** any user browses a user list, searches by original or dummy name, or requests the profile through a saved link or an earlier result
+- **Then** the former user never appears in the list or results. The application denies profile access and clears any previously displayed details.
 
-### AC-03 — Find any other user by name
+### AC-03 — Find other users by name
 
-- **Given** any signed-in user, including an Administrator without other roles, opens Gebruikers zoeken
-- **When** they browse the list or filter by all or part of a name
-- **Then** the directory lists every matching user except the viewer, alphabetically by displayed name. Include each account once, regardless of roles or profile, including former Volunteers and accounts with no role. Show names only and never expose login emails.
+- **Given** any signed-in user opens Gebruikers zoeken
+- **When** they browse or filter by all or part of a name
+- **Then** show each matching non-anonymised account except the viewer once, alphabetically by displayed name. Include users who lost the Volunteer role and accounts without roles or profiles. Show names only and link to each existing profile.
 
 ### AC-04 — Clear a filter with no matches
 
@@ -84,13 +84,13 @@ Use semantic headings and persistent labels. Follow visual order by keyboard wit
 
 ### AC-05 — Return to the directory
 
-- **Given** a Volunteer or Coordinator selects a current Volunteer from the filtered list
+- **Given** a signed-in user selects a profile from the filtered list
 - **When** they return from the read-only profile using “Alle gebruikers”
-- **Then** the directory restores the filter and returns keyboard focus to the selected Volunteer.
+- **Then** the directory restores the filter and returns keyboard focus to the selected user.
 
 ### AC-06 — Distinguish an empty list from unavailable information
 
-- **Given** the selected profile has loaded
+- **Given** the selected Volunteer profile has loaded
 - **When** the application displays the profile fields
 - **Then** a confirmed empty list under “Inzetbaar voor” shows “Nog geen taken ingesteld”. If the application cannot retrieve the task list or monthly maximum, only the affected field shows “Niet beschikbaar”. Other available values remain visible.
 
@@ -102,6 +102,6 @@ Use semantic headings and persistent labels. Follow visual order by keyboard wit
 
 ### AC-08 — Handle an unavailable profile
 
-- **Given** the viewer selects another Volunteer
+- **Given** the viewer selects an existing profile
 - **When** the application cannot load the selected profile
 - **Then** it shows “Profiel niet beschikbaar” and offers “Probeer opnieuw”. No details from the previous profile remain visible.

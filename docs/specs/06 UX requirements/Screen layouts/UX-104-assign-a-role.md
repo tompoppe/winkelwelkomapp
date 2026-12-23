@@ -12,7 +12,7 @@ Assign a role to an existing account so that the person can carry out their duti
 
 ## Entry and exit
 
-Choose an account by name, including your own. Administrators can add Vrijwilliger or Coördinator to their own account. Offer only missing roles from Vrijwilliger, Coördinator and Beheerder. Update the preview with the selection. Cancel discards it.
+Choose an account by name, including your own. Never list or allow selection of anonymised accounts. If the selected account has since been anonymised, clear its details and block role assignment. Administrators can add Vrijwilliger or Coördinator to their own account. Offer only missing roles from Vrijwilliger, Coördinator and Beheerder. Update the preview with the selection. Cancel discards it.
 
 ## Layout and wireframes
 
@@ -86,3 +86,9 @@ Use semantic headings and persistent labels. Follow visual order by keyboard wit
 - **Given** a new Volunteer profile has no eligible tasks and no monthly maximum
 - **When** a Coordinator tries to assign the Volunteer to a task
 - **Then** the application blocks the assignment until the Volunteer is eligible for that task (BR-005). An unset monthly maximum imposes no limit on working days (BR-008).
+
+### AC-07 — Exclude anonymised accounts from role assignment
+
+- **Given** an account has been anonymised under US-103
+- **When** an Administrator searches for it or tries to assign a role through an earlier selection
+- **Then** the account is absent from the list under both its original and dummy names. The application refuses the assignment and leaves the account unchanged.

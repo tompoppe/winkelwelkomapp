@@ -7,8 +7,18 @@
 <input id="q" name="q" value="{{ q }}" type="search">
 <div class="actions"><button>Zoeken</button><a href="/volunteers/">Filter wissen</a></div>
 </form>
-<ul>{% for person in people %}
-<li>{% if person.profile_id %}<a {% if focus == person.profile_id|stringformat:"s" %}autofocus{% endif %} href="{% url 'other' person.profile_id %}?q={{ q|urlencode }}">{{ person.name }}</a>{% else %}{{ person.name }}{% endif %}</li>
-{% empty %}<li>Geen gebruikers gevonden</li>{% endfor %}</ul>
+<ul>
+{% for person in people %}
+  <li>
+    <span id="name-{{ forloop.counter }}">{{ person.name }}</span>
+    {% for profile in person.profiles %}
+      {% if forloop.first %}· {% endif %}<a aria-describedby="name-{{ forloop.parentloop.counter }}"
+        {% if focus == profile.focus %}autofocus {% endif %}href="{{ profile.url }}?q={{ q|urlencode }}">{{ profile.label }}</a>{% if not forloop.last %},{% endif %}
+    {% endfor %}
+  </li>
+{% empty %}
+  <li>Geen gebruikers gevonden</li>
+{% endfor %}
+</ul>
 </section>
 {% endblock %}

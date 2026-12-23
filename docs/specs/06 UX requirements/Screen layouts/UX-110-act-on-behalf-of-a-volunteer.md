@@ -12,7 +12,7 @@ Perform Volunteer functions using my own account so that Volunteers who never si
 
 ## Entry and exit
 
-Select a Volunteer by name in Vrijwilligers. Keep “Je werkt voor [naam vrijwilliger].” visible throughout availability, task eligibility, monthly limits, planning and assignments. Show the Coordinator’s name in the account menu only. Stoppen clears the selection and returns to Vrijwilligers.
+In Vrijwilligers, offer assistance only for current Volunteers with non-anonymised accounts. If the selected person loses the Volunteer role or is anonymised, clear the assistance selection and block further saves. Never list anonymised accounts. Keep “Je werkt voor [naam vrijwilliger].” visible throughout availability, task eligibility, monthly limits, planning and assignments. Show the Coordinator’s name in the account menu only. Stoppen clears the selection and returns to Vrijwilligers.
 
 ## Layout and wireframes
 
@@ -84,3 +84,9 @@ Use semantic headings and persistent labels. Follow visual order by keyboard wit
 - **Given** a Coordinator is assisting a Volunteer
 - **When** the Coordinator switches to another Volunteer or selects Stoppen
 - **Then** switching updates the visible name and loads the newly selected Volunteer’s data. Stopping clears the selection and returns to Vrijwilligers. Neither action transfers edits between Volunteers or changes the signed-in account.
+
+### AC-07 — Restrict assistance to current Volunteers
+
+- **Given** a Volunteer loses the Volunteer role or their account is anonymised
+- **When** a Coordinator selects someone to assist or tries to save changes from an earlier selection
+- **Then** the person is unavailable for assistance and the application rejects the save without changing data. Role removal alone leaves the profile readable under US-107. Anonymisation hides the account from all user lists and blocks profile access.

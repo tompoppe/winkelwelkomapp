@@ -86,6 +86,8 @@ Legend:
 
 The legend applies to permission rows, not category headings.
 
+Every signed-in user can find every other non-anonymised account by full or partial displayed name and view all existing profiles read-only, regardless of either person’s roles. Include accounts without roles or profiles. Show names only in results and keep login emails private. Never list anonymised former users or allow anyone to open their profiles, even by direct link. Viewing a profile grants no account management or assistance permissions.
+
 Permissions granted by multiple roles are cumulative under the role-based access-control model. No or blank in one role does not override a permission granted by another assigned role. Access is denied unless at least one assigned role grants the requested permission, subject to mandatory constraints such as email privacy. Roles are independent. Volunteer-specific self-service actions apply to the person's Volunteer profile only if they hold that role; a Coordinator-only account retains Coordinator permissions to assign and manage Volunteers, including acting on their behalf. The Coordinator role additionally grants authority to act on behalf of any Volunteer for volunteer application functions; this is not authority to assume that Volunteer’s identity or bypass restrictions on user-account administration.
 
 | Permission | Volunteer | Coordinator | Administrator |
@@ -94,8 +96,8 @@ Permissions granted by multiple roles are cumulative under the role-based access
 | View own Volunteer profile (at least name, eligibility and monthly maximum) | Yes | Via Volunteer role |  |
 | View own user email | Yes | Yes | Yes |
 | View another user's email | No | No | No |
-| Search all other accounts by full or partial name, including users without a role or profile (names only) | Yes | Yes | Yes |
-| View other Volunteers’ profiles (name, eligibility and monthly maximum; not email) | Yes | Yes |  |
+| Search all other non-anonymised accounts by full or partial name, including users without a role or profile (names only) | Yes | Yes | Yes |
+| View all non-anonymised users’ profiles read-only (name, plus eligibility and monthly maximum where applicable) | Yes | Yes | Yes |
 | View relevant scheduled activities | Yes | Yes |  |
 | Update own availability | Yes | Via Volunteer role |  |
 | Edit own eligible tasks | Yes | Via Volunteer role |  |
@@ -178,7 +180,7 @@ flowchart TD
 
     V --> VP[Register availability]
     V --> VE[Maintain own eligibility and monthly maximum]
-    V --> VV[View volunteer profiles: eligibility and monthly maximum]
+    U --> VV[When signed in, view all non-anonymised profiles]
     V --> VA[View full current planning and assignments]
 
     C --> CA[Manage and delete activities]

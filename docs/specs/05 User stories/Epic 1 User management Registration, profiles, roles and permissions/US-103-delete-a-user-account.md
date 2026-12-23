@@ -50,8 +50,8 @@ An Administrator may remove their own account if another Administrator remains. 
 ### AC-05 — Preserve planning links without displaying the original identity
 
 - **Given** the application has anonymised an account
-- **When** a user views linked profiles, availability or assignments, or generates a new planning report
-- **Then** the records remain linked to the same account. Wherever the person’s name appears, the application uses the dummy name. The login email stays private. Past and future assignments remain in place. Previously downloaded reports remain unchanged.
+- **When** a user views linked availability or assignments, or generates a new planning report
+- **Then** the records remain linked to the same account. The former user never appears in user lists or search results, and nobody can open their profiles, even by direct link. Wherever the person’s name appears, the application uses the dummy name. The login email stays private. Past and future assignments remain in place. Previously downloaded reports remain unchanged.
 
 ### AC-06 — Remove one’s own account
 
