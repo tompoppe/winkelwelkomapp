@@ -16,7 +16,14 @@ document.querySelector('#tabs a[href="/' + (active[path] || path) + '/"]')
   ?.setAttribute("aria-current", "page");
 document.querySelector('[aria-invalid="true"], form [role="alert"]:has(.nonfield) + div input')?.focus();
 
-let dirty = false;
+const period = document.querySelector("[data-period]");
+const month = period?.elements.month;
+const values = document.querySelector("[data-month-values]");
+month?.addEventListener("change", () => period.requestSubmit());
+month?.addEventListener("input", () => {
+  if (values) values.hidden = month.value !== month.defaultValue;
+});
+let dirty = !!document.querySelector("[data-edit] [role=alert]");
 document.querySelector("[data-edit]")?.addEventListener("input", () => { dirty = true; });
 window.addEventListener("beforeunload", event => {
   if (dirty) {
@@ -31,6 +38,20 @@ document.addEventListener("submit", event => {
     document.querySelector("#offline").hidden = navigator.onLine;
     return;
   }
+  if (form === period) {
+    if (dirty && !confirm("Niet-opgeslagen wijzigingen verwerpen?")) {
+      event.preventDefault();
+      month.value = month.defaultValue;
+      if (values) values.hidden = false;
+      return;
+    }
+    if (values) values.hidden = true;
+  }
+  const prompt = event.submitter?.dataset.confirm;
+  if (prompt && !confirm(prompt)) {
+    event.preventDefault();
+    return;
+  }
   dirty = false;
   form.ariaBusy = "true";
   document.querySelector("#busy").hidden = false;
@@ -41,14 +62,17 @@ document.querySelector("#q")?.addEventListener("search", event => {
 
 // US-111: the server enforces each request. Refresh open tabs after a role change.
 const version = document.body.dataset.access;
+const assisted = document.querySelector("[data-assist]")?.dataset.assist;
+const accessUrl = assisted ? "/access/?assist=" + assisted : "/access/";
 async function checkAccess() {
   if (!version) return;
   try {
-    const response = await fetch("/access/", {cache: "no-store"});
+    const response = await fetch(accessUrl, {cache: "no-store"});
     if (response.redirected || !response.ok || await response.text() !== version) {
       dirty = false;
       document.body.replaceChildren();
-      location.replace(response.redirected ? "/" : "/overview/");
+      if (assisted && response.status === 403) location.replace(location.pathname);
+      else location.replace(response.redirected ? "/" : "/overview/");
     }
   } catch {
     document.querySelector("#offline").hidden = false;
@@ -60,6 +84,10 @@ if (version) {
 }
 window.addEventListener("pageshow", event => {
   if (event.persisted) {
+    if (period) {
+      location.reload();
+      return;
+    }
     document.querySelectorAll("form").forEach(form => form.ariaBusy = "false");
     document.querySelector("#busy").hidden = true;
     checkAccess();

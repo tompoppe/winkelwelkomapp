@@ -1,0 +1,2 @@
+{% if assisting %}{% url 'assist' person.pk key as link %}{% else %}{% url 'personal' key as link %}{% endif %}
+<a {% if section == key %}aria-current="page" {% endif %}href="{{ link }}{% if month %}?month={{ month|date:'Y-m' }}{% endif %}">{{ label }}</a>

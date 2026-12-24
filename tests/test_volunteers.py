@@ -60,7 +60,7 @@ def test_us110(client, person, admin, task, mailoutbox):
     assert "Jos" in client.get("/planning/").content.decode()
     client.post(base + "limits/", {"month": "2026-05", "days": 0})
     assert profile.availability.limits.get().days == 0
-    client.post(base + "limits/", {"month": "2026-05", "days": ""})
+    client.post(base + "limits/", {"month": "2026-05", "action": "remove"})
     assert not profile.availability.limits.exists()
     client.post(base + "tasks/", {})
     assert not profile.tasks.exists() and profile.assignments.exists()

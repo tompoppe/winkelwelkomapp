@@ -1,7 +1,7 @@
 from django.contrib import messages
-from django.db import DatabaseError
+from django.db import DatabaseError, transaction
 from django.http import Http404
-from django.shortcuts import get_object_or_404, redirect, render
+from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.formats import date_format
@@ -11,16 +11,10 @@ from accounts.copy import ROLES
 from accounts.models import User, identity
 from accounts.roles import PROFILES
 from activities.models import Activity
-from .forms import FORMS, SAVED
+from planning.monthly import assigned_days
+from validation.monthly import MonthlyComparison
+from .forms import FORMS, SAVED, PeriodForm
 from .models import Volunteer, VolunteerAvailabilityList
-
-
-def current():
-    # Only personal work and assistance require a current Volunteer role.
-    return Volunteer.objects.select_related("user").filter(
-        user__is_active=True, user__status=User.Status.APPROVED,
-        user__groups__name="Volunteer",
-    ).order_by("user__name_key")
 
 
 def focus_key(role, pk):
@@ -52,6 +46,38 @@ def directory(request):
     })
 
 
+def select_period(request, context):
+    if request.method == "POST":
+        data = request.POST
+    elif "month" in request.GET:
+        data = request.GET
+    else:
+        data = {"month": timezone.localdate().strftime("%Y-%m")}
+    period = context["period"] = PeriodForm(data)
+    if period.is_valid():
+        context["month"] = period.cleaned_data["month"]
+        return context["month"]
+
+
+def load_month(person, context):
+    month = context["month"]
+    try:
+        limit = person.availability.limits.filter(month=month).first()
+        context["limit"] = limit
+    except (DatabaseError, VolunteerAvailabilityList.DoesNotExist):
+        context["limit_failed"] = True
+        limit = None
+    if context["show_comparison"]:
+        try:
+            count = assigned_days(person, month)
+            context["assigned"] = count
+        except DatabaseError:
+            context["count_failed"] = True
+        else:
+            if limit is not None:
+                context["comparison"] = MonthlyComparison(count, limit.days)
+
+
 @protected("directory")
 def profile(request, pk=None, role="Volunteer"):
     """US-106/107: an unavailable field is different from an empty value."""
@@ -65,7 +91,7 @@ def profile(request, pk=None, role="Volunteer"):
     model = PROFILES[role]
     try:
         if pk is None:
-            person = current().get(user=request.user)
+            person = Volunteer.current().get(user=request.user)
         else:
             person = model.objects.select_related("user").exclude(user=request.user).get(
                 pk=pk, user__is_active=True,
@@ -78,34 +104,36 @@ def profile(request, pk=None, role="Volunteer"):
     if role != "Volunteer":
         return render(request, "profile.html", context)
     context["can_assist"] = (
-        pk is not None and "assist" in request.grants and current().filter(pk=pk).exists()
+        pk is not None and "assist" in request.grants and Volunteer.current().filter(pk=pk).exists()
     )
-    context["month"] = timezone.localdate().replace(day=1)
+    context["show_comparison"] = "schedule" in request.grants
     try:
-        context["tasks"] = list(person.tasks.all())
+        context["tasks"] = list(person.tasks.all().filter(retired=False))
     except DatabaseError:
         context["tasks_failed"] = True
-    try:
-        context["limit"] = person.availability.limits.filter(month=context["month"]).first()
-    except (DatabaseError, VolunteerAvailabilityList.DoesNotExist):
-        context["limit_failed"] = True
+    if select_period(request, context):
+        load_month(person, context)
     return render(request, "profile.html", context)
 
 
 def update(person, section, data):
     # US-110 AC-04/05: update current values only. Keep unresolved task identities.
-    availability = person.availability
     if section == "tasks":
-        person.tasks.set(data["tasks"])
+        selected = data["tasks"]
+        person.tasks.remove(*person.tasks.filter(retired=False).exclude(pk__in=selected))
+        person.tasks.add(*selected)
     elif section == "availability":
+        dates = person.availability.dates
         if data["available"] == "yes":
-            availability.dates.get_or_create(date=data["date"])
+            dates.get_or_create(date=data["date"])
         else:
-            availability.dates.filter(date=data["date"]).delete()
-    elif data["days"] is None:
-        availability.limits.filter(month=data["month"]).delete()
+            dates.filter(date=data["date"]).delete()
+    elif section == "remove":
+        person.availability.limits.filter(month=data["month"]).delete()
     else:
-        availability.limits.update_or_create(month=data["month"], defaults={"days": data["days"]})
+        person.availability.limits.update_or_create(
+            month=data["month"], defaults={"days": data["days"]},
+        )
     return SAVED[section].format(
         name=person.user.name,
         date=date_format(data["date"], "DATE_FORMAT") if "date" in data else "",
@@ -117,29 +145,62 @@ def schedule():
     return Activity.objects.prefetch_related("tasks__assignments__volunteer__user")
 
 
+def edit(request, context):
+    person, section = context["person"], context["section"]
+    post = request.POST if request.method == "POST" else None
+    initial = {}
+    destination = request.get_full_path()
+    if section == "tasks":
+        initial["tasks"] = list(person.tasks.all().filter(retired=False))
+    elif section == "limits":
+        month = select_period(request, context)
+        if not month:
+            return render(request, "work.html", context)
+        destination = f"{request.path}?month={month.isoformat()[:7]}"
+        limits = context["limits"] = list(person.availability.limits.order_by("month"))
+        saved = context["limit"] = next((item for item in limits if item.month == month), None)
+        if saved:
+            initial["days"] = saved.days
+        if post is not None and post.get("action") == "remove":
+            if saved:
+                messages.success(request, update(person, "remove", {"month": month}))
+            return redirect(destination)
+
+    options = {"volunteer": person} if section == "tasks" else {}
+    form = context["form"] = FORMS[section](post, initial=initial, **options)
+    if form.is_valid():
+        if section == "limits":
+            form.cleaned_data["month"] = month
+        messages.success(request, update(person, section, form.cleaned_data))
+        return redirect(destination)
+    if section == "tasks" and form.errors:
+        context["invalid_tasks"] = True
+    return render(request, "work.html", context)
+
+
 @protected(write=True)
 def work(request, section, pk=None):
     # US-110: the target lives in the URL, never in the actor's session.
     if ("assist" if pk is not None else "personal") not in request.grants:
         return render(request, "denied.html", status=403)
-    person = get_object_or_404(current(), pk=pk) if pk is not None else get_object_or_404(
-        current(), user=request.user
-    )
+    try:
+        target = {"pk": pk} if pk is not None else {"user": request.user}
+        person = Volunteer.current().get(**target)
+    except Volunteer.DoesNotExist:
+        return render(request, "denied.html", status=404)
     context = {"person": person, "assisting": pk is not None, "section": section}
+    if section != "limits" and "month" in request.GET:
+        period = PeriodForm(request.GET)
+        if period.is_valid():
+            context["month"] = period.cleaned_data["month"]
     if section in FORMS:
-        month = timezone.localdate().replace(day=1)
-        initial = {"month": month}
-        if section == "tasks":
-            initial["tasks"] = person.tasks.all()
-        if section == "limits":
-            initial["days"] = person.availability.limits.filter(month=month).values_list(
-                "days", flat=True
-            ).first()
-        form = FORMS[section](request.POST if request.method == "POST" else None, initial=initial)
-        if form.is_valid():
-            messages.success(request, update(person, section, form.cleaned_data))
-            return redirect(request.path)
-        context["form"] = form
+        try:
+            with transaction.atomic():
+                return edit(request, context)
+        except (DatabaseError, VolunteerAvailabilityList.DoesNotExist, OverflowError):
+            context.pop("form", None)
+            context["unavailable"] = True
+            return render(request, "work.html", context, status=503)
     elif section == "planning":
         context["activities"] = schedule()
     elif section == "assignments":

@@ -1,32 +1,53 @@
 {% extends "base.html" %}
 {% block content %}
 {% if assisting %}
-<div class="assistance">Je werkt voor {{ person.user.name }}.
+<div class="assistance" data-assist="{{ person.pk }}">Je werkt voor {{ person.user.name }}.
 <a href="/volunteers/">Andere vrijwilliger kiezen</a> <a href="/volunteers/">Stoppen</a></div>
 {% endif %}
 <h1>{% if section == "availability" %}Beschikbaarheid{% elif section == "tasks" %}Inzetbaar voor{% elif section == "limits" %}Maximum per maand{% elif section == "planning" %}Planning{% else %}Toewijzingen{% endif %}</h1>
 {% if person %}{% include "sections.html" %}{% endif %}
 <section>
-{% if form %}
-<form method="post" data-edit>{% csrf_token %}
+{% if period %}{% include 'period.html' %}{% endif %}
+{% if unavailable %}
+<p role="alert">{% if section == "tasks" %}Taken{% elif section == "limits" %}Maandlimiet{% else %}Gegevens{% endif %} niet beschikbaar</p>
+<a href="{% if month %}?month={{ month|date:'Y-m' }}{% endif %}">Probeer opnieuw</a>
+{% elif form %}
+<div data-month-values>
+{% if section == "limits" and not limit %}<p>Geen maandlimiet</p>{% endif %}
+{% if invalid_tasks %}
+<p role="alert">{{ form.stale }}</p><a href="">Probeer opnieuw</a>
+{% elif section == "tasks" and not form.fields.tasks.queryset %}
+<p>Geen taken beschikbaar</p>
+{% else %}
+<form method="post" data-edit novalidate>{% csrf_token %}
+{% if section == "limits" %}<input type="hidden" name="month" value="{{ month|date:'Y-m' }}">{% endif %}
 {% include 'fields.html' %}
+<div class="actions">
 <button>Opslaan{% if assisting %} voor {{ person.user.name }}{% endif %}</button>
+{% if limit %}
+<button class="secondary" name="action" value="remove" data-confirm="Maandlimiet voor {{ month|date:'F Y' }}{% if assisting %} van {{ person.user.name }}{% endif %} verwijderen?">Maandlimiet verwijderen</button>
+{% endif %}
+</div>
 </form>
+{% endif %}
+{% if form.errors and section == "tasks" %}<a href="">Probeer opnieuw</a>{% endif %}
+</div>
 {% if section == "availability" %}
 <h2>Beschikbare datums</h2>
 {% for entry in person.availability.dates.all %}<p>{{ entry.date|date:"DATE_FORMAT" }}</p>{% empty %}Geen datums ingesteld{% endfor %}
 {% elif section == "limits" %}
 <h2>Maandlimieten</h2>
-{% for limit in person.availability.limits.all %}<p>{{ limit.month|date:"F Y" }} · {{ limit.days }} {% if limit.days == 1 %}werkdag{% else %}werkdagen{% endif %}</p>{% empty %}Geen maandlimiet{% endfor %}
+{% for limit in limits %}<p>{{ limit.month|date:"F Y" }} · {{ limit.days }} {% if limit.days == 1 %}werkdag{% else %}werkdagen{% endif %}</p>{% empty %}Geen maandlimiet{% endfor %}
 {% endif %}
 {% elif section == "planning" %}
 {% for activity in activities %}
 <h2>{{ activity.name }}</h2><p>{{ activity.start|date:"DATETIME_FORMAT" }} – {{ activity.end|date:"DATETIME_FORMAT" }}</p>
 <ul>{% for task in activity.tasks.all %}<li><strong>{{ task.name }}</strong> · {% for assignment in task.assignments.all %}{{ assignment.volunteer.user.name }}{% if not forloop.last %}, {% endif %}{% empty %}Geen toewijzingen{% endfor %}</li>{% endfor %}</ul>
 {% empty %}Geen activiteiten gepland{% endfor %}
-{% else %}
+{% elif section == "assignments" %}
 {% for item in assignments %}<h2>{{ item.task.activity.name }} · {{ item.task.name }}</h2><p>{{ item.task.activity.start|date:"DATETIME_FORMAT" }} – {{ item.task.activity.end|date:"DATETIME_FORMAT" }}</p>
 {% empty %}Geen toewijzingen{% endfor %}
 {% endif %}
+{% if person and not assisting %}<a href="/profile/{% if month %}?month={{ month|date:'Y-m' }}{% endif %}">Naar mijn profiel</a>{% endif %}
 </section>
 {% endblock %}

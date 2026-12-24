@@ -5,6 +5,7 @@ class ActivityTaskDefinition(models.Model):
     """Reusable eligibility targets for US-104, US-106/107 and US-110."""
 
     name = models.TextField(unique=True)
+    retired = models.BooleanField(default=False, db_default=False)
     definition = models.TextField()
     number_of_volunteers = models.PositiveIntegerField(default=1)
 

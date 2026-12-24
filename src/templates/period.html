@@ -1,0 +1,5 @@
+<form method="get" data-period novalidate>
+  {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+  {{ period.month.as_field_group }}
+  <button>Maand tonen</button>
+</form>

@@ -29,6 +29,12 @@ By default, SQLite lives in a sibling folder named after the checkout with `db` 
 
 To override both locations for a validation run, set `export WINKELWELKOM_DATA_DIR="$HOME/.local/share/winkelwelkom/validation"` before migrating and running. Use a private local directory outside Git and cloud sync. Use synthetic data only. Registration and recovery are public. The overview requires approval and an assigned role.
 
+## Epic 2
+
+Run `python src/manage.py migrate` when upgrading an Epic 1 checkout. Existing task definitions start with `retired=False`. Set `ActivityTaskDefinition.retired` to true to withdraw a task from eligibility choices and profiles. Existing eligibility references survive both retirement and deletion.
+
+Under **Mijn profiel**, use **Taken** to edit eligibility and **Maandlimiet** to set or explicitly remove a limit for the selected month. Volunteers and Coordinators see the comparison on Volunteer profiles. It counts distinct Belgian start dates in current assignments. Assignment editing remains deferred to Epic 5.
+
 ## Initialise Epic 1
 
 Migrations seed the three application roles and the activity and task definitions in [Default provisioning](docs/specs/08%20Technical%20architecture/Default%20provisioning.md) once. A pre-Epic 1 database containing unnamed accounts requires a reviewed name mapping before migration 0004 can proceed. Preserve the Django secret with the database because it protects reservations for anonymised identities.

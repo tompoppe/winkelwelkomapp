@@ -90,3 +90,5 @@ button:disabled, [aria-busy=true] button { opacity: .6; }
   h1 { font-size: 1.75rem; }
   section { padding: 16px; }
 }
+.exceeded { color: #794600; background: #fff0cb; padding: 12px; border-radius: 8px; }
+button.secondary { background: white; color: var(--navy); border: 1px solid; }

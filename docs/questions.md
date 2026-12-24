@@ -59,3 +59,22 @@ Sources — US-107 AC-03 and AC-05, UX-107 Interactions and the domain model’s
 When one account has multiple current or retained profiles, how should viewers distinguish and select them while keeping results names-only? The interaction, accessible link labels and keyboard navigation tests depend on this decision.
 
 Decision — Project owner reply during US-107 validation. Show the account name once and list each existing profile as a separate link, separated by a comma and a space as on the detail screen. Include retained profiles. This qualifies the names-only rule in US-107 and UX-107. Accounts without profiles still show only the name.
+
+## Q-009 · Retired task definitions · Resolved
+
+Sources — US-201 AC-06/07, UX-201 and BR-001. The current model preserves references to deleted definitions but has no retirement marker. BR-001 leaves the storage mechanism open.
+
+Should a definition that remains in the database have an explicit retirement flag, or should removal be the only way to withdraw a task in release one? This determines the configuration schema and which existing rows to exclude from eligibility choices and profiles. BR-005 still checks the stored identity.
+
+Decision — Project owner reply to Q-009 during Epic 2 implementation. Add a retirement flag and continue supporting deleted definitions. Retired and missing definitions are hidden from eligibility and profile screens. Preserve their existing eligibility references.
+
+## Q-010 · Retired activity definitions · Resolved
+
+Sources — Project owner follow-up to Q-009, BR-001 and BR-002. Should ActivityDefinition also have a database-managed retirement flag that prevents new activities from using a retired definition while preserving existing activities and shared task definitions? This affects the schema and activity creation in Epic 3.
+
+If an active activity definition still references a retired task definition, should creation be blocked until the association is corrected? BR-002 requires copying every associated task. This affects validation before activity creation.
+
+Decision — The project owner confirmed both points in the reply to Q-010 during Epic 2.
+
+1. Add a database-managed retirement flag to ActivityDefinition. Retired definitions cannot be used to create new activities. Preserve existing activities and leave shared task definitions unchanged. No configuration GUI is required for this release.
+2. Block creation of a new activity if any associated task definition is retired. Require the configuration to be corrected before creation can proceed.

@@ -15,6 +15,8 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_POST, require_http_methods
 
+from volunteers.models import Volunteer
+
 from . import copy
 from .access import labels, protected
 from .forms import EmailForm, LoginForm, RegistrationForm, ResetForm
@@ -137,4 +139,9 @@ def account(request):
 
 @protected()
 def access_state(request):
+    if "assist" in request.GET:
+        target = request.GET["assist"]
+        if ("assist" not in request.grants or not target.isascii() or not target.isdecimal()
+                or len(target) > 19 or not Volunteer.current().filter(pk=target).exists()):
+            return HttpResponse(status=403)
     return HttpResponse(request.version)

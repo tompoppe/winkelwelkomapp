@@ -9,6 +9,14 @@ class Volunteer(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
     tasks = models.ManyToManyField(ActivityTaskDefinition, through="Eligibility")
 
+    @classmethod
+    def current(cls):
+        # Only personal work and assistance require a current Volunteer role.
+        return cls.objects.select_related("user").filter(
+            user__is_active=True, user__status=User.Status.APPROVED,
+            user__groups__name="Volunteer",
+        )
+
 
 class Eligibility(models.Model):
     volunteer = models.ForeignKey(Volunteer, on_delete=models.CASCADE)
