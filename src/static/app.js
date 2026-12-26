@@ -93,3 +93,16 @@ window.addEventListener("pageshow", event => {
     checkAccess();
   }
 });
+
+// US-306: preview the shortage. The server rechecks assignments when saving.
+const remaining = document.querySelector("#remaining");
+if (remaining) {
+  const required = document.querySelector("#id_required");
+  const showRemaining = () => {
+    const count = required.valueAsNumber;
+    remaining.value = Number.isInteger(count) && count > 0 && count >= Number(remaining.dataset.filled)
+      ? count - Number(remaining.dataset.filled) : "—";
+  };
+  required.addEventListener("input", showRemaining);
+  showRemaining();
+}

@@ -78,3 +78,38 @@ Decision — The project owner confirmed both points in the reply to Q-010 durin
 
 1. Add a database-managed retirement flag to ActivityDefinition. Retired definitions cannot be used to create new activities. Preserve existing activities and leave shared task definitions unchanged. No configuration GUI is required for this release.
 2. Block creation of a new activity if any associated task definition is retired. Require the configuration to be corrected before creation can proceed.
+
+## Q-011 · Creation and maintenance · Resolved
+
+Sources — US/UX-301, 302, 305 and 306, Epic 3 UX index and Q-010. May we follow the proposed layouts and Dutch copy, select by type name, show tasks only after saving, and require review of updated details if configuration changed during entry? Should invalid configuration show the UX-301 error without automatic administrator notification? Keep type and copied text read-only and edit staffing one task at a time after creation? These decisions affect the form, validation and save boundaries.
+
+Decision — The project owner approved the Q-011 recommendations in the Epic 3 implementation conversation.
+
+1. Show the activity type name and description. Before saving, show a read-only preview of all mandatory tasks and their default staffing.
+2. If configuration changes during entry, preserve the entered dates and times and require the Coordinator to review the updated details before saving.
+3. For invalid configuration, show the UX-301 error and direct the Coordinator to the Administrator. Do not send an automatic notification.
+4. After creation, the activity type, copied name and description are read-only. Staffing can be edited only after creation, one task at a time.
+
+## Q-012 · Scheduling and assignments · Resolved
+
+Sources — US/UX-303 and 304, BR-002, BR-008 and Q-011.
+
+Decision — In the Epic 3 conversation the project owner requested a calendar for selecting multiple start dates during creation. Create one separate occurrence per selected date with the same activity type, Belgian local hours, mandatory tasks and staffing defaults. Each occurrence remains independently editable.
+
+Decision — The project owner approved the revised Q-012 proposal in the Epic 3 conversation, including the remaining scheduling recommendations.
+
+1. Allow one or more dates across months. Show the Q-011 preview before saving. Save all selected occurrences in one transaction. If any date is invalid or conflicts, save none, highlight the affected dates and preserve the selection for correction.
+2. Use “Eindigt de volgende dag” for overnight creation. Reject ambiguous and nonexistent Belgian local times. Use the same UX-303 duplicate message for creation and rescheduling.
+3. Keep assignments when rescheduling an individual occurrence. Recalculate working days using the new Belgian start date. The Coordinator handles communication without automatic notifications.
+
+## Q-013 · Planning overview · Resolved
+
+Sources — US/UX-307, UX-109 and Q-005. Extend existing Planning with coverage for current readers, preserve assignment names, list all occurrences chronologically without filters and keep “Geen activiteiten gepland” when empty? Restrict management to Coordinators outside assisted views? This determines the query, displayed data and access checks.
+
+Decision — The project owner approved the Q-013 recommendations in the Epic 3 implementation conversation. Extend existing Planning for Coordinators and Volunteers. Show all scheduled activities in ascending start order without filters. For each task show assigned Volunteer names and counts for assigned, required and unfilled positions. Keep “Geen activiteiten gepland” when empty. Only Coordinators outside assisted Volunteer views may manage activities.
+
+## Q-014 · Deletion review · Resolved
+
+Sources — US/UX-308 and BR-014. Use the proposed confirmation with name, interval and consequences for tasks, assignments and reports? Should Annuleren dismiss the review, with no separate cancellation status or notifications? This determines the destructive action and communication flow.
+
+Decision — The project owner approved Q-014 in the Epic 3 implementation conversation. Use the UX-308 review with the name, interval and consequences. Annuleren dismisses it without changes. Confirming deletes only the selected occurrence, its tasks and assignments atomically, including for multi-day creation. Recalculate affected monthly working days. Preserve previous reports, availability and shared configuration. No separate cancellation status or automatic notifications.

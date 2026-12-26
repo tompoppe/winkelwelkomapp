@@ -1,0 +1,29 @@
+{% load static %}
+<div class="actions mb-3">
+{% if manage %}<a class="primary" id="add" href="{% url 'activity-create' %}">Activiteit toevoegen</a>{% endif %}
+{# US-307: render the controls immediately, including when app.js is cached. #}
+<button type="button" class="secondary" data-fold-all{% if not activities %} disabled{% endif %}>Alles inklappen</button>
+<button type="button" class="secondary" data-unfold-all{% if not activities %} disabled{% endif %}>Alles uitklappen</button>
+</div>
+{% if activities %}<script defer src="{% static 'planning.js' %}"></script>{% endif %}
+{% if planning_failed %}
+<p role="alert">Planning laden lukt niet.</p><a href="">Opnieuw proberen</a>
+{% else %}
+{% for activity in activities %}
+{# US-307: native disclosure keeps each occurrence keyboard-operable without JS. #}
+<details class="occurrence" open>
+<summary id="activity-{{ activity.pk }}">
+  <h2>
+    <span class="occurrence-name" title="{{ activity.name }}">{{ activity.name }}</span>
+    <span class="folded-start">{{ activity.start|date:"DATE_FORMAT" }}<span> {{ activity.start|date:"TIME_FORMAT" }}</span></span>
+    {% with remaining=activity.total_unfilled %}
+    <span class="folded-count {% if remaining %}shortage{% else %}covered{% endif %}">{{ remaining }} open</span>
+    {% endwith %}
+  </h2>
+</summary>
+<div class="actions"><strong>{% include "activities/interval.html" %}</strong>
+{% if manage %}<a href="{% url 'activity' activity.pk %}" aria-label="Beheren: {{ activity.name }} {% include 'activities/interval.html' %}">Beheren</a>{% endif %}</div>
+{% include "activities/tasks.html" %}
+</details>
+{% empty %}Geen activiteiten gepland{% endfor %}
+{% endif %}

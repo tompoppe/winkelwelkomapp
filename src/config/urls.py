@@ -1,6 +1,7 @@
 from django.urls import path
 
 from accounts import management_views as admin, views
+from activities import views as activities
 from volunteers import views as volunteers
 
 urlpatterns = [
@@ -27,5 +28,10 @@ urlpatterns = [
          {"role": "Administrator"}, name="administrator"),
     path("assist/<int:pk>/<str:section>/", volunteers.work, name="assist"),
     path("personal/<str:section>/", volunteers.work, name="personal"),
+    path("planning/add/", activities.create, name="activity-create"),
+    path("planning/<int:pk>/", activities.detail, name="activity"),
+    path("planning/<int:pk>/dates/", activities.move, name="activity-move"),
+    path("planning/<int:pk>/tasks/<int:task_id>/", activities.staff, name="activity-staff"),
+    path("planning/<int:pk>/delete/", activities.remove, name="activity-delete"),
     path("planning/", volunteers.planning, name="planning"),
 ]

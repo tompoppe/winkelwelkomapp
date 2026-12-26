@@ -1,0 +1,19 @@
+{# US-305–307: keep the original assignment names and expose coverage per task. #}
+<table class="coverage">
+<thead><tr><th scope="col">Taak</th><th scope="col">Ingepland</th><th scope="col">Vereist</th><th scope="col">Nog nodig</th>
+{% if detail %}<th scope="col">Bezetting</th>{% endif %}</tr></thead>
+<tbody>
+{% for task in activity.tasks.all %}
+<tr id="task-{{ task.pk }}" tabindex="-1">
+<th scope="row">{{ task.name }}
+{% if detail %}<div class="fw-normal">{{ task.description }}</div>{% endif %}
+<div class="fw-normal">{% for assignment in task.assignments.all %}{{ assignment.volunteer.user.name }}{% if not forloop.last %}, {% endif %}{% empty %}Geen toewijzingen{% endfor %}</div>
+{% if task.repeated %}<span class="destructive">Een vrijwilliger staat meermaals bij deze taak.</span>{% endif %}
+</th>
+<td><span>Ingepland </span>{{ task.filled }}</td>
+<td><span>Vereist </span>{{ task.number_of_volunteers }}</td>
+<td><span>Nog nodig </span><strong class="{% if task.unfilled %}shortage{% else %}covered{% endif %}">{{ task.unfilled }}{% if not task.unfilled %} · Volledig bezet{% endif %}</strong></td>
+{% if detail %}<td><a id="staff-{{ task.pk }}" href="{% url 'activity-staff' activity.pk task.pk %}" aria-label="Bezetting wijzigen voor {{ task.name }}">Bezetting wijzigen</a></td>{% endif %}
+</tr>
+{% endfor %}
+</tbody></table>

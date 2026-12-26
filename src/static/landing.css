@@ -92,3 +92,58 @@ button:disabled, [aria-busy=true] button { opacity: .6; }
 }
 .exceeded { color: #794600; background: #fff0cb; padding: 12px; border-radius: 8px; }
 button.secondary { background: white; color: var(--navy); border: 1px solid; }
+
+/* UX-301/303: keep the calendar usable with keyboard focus and at 200% zoom. */
+#calendar { max-width: 24rem; margin-block: 8px; }
+.month-nav { display: flex; align-items: center; justify-content: space-between; }
+.month-nav button { width: 44px; padding: 0; font-size: 1.4rem; }
+.days { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 3px; text-align: center; }
+.days span { font-weight: 700; padding-block: 6px; }
+.days button { padding: 0; background: #fef5e8; color: var(--navy); border-radius: 6px; }
+.days [aria-pressed=true] { background: var(--navy); color: white; text-decoration: underline; }
+.days button.conflict { background: var(--red); }
+.days button.conflict::after { content: "!"; }
+.date-row { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(12rem,100%),1fr)); gap: 0 16px; }
+.date-row legend { grid-column: 1/-1; }
+.date-row > div { min-width: 0; }
+.type-choice select { text-overflow: ellipsis; }
+/* UX-305/307: retain table headers on desktop and visible labels on mobile. */
+.occurrence + .occurrence { border-top: 1px solid var(--line); }
+.occurrence[open] { padding-block: 8px 20px; }
+.occurrence summary { display: flex; align-items: center; gap: 10px; padding: 8px 0; cursor: pointer; }
+/* US-307: keep folded rows compact while preserving the full-width click target. */
+.occurrence:not([open]) > summary { min-height: 28px; padding-block: 2px; }
+.occurrence summary::-webkit-details-marker { display: none; }
+.occurrence summary::before {
+  content: ""; flex: none; width: 9px; height: 9px; margin-inline: 3px;
+  border: solid var(--navy); border-width: 0 2px 2px 0; transform: rotate(-45deg);
+}
+.occurrence[open] summary::before { transform: rotate(45deg); }
+.occurrence h2 { display: flex; flex: 1; min-width: 0; align-items: center; gap: 12px; margin: 0; }
+.occurrence[open] .folded-start, .occurrence[open] .folded-count { display: none; }
+.occurrence:not([open]) h2 { font-size: 1rem; white-space: nowrap; }
+.occurrence:not([open]) .occurrence-name { overflow: hidden; text-overflow: ellipsis; }
+.folded-start { margin-left: auto; font-weight: 600; color: #17233b; }
+.folded-count { min-width: 5rem; text-align: center; }
+@media (max-width: 540px) {
+  .occurrence summary, .occurrence h2 { gap: 5px; }
+  .occurrence:not([open]) h2 { font-size: .875rem; }
+  .occurrence .folded-count { min-width: auto; padding-inline: 3px; }
+}
+@media (max-width: 364px) {
+  .folded-start span { display: none; }
+}
+.coverage { width: 100%; }
+.coverage th, .coverage td { padding: 10px 6px; border-bottom: 1px solid var(--line); }
+.coverage th { color: var(--navy); }
+.coverage td span { display: none; }
+.covered { color: #17664b; }
+.shortage { color: #794600; background: #fff0cb; padding: 2px 6px; border-radius: 4px; }
+@media (max-width: 920px) {
+  .coverage, .coverage tbody, .coverage tr, .coverage th { display: block; }
+  .coverage thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .coverage tr { padding: 10px; border: 1px solid var(--line); border-radius: 8px; margin-block: 10px; }
+  .coverage th, .coverage td { padding: 3px; border: none; }
+  .coverage td { display: inline-block; }
+  .coverage td span { display: inline; }
+}

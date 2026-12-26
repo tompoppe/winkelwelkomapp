@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<p class="context">Planning · {{ activity.name }}</p>
+<h1>{% if task %}Bezetting wijzigen · {{ task.name }}{% else %}Datum en tijd wijzigen{% endif %}</h1>
+<section>
+<p><strong>Huidig</strong> · {% include "activities/interval.html" %}</p>
+<form method="post" data-edit novalidate>{% csrf_token %}
+{% if task %}
+<p>Ingepland: {{ task.filled }}</p>
+{% if task.repeated %}<p>Een vrijwilliger staat meermaals bij deze taak.</p>{% endif %}
+{% include 'fields.html' %}
+<p aria-live="polite">Nog nodig: <output id="remaining" data-filled="{{ task.filled }}">{{ task.unfilled }}</output></p>
+{% else %}
+{% if form.errors %}<div role="alert">{{ form.non_field_errors|default:"Controleer de ingevulde gegevens." }}</div>{% endif %}
+<p>Belgische tijd</p>
+<fieldset class="date-row"><legend>Start</legend><div>{{ form.start_date.as_field_group }}</div><div>{{ form.start_time.as_field_group }}</div></fieldset>
+<fieldset class="date-row"><legend>Einde</legend><div>{{ form.end_date.as_field_group }}</div><div>{{ form.end_time.as_field_group }}</div></fieldset>
+{% endif %}
+<div class="actions"><button>Opslaan</button>
+<a href="{% url 'activity' activity.pk %}#{% if task %}staff-{{ task.pk }}{% else %}dates{% endif %}">Annuleren</a></div>
+</form></section>
+{% endblock %}

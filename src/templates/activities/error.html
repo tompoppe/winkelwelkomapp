@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Planning</h1>
+<p role="alert">{% if deleting %}Verwijderen mislukt. Er is niets gewijzigd.{% else %}Activiteit laden lukt niet.{% endif %}</p>
+<a href="">Opnieuw proberen</a> <a href="{% url 'planning' %}">Terug naar planning</a>
+{% endblock %}

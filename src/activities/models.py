@@ -21,6 +21,7 @@ class ActivityTaskDefinition(models.Model):
 
 
 class ActivityDefinition(models.Model):
+    retired = models.BooleanField(default=False, db_default=False)  # US-301 / Q-010
     name = models.TextField(unique=True)
     description = models.TextField()
     tasks = models.ManyToManyField(ActivityTaskDefinition)
@@ -34,6 +35,11 @@ class Activity(models.Model):
     description = models.TextField()
     start = models.DateTimeField()
     end = models.DateTimeField()
+
+    @property
+    def total_unfilled(self):
+        # US-307: each task contributes its own shortage, including unstaffed tasks.
+        return sum(task.unfilled for task in self.tasks.all())
 
     class Meta:
         ordering = ["start", "pk"]
@@ -60,3 +66,17 @@ class MannedActivityTask(models.Model):
             models.UniqueConstraint(fields=["activity", "definition"],
                                     name="one_task_per_definition"),
         ]
+
+    # US-306/307: persistent links are unique, but imported duplicate references
+    # must still raise a warning without inflating the number of people.
+    @property
+    def filled(self):
+        return len({a.volunteer_id for a in self.assignments.all()})
+
+    @property
+    def repeated(self):
+        return len(self.assignments.all()) > self.filled
+
+    @property
+    def unfilled(self):
+        return max(0, self.number_of_volunteers - self.filled)

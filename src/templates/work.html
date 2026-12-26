@@ -4,7 +4,7 @@
 <div class="assistance" data-assist="{{ person.pk }}">Je werkt voor {{ person.user.name }}.
 <a href="/volunteers/">Andere vrijwilliger kiezen</a> <a href="/volunteers/">Stoppen</a></div>
 {% endif %}
-<h1>{% if section == "availability" %}Beschikbaarheid{% elif section == "tasks" %}Inzetbaar voor{% elif section == "limits" %}Maximum per maand{% elif section == "planning" %}Planning{% else %}Toewijzingen{% endif %}</h1>
+<h1{% if section == "planning" %} id="planning" tabindex="-1"{% endif %}>{% if section == "availability" %}Beschikbaarheid{% elif section == "tasks" %}Inzetbaar voor{% elif section == "limits" %}Maximum per maand{% elif section == "planning" %}Planning{% else %}Toewijzingen{% endif %}</h1>
 {% if person %}{% include "sections.html" %}{% endif %}
 <section>
 {% if period %}{% include 'period.html' %}{% endif %}
@@ -40,10 +40,7 @@
 {% for limit in limits %}<p>{{ limit.month|date:"F Y" }} · {{ limit.days }} {% if limit.days == 1 %}werkdag{% else %}werkdagen{% endif %}</p>{% empty %}Geen maandlimiet{% endfor %}
 {% endif %}
 {% elif section == "planning" %}
-{% for activity in activities %}
-<h2>{{ activity.name }}</h2><p>{{ activity.start|date:"DATETIME_FORMAT" }} – {{ activity.end|date:"DATETIME_FORMAT" }}</p>
-<ul>{% for task in activity.tasks.all %}<li><strong>{{ task.name }}</strong> · {% for assignment in task.assignments.all %}{{ assignment.volunteer.user.name }}{% if not forloop.last %}, {% endif %}{% empty %}Geen toewijzingen{% endfor %}</li>{% endfor %}</ul>
-{% empty %}Geen activiteiten gepland{% endfor %}
+{% include "activities/list.html" %}
 {% elif section == "assignments" %}
 {% for item in assignments %}<h2>{{ item.task.activity.name }} · {{ item.task.name }}</h2><p>{{ item.task.activity.start|date:"DATETIME_FORMAT" }} – {{ item.task.activity.end|date:"DATETIME_FORMAT" }}</p>
 {% empty %}Geen toewijzingen{% endfor %}

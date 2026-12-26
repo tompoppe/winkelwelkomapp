@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<p class="context">Activiteit beheren</p>
+<h1 tabindex="-1" {% if messages %}autofocus{% endif %}>{{ activity.name }}</h1>
+<section>
+<p>{{ activity.description }}</p>
+<strong>{% include "activities/interval.html" %}</strong>
+<div><a id="dates" href="{% url 'activity-move' activity.pk %}">Datum en tijd wijzigen</a></div>
+<h2 class="mt-3">Vereiste taken</h2>
+{% include "activities/tasks.html" with detail=True %}
+<div class="actions mt-4"><a href="{% url 'planning' %}#activity-{{ activity.pk }}">Terug naar planning</a>
+<a class="destructive ms-auto" id="delete" href="{% url 'activity-delete' activity.pk %}">Activiteit verwijderen</a></div>
+</section>
+{% endblock %}

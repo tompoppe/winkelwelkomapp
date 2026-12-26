@@ -8,7 +8,7 @@
   <title>Winkel Welkom</title>
   <link rel="icon" type="image/webp" href="{% static 'winkel-welkom.webp' %}">
   <link rel="stylesheet" href="{% static 'vendor/bootstrap-5.3.9/bootstrap.min.css' %}">
-  <link rel="stylesheet" href="{% static 'landing.css' %}">
+  <link rel="stylesheet" href="{% static 'landing.css' %}{% if section == 'planning' %}?v=compact-planning{% endif %}">
   <script defer src="{% static 'vendor/htmx.org-2.0.11/htmx.min.js' %}"></script>
   <script defer src="{% static 'app.js' %}"></script>
 </head>

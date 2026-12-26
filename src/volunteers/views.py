@@ -10,7 +10,7 @@ from accounts.access import protected
 from accounts.copy import ROLES
 from accounts.models import User, identity
 from accounts.roles import PROFILES
-from activities.models import Activity
+from activities.services import schedule
 from planning.monthly import assigned_days
 from validation.monthly import MonthlyComparison
 from .forms import FORMS, SAVED, PeriodForm
@@ -141,10 +141,6 @@ def update(person, section, data):
     )
 
 
-def schedule():
-    return Activity.objects.prefetch_related("tasks__assignments__volunteer__user")
-
-
 def edit(request, context):
     person, section = context["person"], context["section"]
     post = request.POST if request.method == "POST" else None
@@ -202,7 +198,7 @@ def work(request, section, pk=None):
             context["unavailable"] = True
             return render(request, "work.html", context, status=503)
     elif section == "planning":
-        context["activities"] = schedule()
+        return planning_page(request, context)
     elif section == "assignments":
         context["assignments"] = person.assignments.select_related("task__activity").order_by(
             "task__activity__start"
@@ -214,4 +210,14 @@ def work(request, section, pk=None):
 
 @protected("schedule")
 def planning(request):
-    return render(request, "work.html", {"section": "planning", "activities": schedule()})
+    return planning_page(request, {"section": "planning", "manage": "assist" in request.grants})
+
+
+def planning_page(request, context):
+    # US-307: assisted Volunteer views never receive management controls.
+    try:
+        context["activities"] = list(schedule())
+    except DatabaseError:
+        context["planning_failed"] = True
+        return render(request, "work.html", context, status=503)
+    return render(request, "work.html", context)

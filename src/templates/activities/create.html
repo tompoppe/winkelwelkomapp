@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+<p class="context">Planning</p>
+<h1>Activiteit toevoegen</h1>
+<section>
+{% if problem %}<p role="alert" id="configuration">{{ problem }}</p>{% endif %}
+{% if retry %}
+<form method="post">{% csrf_token %}
+  {{ retry.dates.as_hidden }}{{ retry.start_time.as_hidden }}{{ retry.end_time.as_hidden }}{{ retry.overnight.as_hidden }}
+  <p>{{ retry.dates.value }} · {{ retry.start_time.value }} – {{ retry.end_time.value }}</p>
+  <button>Opnieuw proberen</button>
+</form>
+{% endif %}
+{% if source %}<a href="{% url 'activity-create' %}">Ander activiteitstype kiezen</a>
+{% elif sources %}
+<form method="get" class="type-choice">
+  <label for="type">Activiteitstype</label>
+  <select name="type" id="type" required {% if problem %}aria-invalid="true" aria-describedby="configuration"{% endif %}>
+    <option value="">Kies een activiteitstype</option>
+    {% for item in sources %}<option value="{{ item.pk }}">{{ item.name }} — {{ item.description }}</option>{% endfor %}
+  </select>
+  <button class="secondary">Taken bekijken</button>
+</form>
+{% else %}<p>Geen activiteitstypes beschikbaar.</p>{% endif %}
+{% if form %}
+{# US-305 / Q-011: only the reviewed version travels back with the dates. #}
+<h2>{{ source.name }}</h2><p>{{ source.description }}</p>
+<h2>Vereiste taken</h2>
+<ul>{% for task in tasks %}
+<li><strong>{{ task.name }}</strong> · {{ task.definition }}<br>Vereiste bezetting: {{ task.number_of_volunteers }}</li>
+{% endfor %}</ul>
+<form method="post" data-edit novalidate>{% csrf_token %}
+<input type="hidden" name="preview" value="{{ preview }}">
+{% if form.non_field_errors %}<div role="alert">{{ form.non_field_errors }}</div>
+{% elif form.errors %}<p role="alert">Controleer de ingevulde gegevens.</p>{% endif %}
+<fieldset class="mt-4"><legend>Datum en tijd · Belgische tijd</legend>
+<div id="calendar" hidden>
+  <div class="month-nav"><button type="button" class="secondary" aria-label="Vorige maand">‹</button>
+  <strong aria-live="polite"></strong><button type="button" class="secondary" aria-label="Volgende maand">›</button></div>
+  <div class="days"></div>
+</div>
+{{ form.conflicts|json_script:"conflicts" }}
+{{ form.dates.as_field_group }}
+<div class="date-row"><div>{{ form.start_time.as_field_group }}</div><div>{{ form.end_time.as_field_group }}</div></div>
+{{ form.overnight.as_field_group }}
+<p>Voor de beschikbaarheid telt telkens de startdatum.</p>
+</fieldset>
+<div class="actions"><button>Opslaan</button><a href="{% url 'planning' %}#add">Annuleren</a></div>
+</form>
+<script defer src="{% static 'calendar.js' %}"></script>
+{% else %}<a href="{% url 'planning' %}#add">Annuleren</a>{% endif %}
+</section>
+{% endblock %}

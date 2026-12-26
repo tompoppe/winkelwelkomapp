@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Activiteit verwijderen?</h1>
+<section>
+<h2>{{ activity.name }}</h2>
+<p>{% include "activities/interval.html" %}</p>
+<p>Ook de taken en toewijzingen van deze activiteit worden verwijderd. Eerdere rapporten blijven behouden.</p>
+<form method="post" class="actions">{% csrf_token %}
+<a autofocus href="{% url 'activity' activity.pk %}#delete">Annuleren</a>
+<button class="danger" name="confirm" value="{{ activity.pk }}">Activiteit verwijderen</button>
+</form></section>
+{% endblock %}

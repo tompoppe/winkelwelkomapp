@@ -29,6 +29,14 @@ By default, SQLite lives in a sibling folder named after the checkout with `db` 
 
 To override both locations for a validation run, set `export WINKELWELKOM_DATA_DIR="$HOME/.local/share/winkelwelkom/validation"` before migrating and running. Use a private local directory outside Git and cloud sync. Use synthetic data only. Registration and recovery are public. The overview requires approval and an assigned role.
 
+## Epic 3
+
+Run `python src/manage.py migrate` to add the activity retirement flag. Existing types remain active. Set `ActivityDefinition.retired` in the database to prevent future scheduling. An active type needs at least one task and all associated tasks must exist and be active. Retiring a definition leaves scheduled copies intact.
+
+In **Planning**, Coordinators choose **Activiteit toevoegen**, select a type and review **Taken bekijken**. Select dates across months in the calendar or type comma-separated dates in `dd/mm/yyyy` format. Enter Belgian local times and check **Eindigt de volgende dag** for an overnight activity. A conflict or invalid time blocks the entire batch. Review any changed configuration before resubmitting.
+
+Use **Beheren** to reschedule one occurrence, change staffing per task or confirm deletion. Rescheduling preserves assignments. Deletion removes the selected occurrence with its tasks and assignments. Coordinators handle communication. Volunteers and assisted views retain read-only access. See [Q-010 through Q-014](docs/questions.md).
+
 ## Epic 2
 
 Run `python src/manage.py migrate` when upgrading an Epic 1 checkout. Existing task definitions start with `retired=False`. Set `ActivityTaskDefinition.retired` to true to withdraw a task from eligibility choices and profiles. Existing eligibility references survive both retirement and deletion.
@@ -49,7 +57,7 @@ Save the generated password privately. The command prints it once and refuses to
 
 Use **Wachtwoord vergeten?** for recovery. Open the latest local `.eml` in `~/.local/share/winkelwelkom/dev/outbox/` (or `outbox/` under the data override) when using offline delivery. JavaScript transfers the single-use token from the link fragment to the reset form. Links expire after 24 hours. Request a new link after delivery failure.
 
-As agreed in [Q-005 through Q-007](docs/questions.md), planning and assignments are read-only. Scheduling, reporting and configuration screens are deferred. Current Volunteers manage their own data, and Coordinators can assist them through **Vrijwilligers**. Server permissions apply on every request. Open protected tabs check for changes every two seconds and on focus.
+Assignment editing, reporting and configuration screens remain deferred. Current Volunteers manage their own data, and Coordinators can assist them through **Vrijwilligers**. Server permissions apply on every request. Open protected tabs check for changes every two seconds and on focus.
 
 ## IntelliJ IDEA
 
