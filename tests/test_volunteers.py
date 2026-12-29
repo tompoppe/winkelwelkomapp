@@ -119,7 +119,8 @@ def test_us107_search_all_accounts(client, person, admin):
     client.force_login(admin)
     overview = client.get("/overview/").content.decode()
     assert '<a href="/volunteers/">Gebruikers</a>' in overview.split("</nav>")[0]
-    assert "Gebruikers zoeken" in overview and "Vrijwilligers" in overview
+    assert "<h2>Gebruikers</h2>" in overview
+    assert '<a href="/volunteers/">Gebruikers zoeken</a>' in overview
 
     def results(query=""):
         response = client.get("/volunteers/", {"q": query})
