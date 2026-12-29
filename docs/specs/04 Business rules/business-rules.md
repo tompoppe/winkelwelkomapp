@@ -350,31 +350,30 @@ flowchart TD
 
 #### Validation
 
-Independently warn for:
+A **logical assignment** is one Volunteer assigned to one scheduled task (MannedActivityTask). Use the identities of the Volunteer and the scheduled task. Separate occurrences of the same task type retain separate identities.
 
-- Multiple tasks within one Activity.
-- Multiple assignments starting on the same local calendar date.
-- Overlapping assignments to distinct activities.
-- Repeated references to the same Volunteer within one MannedActivityTask (not additional staffing).
+1. Detect repeated references to the same Volunteer within each scheduled task. Issue one duplicate warning for each repeated combination, even if it occurs more than twice.
+2. Use each logical assignment once for staffing (BR-004) and all remaining checks. Validation does not modify stored assignments. A duplicate alone causes no daily, multiple-task or overlap warning.
+3. Check independently for multiple distinct tasks in one Activity, multiple logical assignments starting on the same Belgian-local date, and overlapping intervals of distinct Activities. The same person can trigger more than one category. Check availability (BR-007) and monthly commitments (BR-008) independently as well.
+4. Count each distinct violation once in a total, even if it affects several assignments. For example, count a shared overlap once per Volunteer and unordered pair of Activities. See [UX-504](https://docs.google.com/document/d/1RhhpQnT_JAYYIpDLIhlgfMGt7DnISpXO/edit) for the category counts and [UX-505](https://docs.google.com/document/d/1tlN6n96e8bG0j1lZr2wG1pYcehbq05Sz/edit) Q505-1 for examples.
 
 Apply the shared warning policy in chapter 1. Eligibility and overstaffing remain blocking.
 
 ```mermaid
 flowchart TD
-    A["Validate volunteer assignments"] --> J{"Duplicate reference in the same task?"}
-    J -->|Yes| K["Warn: duplicate Volunteer reference"]
-    J -->|No| B{"Multiple tasks within one Activity?"}
-    K --> B
-    B -->|Yes| C["Warn: multiple tasks in one Activity"]
-    B -->|No| D{"Multiple assignments on same Belgian-local start date?"}
+    A["Group references by Volunteer and scheduled task"] --> B{"Repeated references?"}
+    B -->|Yes| C["Record one duplicate warning per repeated group"]
+    B -->|No| D["Use one logical assignment per group"]
     C --> D
-    D -->|Yes| E["Warn: daily willingness limit exceeded"]
-    D -->|No| F{"Assignments to distinct activities overlapping in time?"}
-    E --> F
-    F -->|Yes| G["Warn: overlapping assignments"]
-    F -->|No| H["Report all applicable warnings; Coordinator reviews and resolves"]
-    G --> H
-    H --> I["Warnings do not block assignment or remove it; apply blocking constraints separately"]
+    D --> E["Check distinct tasks per Activity"]
+    D --> F["Check distinct assignments per local start date"]
+    D --> G["Check overlapping pairs of distinct Activities"]
+    D --> H["Check availability and monthly commitments"]
+    E --> I["Combine all warnings, including duplicates"]
+    F --> I
+    G --> I
+    H --> I
+    I --> J["Count each distinct violation once"]
 ```
 
 #### Examples and boundary cases
@@ -382,7 +381,9 @@ flowchart TD
 | Case | Expected outcome |
 | --- | --- |
 | Assign Reception and Grocery handling in one opening, or driving and loading in one transport activity | Multiple-task and daily-limit warnings |
-| Same Volunteer referenced twice in one task | Duplicate warning; count one person |
+| Same Volunteer referenced two or more times in one task, with no other assignment that day | One duplicate warning, one filled position and no daily warning from the duplicate |
+| Reception repeated twice plus Grocery handling in the same Activity | One duplicate, one multiple-task and one daily warning. No self-overlap. |
+| Reception repeated twice plus overlapping transport starting the same day | One duplicate, one daily warning and one overlap warning |
 | First assignment on available date | Assignment-limit check passes |
 | Shop opening in morning and maintenance in afternoon, same date | Daily-limit warning even without overlap |
 | Same date entered twice | Do not store duplicate; daily willingness remains one |
@@ -403,6 +404,8 @@ flowchart TD
 - Store unique calendar dates for that Volunteer; each indicates willingness to accept one assignment starting that day.
 - A missing date, including an empty list, means unavailable, not unrestricted.
 - Volunteers maintain their own dates; Coordinators may maintain them for any Volunteer.
+- Registration and withdrawal are permitted only for the current Belgian-local calendar date (Europe/Brussels) or a future date. Reject changes to a past date; existing registered past dates remain unchanged.
+- Allow registration and withdrawal independently of whether activities are scheduled on the date. The same date restrictions apply to Coordinators acting on behalf of a Volunteer.
 - Retain current availability and monthly limits, not a history of changes.
 
 #### Availability validation
@@ -415,9 +418,13 @@ flowchart TD
 ```mermaid
 flowchart TD
     A["Create volunteer"] --> B["Initialise empty availability dates"]
-    C["Add available date"] --> D{"Date already listed for this volunteer?"}
+    C["Register or withdraw available date"] --> P{"Date today or later in Europe/Brussels?"}
+    P -->|No| Q["Reject change; retain existing availability"]
+    P -->|Yes| R{"Register or withdraw?"}
+    R -->|Register| D{"Date already listed for this volunteer?"}
     D -->|Yes| E["Do not store duplicate date"]
     D -->|No| F["Store date as available for one assignment"]
+    R -->|Withdraw| S["Remove listed date; retain assignments"]
     G["Validate assignment against current availability"] --> H["Determine Belgian-local StartDateTime calendar date"]
     H --> J{"Start date is in volunteer's available dates?"}
     J -->|Yes| K["Date availability check passes"]
@@ -432,11 +439,13 @@ flowchart TD
 | Case | Expected outcome |
 | --- | --- |
 | New Volunteer | Empty availability list |
-| Add 12 Dec 2027 twice | One unique entry |
+| Add the same future date twice | One unique entry |
+| Register or withdraw today or a future date with no scheduled activities | Allowed |
+| Register or withdraw a past date, including through Coordinator assistance | Reject; availability unchanged |
 | Activity starts on registered date | Availability check passes; apply other rules |
 | Start date not registered (or list empty) | Warn; do not block |
-| Remove registered date with existing assignment | On revalidation, warn and retain assignment; no prior-date history |
-| Add previously unavailable date with existing assignment | On revalidation, availability warning no longer applies |
+| Remove registered date today or later with existing assignment | On revalidation, warn and retain assignment; no prior-date history |
+| Add previously unavailable date today or later with existing assignment | On revalidation, availability warning no longer applies |
 | Activity 31 Jan–1 Feb; only 31 Jan available | Check passes |
 | Same activity; only 1 Feb available | Warn: start date unavailable |
 

@@ -214,3 +214,56 @@ def test_assisted_period_navigation(client, volunteer, admin):
     response = client.get(path + "limits/?month=2027-01")
     assert response.context["form"]["days"].value() == 4
     assert b"Opslaan voor Jos" in response.content
+
+
+def test_ux203_profile_to_personal_planning(client, volunteer, task):
+    from django.utils import timezone
+
+    volunteer.tasks.add(task.definition)
+    first = assign(volunteer, task, datetime(2026, 12, 31, 23, tzinfo=UTC))
+    last = assign(volunteer, task, datetime(2027, 1, 31, 22, tzinfo=UTC))
+    url = "/personal/assignments/"
+    assert client.get(url).context["month"] == timezone.localdate().replace(day=1)
+    profile = client.get("/profile/?month=2027-01").content.decode()
+    assert f'href="{url}?month=2027-01">Toewijzingen' in profile
+    response = client.get(url + "?month=2027-01")
+    assert response.context["assignments"] == [first, last]
+    assert b"Mijn planning" in response.content and b"Je werkt voor" not in response.content
+    assert b'/profile/?month=2027-01' in response.content
+    assert b'/personal/planning/?month=2027-01' in response.content
+    assert b"Geen toewijzingen" in client.get(url + "?month=2027-02").content
+    assert b"Kassa" not in client.get(url + "?month=invalid").content
+    full = client.get("/personal/planning/?month=2027-01").content
+    assert b"Volledige planning" in full and b"Jos (ik)" in full
+    assert b'/personal/assignments/?month=2027-01' in full
+    assert b"Beheren" not in full and b"Activiteit toevoegen" not in full
+    grant(volunteer.user, "Coordinator")
+    managed = client.get("/personal/planning/?month=2027-01").content
+    assert b"Beheren" in managed and b"Activiteit toevoegen" in managed
+    assert client.post(url).status_code == 405
+
+
+def test_ux203_comparison_does_not_grant_personal_access(client, volunteer, admin, task):
+    grant(admin, "Volunteer")
+    target = admin.volunteer
+    target.tasks.add(task.definition)
+    assign(target, task, datetime(2027, 1, 1, 12, tzinfo=UTC))
+    profile = client.get(f"/volunteers/{target.pk}/?month=2027-01")
+    assert profile.context["assigned"] == 1
+    assert b"Toewijzingen" not in profile.content
+    assert client.get(f"/assist/{target.pk}/assignments/?month=2027-01").status_code == 403
+    own = client.get(f"/personal/assignments/?month=2027-01&pk={target.pk}")
+    assert own.context["assignments"] == []
+    grant(volunteer.user, "Coordinator")
+    revoke(volunteer.user, "Volunteer")
+    assert client.get("/personal/assignments/").status_code == 403
+
+
+def test_planning_tabs_share_month_picker_and_styles(client, volunteer):
+    styles = set()
+    for path in ("/planning/", "/personal/assignments/", "/personal/planning/"):
+        html = client.get(path).content.decode()
+        picker = html.split('<div class="month-picker">', 1)[1].split("</div>", 1)[0]
+        assert picker.index("Vorige maand") < picker.index('name="month"') < picker.index("Volgende maand")
+        styles.add(next(line for line in html.splitlines() if "landing.css" in line))
+    assert len(styles) == 1

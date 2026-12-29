@@ -179,7 +179,7 @@ def test_us302_304_removed_sources_and_monthly_counts(client, coordinator, sourc
     stored = second.tasks.get(pk=task.pk)
     assert (stored.definition_id, stored.name, stored.description) == (task.definition_id, task.name, task.description)
     assert stored.number_of_volunteers == 4 and first.tasks.get(name="Groenten").number_of_volunteers == 2
-    assert b"Winkelopening" in client.get("/planning/").content
+    assert b"Winkelopening" in client.get("/personal/planning/?month=2027-01").content
 
 
 def test_us306_307_coverage(client, coordinator, source, admin):
@@ -189,7 +189,7 @@ def test_us306_307_coverage(client, coordinator, source, admin):
     assign(coordinator, task)
     assign(admin, task)
     path = url(activity) + f"tasks/{task.pk}/"
-    assert b"Volledig bezet" in client.get("/planning/").content
+    assert b"Volledig bezet" in client.get("/personal/planning/?month=2027-01").content
     assert client.get(path).status_code == 200
     for invalid in ("", "0", "-1", "1.5", "1", "3.0"):
         assert client.post(path, {"required": invalid}).context["form"].errors
@@ -200,7 +200,7 @@ def test_us306_307_coverage(client, coordinator, source, admin):
     task.refresh_from_db()
     assert task.filled == 2 and task.unfilled == 1 and task.definition.number_of_volunteers == 2
     assert task.unfilled == 1 and activity.tasks.get(name="Kassa").unfilled == 1
-    page = client.get("/planning/").content.decode()
+    page = client.get("/personal/planning/?month=2027-01").content.decode()
     assert "Jos" in page and "Anna" in page and "Nog nodig" in page
     assert b"Beheren" not in client.get(f"/assist/{coordinator.volunteer.pk}/planning/").content
 
@@ -260,7 +260,7 @@ def test_us308_same_day(client, coordinator, source, admin):
         assert client.post(url(activity) + "delete/", {"confirm": activity.pk}).status_code == 302
         assert assigned_days(coordinator.volunteer, JAN) == 0
         assert assigned_days(admin.volunteer, JAN) == int(activity == first)
-    assert b"Geen activiteiten gepland" in client.get("/planning/").content
+    assert b"Geen activiteiten gepland" in client.get("/personal/planning/?month=2027-01").content
 
 
 @pytest.mark.parametrize("role", ["Administrator", "Volunteer"])
@@ -277,7 +277,7 @@ def test_epic3_unauthorized_requests(client, coordinator, source, role):
                            (path + "delete/", {"confirm": activity.pk})]:
         assert client.post(endpoint, body).status_code == 403
     assert client.get(path).status_code == 403
-    assert b"Beheren" not in client.get("/planning/").content
+    assert b"Beheren" not in client.get("/personal/planning/?month=2027-01").content
     assert Activity.objects.get() == activity
     assert activity.tasks.get(pk=task.pk).number_of_volunteers == task.number_of_volunteers
 
@@ -327,8 +327,8 @@ def test_us302_306_308_identity_and_stale_routes(client, coordinator, source):
 
 def test_us307_folded_summary_per_occurrence(client, coordinator, source, admin):
     empty = client.get("/planning/").content
-    assert b"data-fold-all disabled>Alles inklappen" in empty
-    assert b"data-unfold-all disabled>Alles uitklappen" in empty
+    assert b"data-fold-all" not in empty
+    assert b"data-unfold-all" not in empty
     create(client, source, "31/01/2027,01/02/2027")
     first, second = Activity.objects.all()
     assign(coordinator, first.tasks.get(name="Groenten"))
@@ -336,7 +336,9 @@ def test_us307_folded_summary_per_occurrence(client, coordinator, source, admin)
     assert first.total_unfilled == 2
     assert second.total_unfilled == 4
 
-    for path in ("/planning/", f"/assist/{coordinator.volunteer.pk}/planning/"):
+    assisted = f"/assist/{coordinator.volunteer.pk}/planning/"
+    managed = "/personal/planning/?scope=range&start=2027-01-31&end=2027-02-01"
+    for path in (managed, assisted + "?month=2027-01", assisted + "?month=2027-02"):
         html = client.get(path).content.decode()
         assert html.count("Alles inklappen") == html.count("Alles uitklappen") == 1
         # Controls must be visible and enabled before any JavaScript runs.
@@ -344,16 +346,98 @@ def test_us307_folded_summary_per_occurrence(client, coordinator, source, admin)
         assert "data-unfold-all>Alles uitklappen" in html
         assert "planning.js" in html
         rows = html.split('<details class="occurrence" open>')[1:]
-        assert len(rows) == 2
-        for row, activity, day, total in zip(rows, (first, second), ("31/01/2027", "01/02/2027"), (2, 4)):
+        expected = [(first, "31/01/2027", 2), (second, "01/02/2027", 4)]
+        if path != managed:
+            expected = [expected[0 if path.endswith("01") else 1]]
+        assert len(rows) == len(expected)
+        for row, (activity, day, total) in zip(rows, expected):
             summary, body = row.split("</summary>", 1)
             assert activity.name in summary and day in summary and "22:00" in summary
             assert f"{total} open" in summary
             assert "Groenten" in body and "Nog nodig" in body
-            assert ("Beheren" in body) == (path == "/planning/")
+            assert ("Beheren" in body) == (path == managed)
 
 
 def test_us307_folded_fully_staffed(client, coordinator, task):
     assign(coordinator, task)
     assert task.activity.total_unfilled == 0
-    assert b"0 open" in client.get("/planning/").content
+    assert b"0 open" in client.get("/personal/planning/").content
+
+
+def test_ux307_scope_filters_and_totals(client, coordinator, source, admin):
+    create(client, source, "31/01/2027,01/02/2027")
+    first, second = Activity.objects.all()
+    assign(admin, first.tasks.get(name="Kassa"))
+    other = ActivityDefinition.objects.exclude(pk=source.pk).first()
+    create(client, other)
+    path = "/planning/"
+    query = {"month": "2027-01", "scope": "range", "start": "2027-01-31",
+             "end": "2027-02-01", "kind": source.pk, "open": "1"}
+    response = client.get(path, query)
+    assert response.context["activities"] == [first, second]
+    assert response.context["total"] == {"filled": 1, "required": 8, "vacancies": 7}
+    assert response.context["clear_query"] == "month=2027-01&scope=range&start=2027-01-31&end=2027-02-01"
+    assert b"Mijn planning" not in response.content
+    assert b"Volledige planning" in response.content and b"Beheren" in response.content
+    assert client.get(path, dict(query, start="2027-02-01")).context["activities"] == [second]
+    assert b"einddatum" in client.get(path, dict(query, end="2027-01-01")).content
+    assert b"geldige begin" in client.get(path, dict(query, end="bad")).content
+    single = dict(query, scope="activity", occurrence=first.pk)
+    assert client.get(path, single).context["activities"] == [first]
+    filtered = client.get(path, dict(single, kind=other.pk))
+    assert b"geselecteerde filters" in filtered.content and b"data-fold-all" not in filtered.content
+    assert b"Geen activiteiten gepland" in client.get(path, {"month": "2026-03"}).content
+    assert b"data-fold-all" not in client.get(path, {"month": "2026-03"}).content
+
+
+def test_ux307_roles_and_full_coverage(client, coordinator, task, admin):
+    assign(coordinator, task)
+    assert client.get("/planning/").context["section"] == "assignments"
+    path = "/personal/planning/"
+    assert client.get(path).context["total"]["vacancies"] == 0
+    assert client.get(path, {"open": "1"}).context["no_matches"]
+    html = client.get(path, {"scope": "activity", "occurrence": task.activity_id}).content
+    assert b"Beheren" in html and b"Je bent ingepland" in html
+    assisted = f"/assist/{coordinator.volunteer.pk}/planning/"
+    for url in (assisted, path):
+        if url == path:
+            revoke(coordinator, "Coordinator")
+        response = client.get(url, {"scope": "range", "start": "2000-01-01", "end": "2000-01-02"})
+        assert response.context["activities"] == [task.activity]
+        assert b"Beheren" not in response.content and b'name="scope"' not in response.content
+    client.force_login(admin)
+    assert client.get("/planning/").status_code == 403
+
+
+def test_ux307_return_after_management(client, coordinator, source):
+    create(client, source)
+    item = Activity.objects.get()
+    review = "/planning/?month=2027-01&open=1"
+    suffix = "?review=%2Fplanning%2F%3Fmonth%3D2027-01%26open%3D1"
+    assert (url(item) + suffix).encode() in client.get(review).content
+    path = url(item)
+    assert (path + "dates/" + suffix).encode() in client.get(path + suffix).content
+    response = client.post(path + "dates/" + suffix, MOVE)
+    assert response.url == path + suffix
+    assert b"month=2027-01&amp;open=1#return" in client.get(response.url).content
+    response = client.post(path + "delete/" + suffix, {"confirm": item.pk})
+    assert response.url == review + "#return"
+
+
+def test_ux307_initial_position(monkeypatch):
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    from planning import overview
+
+    brussels = ZoneInfo("Europe/Brussels")
+    starts = [datetime(2027, 1, day, hour, tzinfo=brussels)
+              for day, hour in [(2, 8), (12, 8), (12, 15), (30, 8)]]
+    for day, expected in [(1, 0), (12, 1), (13, 3), (31, 3)]:
+        today = date(2027, 1, day)
+        monkeypatch.setattr(overview.timezone, "localdate",
+                            lambda value=None: today if value is None else value.date())
+        assert overview.initial_position(starts, JAN) == expected
+        assert overview.initial_position(starts, FEB) == 0
+        assert overview.initial_position([], JAN) == 0
+    assert overview.adjacent(JAN, -1) == "2026-12"
+    assert overview.adjacent(date(2027, 12, 1), 1) == "2028-01"

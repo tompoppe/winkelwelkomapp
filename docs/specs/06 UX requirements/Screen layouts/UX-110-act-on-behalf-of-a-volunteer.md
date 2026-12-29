@@ -1,7 +1,7 @@
 # UX-110 — Beschikbaarheid
 
 **User role** — a Coordinator  
-**Related story** — [US-110](https://docs.google.com/document/d/1bxP3SXnCcmym4h2PKWaiB57U0XvF1kHJ/edit?usp=drivesdk&ouid=116132984894844860500&rtpof=true&sd=true) · BR-009, BR-010, BR-013
+**Related story** — [US-110](https://docs.google.com/document/d/1bxP3SXnCcmym4h2PKWaiB57U0XvF1kHJ/edit?usp=drivesdk&ouid=116132984894844860500&rtpof=true&sd=true) · BR-007, BR-009, BR-010, BR-013
 
 **UX references** — [Epic 1 index](https://drive.google.com/open?id=1EK3uqAU-GP5Vn0u9EJh6AmeP8bGlfyZ-) · [Design system](https://drive.google.com/open?id=1Rkh-aa6VDzCGqO-00MqtU77HzQTazCF9) · [Application layout JPG](https://drive.google.com/open?id=1tsSpAbuVcnd9hZ-gRSp0TLP3ly0isGka)  
 **Related screens** — [UX-107 — Vrijwilligersprofiel](https://drive.google.com/open?id=1MFa3dPGZOxImYSwLLw0mj2QkB8wEFXYf) · [UX-109 — Welkom, Noor](https://drive.google.com/open?id=1-8-G5ZfShMSNXtAPzmZkPSeMl0aDqEoy)
@@ -20,6 +20,8 @@ Show Vrijwilligers context, then the heading, fields in table order, feedback an
 
 The assistance message names only the selected Volunteer. The Coordinator’s name appears in the account menu.
 
+For availability editing, reuse the existing Epic 2 calendar widget (US-401–US-403), not the separate date and availability fields shown in the earlier wireframes. The wireframes below remain references for the assistance context and responsive layout, not the current availability editor.
+
 | View | Wireframe | Required message |
 | --- | --- | --- |
 | Desktop | [Desktop](https://drive.google.com/file/d/1ukUgw6OLT2-uTelX_zbs32tH7tfk62Td/view?usp=drivesdk) | Je werkt voor Milan Jacobs. |
@@ -30,16 +32,19 @@ The assistance message names only the selected Volunteer. The Coordinator’s na
 | Control | Action | Response |
 | --- | --- | --- |
 | Vrijwilliger | Choose | Show the selected name and load only that Volunteer’s data |
-| Datum | Enter | Update this field and validate before submission |
-| Beschikbaarheid | Choose | Update this field and validate before submission |
-| Opslaan voor Milan | Activate | Save the date for the selected Volunteer and confirm their name |
+| Beschikbaarheid (calendar widget) | Navigate months; select or deselect eligible dates | Reuse the Epic 2 calendar widget; show the selected Volunteer’s registered dates as visibly selected; prevent changes to past dates |
+| Opslaan voor Milan | Activate | Save selection changes for the selected Volunteer and confirm their name and affected dates |
+| Toewijzingen | Activate during assistance | Open **Planning van [naam vrijwilliger]** for the selected Volunteer in the shared Planning screen. |
+| Planning | Activate during assistance | Open **Volledige planning** with the assisted Volunteer’s assignments highlighted. |
 | Stoppen | Activate | Clear the selection and return to Vrijwilligers without saving |
+
+Under [UX-604](https://docs.google.com/document/d/1RkTTdu4qFX7tSFL9IHfYNLe_GYiT7nfY/edit) Q604-1, both shortcuts carry the selected month and year into Planning. If no period is selected, use the current month in Europe/Brussels. Both tabs remain read-only during assistance. Keep the assistance banner, **Stoppen** and the signed-in Coordinator’s account menu visible. Highlight the selected Volunteer without **(ik)**.
 
 ## Screen states
 
-Select a Volunteer before editing. For availability, require a valid date. Ask for confirmation before discarding unsaved edits when switching Volunteers. On failure, keep edits associated only with the selected Volunteer. Never offer role changes in this flow.
+Select a Volunteer before editing. For availability, show already registered dates as selected when the calendar is opened or its month is changed. Selecting an unselected date marks it available; deselecting a selected date withdraws availability upon saving. Allow selection changes only for today or later in Europe/Brussels (BR-007), regardless of whether activities are scheduled. Past dates are not editable. No duplicate-entry message is needed; stored dates remain unique. Ask for confirmation before discarding unsaved edits when switching Volunteers. On failure, keep edits associated only with the selected Volunteer. Never offer role changes in this flow.
 
-After a successful save, show the Coordinator what changed and for whom. For example, “Beschikbaarheid opgeslagen voor Milan Jacobs op 12 mei 2026.” Use the actual Volunteer’s name and date. The confirmation appears on screen only. In the first release, assisted actions send no automatic notifications to the Volunteer and create no separate history. Display current values only.
+After a successful save, show the Coordinator what changed and for whom. For example, “Beschikbaarheid opgeslagen voor Milan Jacobs op 12 mei 2026.” Use the actual Volunteer’s name and affected date(s), including when multiple dates are changed. The confirmation appears on screen only. In the first release, assisted actions send no automatic notifications to the Volunteer and create no separate history. Display current values only.
 
 Announce loading and prevent repeat submission while pending. For a network failure show Probeer opnieuw and verify current data before retrying. On denied access clear restricted content and offer a safe return.
 

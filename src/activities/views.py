@@ -1,5 +1,6 @@
 from contextlib import nullcontext
 from functools import wraps
+from urllib.parse import urlencode, urlsplit
 
 from django.contrib import messages
 from django.core.exceptions import ValidationError
@@ -24,19 +25,33 @@ def coordinator(*, write=False, deleting=False):
         def checked(request, **kwargs):
             if "Coordinator" not in roles(request.user):
                 return render(request, "denied.html", status=403)
+            # Carry the originating overview through create, edit and delete.
+            origin = request.GET.get("review", "")
+            base = origin.partition("?")[0]
+            if base in ("/planning/", "/personal/planning/") and "?" in origin:
+                request.review_url = base + "?" + urlsplit(origin).query
+                request.review_suffix = "?" + urlencode({"review": request.review_url})
+            else:
+                request.review_url = request.review_suffix = ""
             try:
                 # A savepoint rolls back the full operation before rendering errors.
                 with transaction.atomic() if request.method == "POST" else nullcontext():
                     return view(request, **kwargs)
             except Activity.DoesNotExist:
                 messages.error(request, SAVED["gone"])
-                return redirect("planning")
+                return back_to_planning(request)
             except DatabaseError:
                 return render(request, "activities/error.html", {
                     "deleting": deleting and request.method == "POST",
                 }, status=503)
         return checked
     return decorate
+
+
+def back_to_planning(request, anchor="planning"):
+    if request.review_url:
+        return redirect(request.review_url + "#return")
+    return redirect(reverse("planning") + "#" + anchor)
 
 
 @coordinator(write=True)
@@ -67,9 +82,9 @@ def create(request):
         created = create_batch(source, form.cleaned_data["intervals"], form.cleaned_data["preview"])
         if len(created) == 1:
             messages.success(request, SAVED["create"])
-            return redirect("activity", pk=created[0].pk)
+            return redirect(reverse("activity", args=[created[0].pk]) + request.review_suffix)
         messages.success(request, SAVED["batch"])
-        return redirect(reverse("planning") + f"#activity-{created[0].pk}")
+        return back_to_planning(request, f"activity-{created[0].pk}")
     return render(request, template, context)
 
 
@@ -92,7 +107,7 @@ def move(request, pk):
         activity.start, activity.end = form.cleaned_data["interval"]
         activity.save(update_fields=["start", "end"])
         messages.success(request, SAVED["move"])
-        return redirect("activity", pk=pk)
+        return redirect(reverse("activity", args=[pk]) + request.review_suffix)
     return render(request, "activities/edit.html", {"activity": activity, "form": form})
 
 
@@ -111,7 +126,7 @@ def staff(request, pk, task_id):
             form.below_actual(exc.params["filled"])
         else:
             messages.success(request, SAVED["staff"])
-            return redirect(reverse("activity", args=[pk]) + f"#task-{task_id}")
+            return redirect(reverse("activity", args=[pk]) + request.review_suffix + f"#task-{task_id}")
     return render(request, "activities/edit.html", {"activity": activity, "form": form, "task": task})
 
 
@@ -128,5 +143,5 @@ def remove(request, pk):
         next_activity = following.first()
         messages.success(request, SAVED["delete"])
         anchor = f"activity-{next_activity.pk}" if next_activity else "planning"
-        return redirect(reverse("planning") + "#" + anchor)
+        return back_to_planning(request, anchor)
     return render(request, "activities/delete.html", {"activity": activity})

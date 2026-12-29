@@ -8,9 +8,9 @@
   <title>Winkel Welkom</title>
   <link rel="icon" type="image/webp" href="{% static 'winkel-welkom.webp' %}">
   <link rel="stylesheet" href="{% static 'vendor/bootstrap-5.3.9/bootstrap.min.css' %}">
-  <link rel="stylesheet" href="{% static 'landing.css' %}{% if section == 'planning' %}?v=compact-planning{% endif %}">
+  <link rel="stylesheet" href="{% static 'landing.css' %}{% if section == 'availability' %}?v=availability-4{% elif section == 'planning' or section == 'assignments' or operation %}?v=planning-5d{% endif %}">
   <script defer src="{% static 'vendor/htmx.org-2.0.11/htmx.min.js' %}"></script>
-  <script defer src="{% static 'app.js' %}"></script>
+  <script defer src="{% static 'app.js' %}{% if section == 'availability' %}?v=availability-4{% elif section == 'planning' %}?v=planning-5d{% endif %}"></script>
 </head>
 <body data-access="{{ request.version }}">
 <header>
@@ -32,16 +32,24 @@
     <div id="tabs">
       <a href="/overview/">Overzicht</a>
       {% if 'personal' in request.grants %}<a href="/profile/">Mijn gegevens</a>{% endif %}
-      {% if 'schedule' in request.grants %}<a href="/planning/">Planning</a>{% endif %}
+      {% if 'schedule' in request.grants %}<a data-planning href="{% if assisting %}/assist/{{ person.pk }}/planning/{% if month %}?month={{ month|date:'Y-m' }}{% endif %}{% else %}/planning/{% endif %}">Planning</a>{% endif %}
       <a href="/volunteers/">Vrijwilligers</a>
       {% if 'manage_accounts' in request.grants %}<a href="/users/">Beheer</a>{% endif %}
     </div>
   </nav>
 {% endif %}
 <main>
-  {% for message in messages %}<p role="status" class="notice">{{ message }}</p>{% endfor %}
-  <div id="busy" role="status" hidden>Even geduld…</div>
-  <div id="offline" role="alert" hidden>Verbinding verbroken. <a href="">Probeer opnieuw</a></div>
+  {% for message in messages %}
+    {% if not message.extra_tags %}
+      <p role="status" class="notice">{{ message }}</p>
+    {% elif manage and message.extra_tags == assignment_tag %}
+      <div role="status" class="notice" data-assignment-result>{{ message }}</div>
+    {% elif message.extra_tags == availability_tag %}
+      {% ifchanged message.message %}<div role="status" class="notice">{{ message }}</div>{% endifchanged %}
+    {% endif %}
+  {% endfor %}
+  <div id="busy" role="status" hidden>{% if manage %}Planning controleren…{% else %}Even geduld…{% endif %}</div>
+  <div id="offline" role="alert" hidden>Verbinding verbroken. {% if section == "availability" %}Controleer je verbinding.{% else %}<a href="">Probeer opnieuw</a>{% endif %}</div>
   {% block content %}{% endblock %}
 </main>
 </div>

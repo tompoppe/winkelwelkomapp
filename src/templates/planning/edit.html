@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+<a href="{{ back|default:request.review_url|default:'/planning/' }}">‹ Terug naar {% if from_warning %}waarschuwingen{% else %}planning{% endif %}</a>
+<h1>{{ title|default:"Toewijzingen" }}</h1>
+{% if failure %}
+<p role="alert">{{ failure }}</p><a href="">Opnieuw proberen</a>
+{% else %}
+<section class="assignment-context">
+  <div class="assignment-line"><h2>{{ task.name }}</h2>
+    <strong class="staffing {% if not task.unfilled %}full{% elif task.filled %}partial{% else %}vacant{% endif %}">{{ task.unfilled }} open</strong>
+  </div>
+  <p>{{ activity.name }} · {% include "activities/interval.html" %}</p>
+  <div class="assignment-line">Ingepland <strong>{{ task.filled }} van {{ task.number_of_volunteers }}</strong></div>
+  <div class="assignment-line">Toegewezen aan
+    <strong>{% for row in occupants %}{{ row.volunteer.user.name }}{% if row.ids|length > 1 %} (Dubbele toewijzing){% endif %}{% if not forloop.last %}, {% endif %}{% empty %}Geen toewijzingen{% endfor %}</strong>
+  </div>
+</section>
+<section>
+  {% if error %}<p role="alert">{{ error }}</p><a href="">Keuzes opnieuw laden</a>{% endif %}
+  <div role="alert" data-failure hidden><p></p><a href="">Huidige toewijzingen laden</a></div>
+  <form method="post" data-assignment>
+    {% csrf_token %}
+    <input type="hidden" name="confirmation" value="{{ confirmation }}">
+    {% if outgoing.ids|length > 1 %}
+      <p class="exceeded">{{ outgoing.volunteer.user.name }} staat meerdere keren ingepland voor {{ task.name }}. Je verwijdert alle toewijzingen van deze persoon voor deze taak.</p>
+    {% endif %}
+    {% if operation == "remove" %}
+      <h2>{{ outgoing.volunteer.user.name }} verwijderen van {{ task.name }}?</h2>
+      <p class="exceeded">Na verwijdering {% if task.unfilled %}zijn er {{ task.unfilled|add:"1" }} open plaatsen{% else %}is er 1 open plaats{% endif %} voor {{ task.name }}. De andere toewijzingen blijven behouden.</p>
+    {% elif full %}
+      <p role="status">Deze taak is al volledig bezet.</p>
+    {% else %}
+      <fieldset>
+        <legend>{% if outgoing %}Wie neemt de taak over van {{ outgoing.volunteer.user.name }}?{% else %}Wie wil je inplannen?{% endif %}</legend>
+        {% for candidate in candidates %}
+        <label class="candidate">
+          <span class="assignment-line">
+            <strong><input type="radio" name="volunteer" value="{{ candidate.person.pk }}" data-name="{{ candidate.person.user.name }}" required> {{ candidate.person.user.name }}</strong>
+            {% if candidate.available %}<span class="staffing full">Beschikbaar</span>{% else %}<span class="staffing partial">Niet beschikbaar</span>{% endif %}
+          </span>
+          <span>{{ month|date:"F Y" }} · Nu {{ candidate.days }} werkdag{{ candidate.days|pluralize:"en" }} ingepland · {% if candidate.maximum == None %}Geen maandlimiet{% else %}Maandlimiet {{ candidate.maximum }}{% endif %}</span>
+          <span>Na toewijzing {{ candidate.projected }} werkdag{{ candidate.projected|pluralize:"en" }}</span>
+          {% for warning in candidate.warnings %}<span class="exceeded">⚠ {{ warning }}</span>{% empty %}<span>Geen waarschuwingen</span>{% endfor %}
+        </label>
+        {% empty %}
+          <p role="status">{% if all_assigned %}Alle vrijwilligers die voor deze taak in aanmerking komen, zijn al toegewezen.{% else %}Er zijn geen vrijwilligers die voor deze taak in aanmerking komen.{% endif %}</p>
+        {% endfor %}
+      </fieldset>
+    {% endif %}
+    {% if outgoing and candidates %}
+    <div class="swap" aria-live="polite" hidden>
+      <strong>{{ outgoing.volunteer.user.name }} vervangen door <span data-incoming></span>?</strong>
+      <div>De bezetting blijft gelijk. {{ task.unfilled }} open.</div>
+    </div>
+    {% endif %}
+    <div class="actions">
+      {% if operation == "remove" %}<button class="danger" name="confirm" value="remove">Verwijderen</button>
+      {% elif candidates %}<button name="confirm" value="{{ operation }}">{% if outgoing %}Vervanging bevestigen{% else %}Toewijzen{% endif %}</button>{% endif %}
+      <a href="{{ back }}">Annuleren</a>
+    </div>
+  </form>
+</section>
+<script defer src="{% static 'assignment.js' %}"></script>
+{% endif %}
+{% endblock %}

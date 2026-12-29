@@ -11,8 +11,9 @@ menu?.addEventListener("click", () => {
   menu.setAttribute("aria-expanded", menu.getAttribute("aria-expanded") !== "true");
 });
 const active = {personal: "profile", assist: "volunteers", registrations: "users"};
-const path = location.pathname.split("/")[1];
-document.querySelector('#tabs a[href="/' + (active[path] || path) + '/"]')
+const path = document.querySelector("[data-review], .check-results") ? "planning" : location.pathname.split("/")[1];
+document.querySelector(path === "planning" ? "#tabs [data-planning]" :
+  '#tabs a[href="/' + (active[path] || path) + '/"]')
   ?.setAttribute("aria-current", "page");
 document.querySelector('[aria-invalid="true"], form [role="alert"]:has(.nonfield) + div input')?.focus();
 
@@ -24,7 +25,7 @@ month?.addEventListener("input", () => {
   if (values) values.hidden = month.value !== month.defaultValue;
 });
 let dirty = !!document.querySelector("[data-edit] [role=alert]");
-document.querySelector("[data-edit]")?.addEventListener("input", () => { dirty = true; });
+document.querySelector("[data-edit]:not([data-availability])")?.addEventListener("input", () => { dirty = true; });
 window.addEventListener("beforeunload", event => {
   if (dirty) {
     event.preventDefault();
@@ -68,6 +69,8 @@ async function checkAccess() {
   if (!version) return;
   try {
     const response = await fetch(accessUrl, {cache: "no-store"});
+    if (response.status >= 500) throw new Error("Access check unavailable");
+    document.querySelector("#offline").hidden = true;
     if (response.redirected || !response.ok || await response.text() !== version) {
       dirty = false;
       document.body.replaceChildren();
@@ -84,7 +87,8 @@ if (version) {
 }
 window.addEventListener("pageshow", event => {
   if (event.persisted) {
-    if (period) {
+    if (period || document.querySelector("[data-availability], .check-results, [data-check]")) {
+      dirty = false;
       location.reload();
       return;
     }

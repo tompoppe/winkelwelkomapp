@@ -3,6 +3,7 @@ from django.urls import path
 from accounts import management_views as admin, views
 from activities import views as activities
 from volunteers import views as volunteers
+from planning import views as planning
 
 urlpatterns = [
     path("", views.sign_in, name="login"),
@@ -32,6 +33,12 @@ urlpatterns = [
     path("planning/<int:pk>/", activities.detail, name="activity"),
     path("planning/<int:pk>/dates/", activities.move, name="activity-move"),
     path("planning/<int:pk>/tasks/<int:task_id>/", activities.staff, name="activity-staff"),
+    path("planning/<int:pk>/tasks/<int:task_id>/assign/", planning.edit,
+         {"operation": "assign"}, name="assign"),
+    path("planning/<int:pk>/tasks/<int:task_id>/<int:outgoing>/replace/", planning.edit,
+         {"operation": "replace"}, name="replace-assignment"),
+    path("planning/<int:pk>/tasks/<int:task_id>/<int:outgoing>/remove/", planning.edit,
+         {"operation": "remove"}, name="remove-assignment"),
     path("planning/<int:pk>/delete/", activities.remove, name="activity-delete"),
     path("planning/", volunteers.planning, name="planning"),
 ]

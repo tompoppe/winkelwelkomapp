@@ -1,4 +1,4 @@
-"""US-301 AC-03 / US-304 AC-03: exercise the deployed SQLite locking mode."""
+"""US-301/304 and UX-501/502: exercise the deployed SQLite locking mode."""
 import os
 from pathlib import Path
 import subprocess
@@ -39,20 +39,20 @@ def exercise_writes():
         client.force_login(user)
         clients.append(client)
 
-    def compete(paths, data):
+    def compete(paths, data, expected=b"dezelfde start- en eindtijd"):
         barrier = Barrier(2, timeout=5)
 
         def post(client, path):
             try:
                 barrier.wait()
-                return client.post(path, data)
+                return client.post(path, data[client] if client in data else data)
             finally:
                 connections.close_all()
 
         with ThreadPoolExecutor(max_workers=2) as pool:
             responses = list(pool.map(post, clients, paths))
         assert sorted(r.status_code for r in responses) == [200, 302]
-        assert any(b"dezelfde start- en eindtijd" in r.content for r in responses)
+        assert any(expected in r.content for r in responses)
 
     source = ActivityDefinition.objects.get(name="Winkelopening")
     path = f"/planning/add/?type={source.pk}"
@@ -64,3 +64,36 @@ def exercise_writes():
     compete(paths, {**times, "start_date": "03/05/2027", "end_date": "03/05/2027"})
     assert Activity.objects.filter(start__day=3).count() == 1
     assert Activity.objects.count() == 2 and MannedActivityTask.objects.count() == 6
+
+
+    # Q501-1: two independent Coordinators race for the same person and task.
+    from planning.models import Assignment
+
+    task = Activity.objects.first().tasks.get(name="Groenten")
+    candidates = []
+    for name in ("Jos", "Luc"):
+        user = User.objects.create_user(f"{name}@example.org", name=name, status=User.Status.APPROVED)
+        grant(user, "Volunteer")
+        user.volunteer.tasks.add(task.definition)
+        candidates.append(user.volunteer)
+    root = f"/planning/{task.activity_id}/tasks/{task.pk}/"
+
+    def submission(client, path, operation, volunteer):
+        from re import search
+        html = client.get(path).content.decode()
+        token = search(r'name="confirmation" value="([^"]+)"', html)[1]
+        return {"confirmation": token, "volunteer": volunteer.pk, "confirm": operation}
+
+    add = root + "assign/"
+    duplicate = b"Deze vrijwilliger is al aan deze taak toegewezen."
+    compete([add, add], {c: submission(c, add, "assign", candidates[0]) for c in clients}, duplicate)
+    assert Assignment.objects.get(task=task).volunteer == candidates[0]
+    assert task.filled == 1 and task.unfilled == 1
+    # UX-502: a concurrent add and swap must never both commit.
+    swap = root + f"{candidates[0].pk}/replace/"
+    compete([add, swap], {
+        clients[0]: submission(clients[0], add, "assign", candidates[1]),
+        clients[1]: submission(clients[1], swap, "replace", candidates[1]),
+    }, duplicate)
+    assert task.assignments.filter(volunteer=candidates[1]).count() == 1
+    assert task.filled in (1, 2)

@@ -1,7 +1,14 @@
-<div class="actions">
+<div class="actions{% if personal_tab %} planning-tabs{% endif %}" data-sections>
+{% if not personal_tab or assisting %}
 {% include "section_link.html" with key="availability" label="Beschikbaarheid" %}
 {% include "section_link.html" with key="tasks" label="Taken" %}
 {% include "section_link.html" with key="limits" label="Maandlimiet" %}
+{% endif %}
+{% if personal_tab %}
+{% include "section_link.html" with key="assignments" label=personal_tab %}
+{% include "section_link.html" with key="planning" label="Volledige planning" %}
+{% else %}
 {% if assisting %}{% include "section_link.html" with key="planning" label="Planning" %}{% endif %}
 {% include "section_link.html" with key="assignments" label="Toewijzingen" %}
+{% endif %}
 </div>

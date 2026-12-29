@@ -1,10 +1,11 @@
 from django.contrib import messages
 from django.db import DatabaseError, transaction
-from django.http import Http404
+from django.http import Http404, JsonResponse, HttpResponseNotAllowed
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.formats import date_format
+from django.utils.html import format_html, format_html_join
 
 from accounts.access import protected
 from accounts.copy import ROLES
@@ -12,6 +13,7 @@ from accounts.models import User, identity
 from accounts.roles import PROFILES
 from activities.services import schedule
 from planning.monthly import assigned_days
+from planning.overview import initial_position, review
 from validation.monthly import MonthlyComparison
 from .forms import FORMS, SAVED, PeriodForm
 from .models import Volunteer, VolunteerAvailabilityList
@@ -124,10 +126,17 @@ def update(person, section, data):
         person.tasks.add(*selected)
     elif section == "availability":
         dates = person.availability.dates
-        if data["available"] == "yes":
-            dates.get_or_create(date=data["date"])
-        else:
-            dates.filter(date=data["date"]).delete()
+        dates.filter(date__in=data["removed"]).delete()
+        for day in data["added"]:
+            dates.get_or_create(date=day)
+        changes = []
+        for label, days in (("Toegevoegd", data["added"]), ("Ingetrokken", data["removed"])):
+            if days:
+                changes.append((label, ", ".join(date_format(day, "DATE_FORMAT") for day in sorted(days))))
+        return format_html(
+            "Beschikbaarheid opgeslagen voor {}.<ul class='mb-0'>{}</ul>",
+            person.user.name, format_html_join("", "<li>{}: {}.</li>", changes),
+        )
     elif section == "remove":
         person.availability.limits.filter(month=data["month"]).delete()
     else:
@@ -136,7 +145,6 @@ def update(person, section, data):
         )
     return SAVED[section].format(
         name=person.user.name,
-        date=date_format(data["date"], "DATE_FORMAT") if "date" in data else "",
         month=date_format(data["month"], "F Y") if "month" in data else "",
     )
 
@@ -162,13 +170,29 @@ def edit(request, context):
                 messages.success(request, update(person, "remove", {"month": month}))
             return redirect(destination)
 
-    options = {"volunteer": person} if section == "tasks" else {}
+    if section == "availability":
+        month = context.setdefault("month", timezone.localdate().replace(day=1))
+        initial["month"] = month.isoformat()[:7]
+        context["today"] = timezone.localdate()
+        # A committed request can lose its response. Scope any pending
+        # confirmation to this actor, assistance route and Volunteer.
+        context["availability_tag"] = f"availability-{request.user.pk}-{person.pk}-{request.path}"
+    options = {"volunteer": person} if section in ("tasks", "availability") else {}
     form = context["form"] = FORMS[section](post, initial=initial, **options)
     if form.is_valid():
         if section == "limits":
             form.cleaned_data["month"] = month
-        messages.success(request, update(person, section, form.cleaned_data))
+        if section == "availability":
+            destination = f"{request.path}?month={form.cleaned_data['month'].isoformat()[:7]}"
+        messages.success(request, update(person, section, form.cleaned_data),
+                         extra_tags=context.get("availability_tag", ""))
+        if section == "availability" and request.headers.get("Accept") == "application/json":
+            return JsonResponse({"location": destination})
         return redirect(destination)
+    if section == "availability" and form.errors and request.headers.get("Accept") == "application/json":
+        return JsonResponse({
+            "error": next(iter(form.errors.values()))[0], "today": context["today"].isoformat(),
+        }, status=400)
     if section == "tasks" and form.errors:
         context["invalid_tasks"] = True
     return render(request, "work.html", context)
@@ -177,15 +201,16 @@ def edit(request, context):
 @protected(write=True)
 def work(request, section, pk=None):
     # US-110: the target lives in the URL, never in the actor's session.
+    denied = {"return_directory": pk is not None}
     if ("assist" if pk is not None else "personal") not in request.grants:
-        return render(request, "denied.html", status=403)
+        return render(request, "denied.html", denied, status=403)
     try:
         target = {"pk": pk} if pk is not None else {"user": request.user}
         person = Volunteer.current().get(**target)
     except Volunteer.DoesNotExist:
-        return render(request, "denied.html", status=404)
+        return render(request, "denied.html", denied, status=404)
     context = {"person": person, "assisting": pk is not None, "section": section}
-    if section != "limits" and "month" in request.GET:
+    if section in ("tasks", "availability") and "month" in request.GET:
         period = PeriodForm(request.GET)
         if period.is_valid():
             context["month"] = period.cleaned_data["month"]
@@ -197,27 +222,49 @@ def work(request, section, pk=None):
             context.pop("form", None)
             context["unavailable"] = True
             return render(request, "work.html", context, status=503)
-    elif section == "planning":
-        return planning_page(request, context)
-    elif section == "assignments":
-        context["assignments"] = person.assignments.select_related("task__activity").order_by(
-            "task__activity__start"
-        )
-    else:
+    if section not in ("planning", "assignments"):
         raise Http404
-    return render(request, "work.html", context)
+    if request.method != "GET":
+        return HttpResponseNotAllowed(["GET"])
+    return planning_page(request, context)
 
 
 @protected("schedule")
 def planning(request):
-    return planning_page(request, {"section": "planning", "manage": "assist" in request.grants})
+    if "personal" in request.grants:
+        return work(request, "assignments")
+    return planning_page(request, {"section": "planning"})
 
 
 def planning_page(request, context):
-    # US-307: assisted Volunteer views never receive management controls.
+    checking = "check" in request.GET
+    if checking and (context["section"] != "planning" or context.get("assisting")
+                     or "assist" not in request.grants):
+        return render(request, "denied.html", status=403)
+    context["checking"] = checking
+    if "person" in context:
+        context["personal_tab"] = (
+            f"Planning van {context['person'].user.name}" if context["assisting"] else "Mijn planning"
+        )
+    month = select_period(request, context)
+    if not month:
+        return render(request, "work.html", context)
     try:
-        context["activities"] = list(schedule())
+        review(request, context, schedule())
+        if context["manage"]:
+            context["assignment_tag"] = f"assignment-{request.user.pk}"
+        if context["section"] == "assignments":
+            items = context["person"].assignments.select_related("task__activity").filter(
+                task__activity__start__month=month.month, task__activity__start__year=month.year,
+            ).order_by("task__activity__start", "pk")
+            context["assignments"] = list(items)
+            context["position"] = initial_position([item.task.activity.start for item in items], month)
     except DatabaseError:
+        context.pop("check", None)
         context["planning_failed"] = True
         return render(request, "work.html", context, status=503)
+    if context.get("detail"):
+        return render(request, "planning/warnings.html", context)
+    if checking and context.get("check"):
+        return render(request, "planning/results.html", context)
     return render(request, "work.html", context)

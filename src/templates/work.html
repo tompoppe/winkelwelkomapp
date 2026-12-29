@@ -1,16 +1,44 @@
 {% extends "base.html" %}
+{% load static %}
 {% block content %}
 {% if assisting %}
-<div class="assistance" data-assist="{{ person.pk }}">Je werkt voor {{ person.user.name }}.
-<a href="/volunteers/">Andere vrijwilliger kiezen</a> <a href="/volunteers/">Stoppen</a></div>
+<div class="assistance{% if section == 'availability' %} availability-banner{% endif %}" data-assist="{{ person.pk }}">Je werkt voor {{ person.user.name }}.
+<a data-switch href="/volunteers/">Andere vrijwilliger kiezen</a> <a data-stop href="/volunteers/">Stoppen</a></div>
 {% endif %}
-<h1{% if section == "planning" %} id="planning" tabindex="-1"{% endif %}>{% if section == "availability" %}Beschikbaarheid{% elif section == "tasks" %}Inzetbaar voor{% elif section == "limits" %}Maximum per maand{% elif section == "planning" %}Planning{% else %}Toewijzingen{% endif %}</h1>
+{% if manage %}<div class="planning-title">{% endif %}
+<h1{% if section == "planning" %} id="planning" tabindex="-1"{% endif %}>{% if section == "availability" %}Beschikbaarheid{% elif section == "tasks" %}Inzetbaar voor{% elif section == "limits" %}Maximum per maand{% elif section == "assignments" %}{{ personal_tab }}{% else %}Volledige planning{% endif %}</h1>
+{% if manage %}<a class="primary" data-manage id="add" href="{% url 'activity-create' %}?review={{ review_url|urlencode:'' }}">Activiteit toevoegen</a></div>{% endif %}
 {% if person %}{% include "sections.html" %}{% endif %}
-<section>
-{% if period %}{% include 'period.html' %}{% endif %}
+<section{% if section == "planning" or section == "assignments" %} class="schedule"{% endif %}>
+{% if section == "planning" or section == "assignments" %}
+{% include "activities/controls.html" %}
+{% elif period %}{% include 'period.html' %}{% endif %}
 {% if unavailable %}
 <p role="alert">{% if section == "tasks" %}Taken{% elif section == "limits" %}Maandlimiet{% else %}Gegevens{% endif %} niet beschikbaar</p>
 <a href="{% if month %}?month={{ month|date:'Y-m' }}{% endif %}">Probeer opnieuw</a>
+{% elif section == "availability" %}
+<form method="post" data-edit data-availability data-today="{{ today|date:'Y-m-d' }}" novalidate>
+{% csrf_token %}
+{{ form.dates }}{{ form.baseline }}{{ form.month }}
+{{ form.selection|json_script:"saved-dates" }}
+<h2>Beschikbare datums</h2>
+<p>Kies de dagen waarop {% if assisting %}{{ person.user.name }} beschikbaar is{% else %}je beschikbaar bent{% endif %}. Kies een geselecteerde dag opnieuw om die in te trekken. Bestaande toewijzingen blijven behouden.</p>
+{% include "calendar.html" %}
+<ul class="calendar-key" aria-label="Legenda">
+<li class="available">Beschikbaar</li><li>Niet beschikbaar</li><li class="historical">Verleden</li>
+</ul>
+<div role="status" aria-atomic="true"><p id="month-state"></p><p id="changes"></p></div>
+<div role="alert" id="calendar-error" {% if not form.errors %}hidden{% endif %}>
+<div>{{ form.errors }}</div>
+<button type="submit" class="secondary" data-retry hidden>Probeer opnieuw</button>
+<a data-reload href="">Kalender opnieuw laden</a></div>
+<div class="actions">
+<button type="submit" data-save disabled>Opslaan{% if assisting %} voor {{ person.user.name }}{% endif %}</button>
+<button type="button" class="secondary" data-cancel>Annuleren</button>
+</div>
+<noscript>Schakel JavaScript in om de kalender te gebruiken.</noscript>
+</form>
+<script defer src="{% static 'calendar.js' %}?v=availability-4"></script>
 {% elif form %}
 <div data-month-values>
 {% if section == "limits" and not limit %}<p>Geen maandlimiet</p>{% endif %}
@@ -32,17 +60,18 @@
 {% endif %}
 {% if form.errors and section == "tasks" %}<a href="">Probeer opnieuw</a>{% endif %}
 </div>
-{% if section == "availability" %}
-<h2>Beschikbare datums</h2>
-{% for entry in person.availability.dates.all %}<p>{{ entry.date|date:"DATE_FORMAT" }}</p>{% empty %}Geen datums ingesteld{% endfor %}
-{% elif section == "limits" %}
+{% if section == "limits" %}
 <h2>Maandlimieten</h2>
 {% for limit in limits %}<p>{{ limit.month|date:"F Y" }} · {{ limit.days }} {% if limit.days == 1 %}werkdag{% else %}werkdagen{% endif %}</p>{% empty %}Geen maandlimiet{% endfor %}
 {% endif %}
+{% elif period.errors %}
+<p role="alert">Kies een geldige maand.</p>
+{% elif planning_failed and section == "assignments" %}
+<p role="alert">Planning laden lukt niet.</p><a href="">Opnieuw proberen</a>
 {% elif section == "planning" %}
 {% include "activities/list.html" %}
 {% elif section == "assignments" %}
-{% for item in assignments %}<h2>{{ item.task.activity.name }} · {{ item.task.name }}</h2><p>{{ item.task.activity.start|date:"DATETIME_FORMAT" }} – {{ item.task.activity.end|date:"DATETIME_FORMAT" }}</p>
+{% for item in assignments %}<h2{% if forloop.counter0 == position %} data-position{% endif %}>{{ item.task.activity.name }} · {{ item.task.name }}</h2><p>{{ item.task.activity.start|date:"DATETIME_FORMAT" }} – {{ item.task.activity.end|date:"DATETIME_FORMAT" }}</p>
 {% empty %}Geen toewijzingen{% endfor %}
 {% endif %}
 {% if person and not assisting %}<a href="/profile/{% if month %}?month={{ month|date:'Y-m' }}{% endif %}">Naar mijn profiel</a>{% endif %}

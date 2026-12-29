@@ -108,8 +108,16 @@ Sources — US/UX-307, UX-109 and Q-005. Extend existing Planning with coverage 
 
 Decision — The project owner approved the Q-013 recommendations in the Epic 3 implementation conversation. Extend existing Planning for Coordinators and Volunteers. Show all scheduled activities in ascending start order without filters. For each task show assigned Volunteer names and counts for assigned, required and unfilled positions. Keep “Geen activiteiten gepland” when empty. Only Coordinators outside assisted Volunteer views may manage activities.
 
+Update — In the UX-307 review the project owner requested the Epic 3 increment now. Revised UX-307, Q503-1–4 and Q603-1–2 supersede the all-dates, unfiltered list. Use monthly navigation, Coordinator activity and date-range scopes, type and vacancy filters, visible staffing totals and role-specific tabs. Keep assistance read-only. Defer assignment controls and warnings to Epic 5 and reports to Epic 6.
+
 ## Q-014 · Deletion review · Resolved
 
 Sources — US/UX-308 and BR-014. Use the proposed confirmation with name, interval and consequences for tasks, assignments and reports? Should Annuleren dismiss the review, with no separate cancellation status or notifications? This determines the destructive action and communication flow.
 
 Decision — The project owner approved Q-014 in the Epic 3 implementation conversation. Use the UX-308 review with the name, interval and consequences. Annuleren dismisses it without changes. Confirming deletes only the selected occurrence, its tasks and assignments atomically, including for multi-day creation. Recalculate affected monthly working days. Preserve previous reports, availability and shared configuration. No separate cancellation status or automatic notifications.
+
+## Q-015 · UX-110 calendar reference · Resolved
+
+Sources — UX-110 and US-401–403 attribute the calendar to Epic 2. Q-012 and commit `cdcceee` identify the existing calendar in `src/static/calendar.js` as part of Epic 3 (US-303). UX-401 links to that implementation.
+
+Decision — In the Epic 1 UX review the project owner requested implementation of UX-110 now. Use the existing US-303 calendar for the shared availability editor in line with Q-005 and UX-401. Keep the copied specifications unchanged.

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<a href="{{ origin }}{% if expanded %}#category-{{ expanded }}{% endif %}">‹ Terug naar {% if focus_activity %}activiteitswaarschuwingen{% else %}controleresultaten{% endif %}</a>
+<h1>Waarschuwingen bij toewijzing</h1>
+{% with task=detail.task person=detail.person %}
+<section class="check-results">
+  <div class="assignment-line">
+    <h2>{{ person.user.name }} · {{ task.name }}</h2>
+    {% if detail.location %}<strong class="staffing partial">{{ detail.location }}</strong>{% endif %}
+  </div>
+  <p>{{ task.activity.name }} · {% include "activities/interval.html" with activity=task.activity %}</p>
+  <strong>{{ task.filled }} van {{ task.number_of_volunteers }} ingepland · {{ task.unfilled }} open plaats{{ task.unfilled|pluralize:"en" }}</strong>
+</section>
+<div class="warning-review">
+  <h2 role="status">{{ detail.issues|length }} waarschuwing{{ detail.issues|pluralize:"en" }}</h2>
+  {% for issue in detail.issues %}
+    <article>
+      <h3><span aria-hidden="true">⚠</span> {{ issue.title }}</h3>
+      {{ issue.text }}
+      {% if issue.related %}
+        <ul>{% for item in issue.related %}{% include "planning/related.html" with base=origin %}{% endfor %}</ul>
+      {% endif %}
+    </article>
+  {% empty %}
+    <p>Er zijn geen waarschuwingen meer voor deze toewijzing.</p>
+  {% endfor %}
+  {% if detail.issues %}<p>Je kunt de toewijzing behouden. De waarschuwingen blijven zichtbaar zolang ze van toepassing zijn.</p>{% endif %}
+  <div class="actions">
+    <a class="secondary" href="{% url 'replace-assignment' task.activity_id task.pk person.pk %}?review={{ origin|urlencode:'' }}">Vervangen</a>
+    <a class="secondary" href="{% url 'remove-assignment' task.activity_id task.pk person.pk %}?review={{ origin|urlencode:'' }}">Verwijderen</a>
+  </div>
+  <a href="{{ review_url }}#return">Terug naar planning</a>
+</div>
+{% endwith %}
+{% endblock %}

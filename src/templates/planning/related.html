@@ -1,0 +1,7 @@
+<li>
+  <a class="related-assignment" href="{{ base }}{% if category %}&amp;category={{ category }}{% endif %}&amp;warning_task={{ item.slot.task_id }}&amp;who={{ item.who }}">
+    {{ item.activity }} · {{ item.task }}<br>
+    {{ item.slot.start|date:"DATETIME_FORMAT" }} – {{ item.slot.end|date:"DATETIME_FORMAT" }}
+  </a>
+  {% if item.location %}<strong class="staffing partial">{{ item.location }}</strong>{% endif %}
+</li>

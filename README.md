@@ -29,11 +29,23 @@ By default, SQLite lives in a sibling folder named after the checkout with `db` 
 
 To override both locations for a validation run, set `export WINKELWELKOM_DATA_DIR="$HOME/.local/share/winkelwelkom/validation"` before migrating and running. Use a private local directory outside Git and cloud sync. Use synthetic data only. Registration and recovery are public. The overview requires approval and an assigned role.
 
-## Epic 3
+## Planning and availability (Epics 3–5)
 
 Run `python src/manage.py migrate` to add the activity retirement flag. Existing types remain active. Set `ActivityDefinition.retired` in the database to prevent future scheduling. An active type needs at least one task and all associated tasks must exist and be active. Retiring a definition leaves scheduled copies intact.
 
-In **Planning**, Coordinators choose **Activiteit toevoegen**, select a type and review **Taken bekijken**. Select dates across months in the calendar or type comma-separated dates in `dd/mm/yyyy` format. Enter Belgian local times and check **Eindigt de volgende dag** for an overnight activity. A conflict or invalid time blocks the entire batch. Review any changed configuration before resubmitting.
+**Beschikbaarheid** uses the same calendar for personal edits and Coordinator assistance. Select or deselect dates across months, then choose **Opslaan** to save the whole draft or **Annuleren** to discard it. Only today and future dates in Europe/Brussels are editable. A withdrawal keeps assignments and working-day counts intact. The BR-007 check in `validation.availability.availability_warnings()` groups unavailable starts by Volunteer and Belgian date.
+
+**Planning checks (5C)** run automatically when a Coordinator opens or refreshes **Volledige planning** outside assistance mode. **Controleer planning** checks the selected month, date range or single activity against saved data, including related assignments outside the selection. **Controleresultaten** groups unique warnings into six categories. Filters narrow the list and its totals while the summary covers the whole selection. Open places are counted separately.
+
+**Assignment warnings (5D)** open from an activity count, a Volunteer’s warning count or a category in **Controleresultaten**. Follow related assignments to inspect all applicable warnings. **Terug** leaves the assignment and warnings unchanged. **Vervangen** and **Verwijderen** use the existing confirmation screens. After confirmation Planning recalculates warnings and vacancies with the original scope and filters.
+
+**Planning validation (5A)** runs in memory over current saved data. In the Django shell, use `from validation.planning import PlanningSnapshot` and `snapshot = PlanningSnapshot.load()`. Run `result = snapshot.validate()` and inspect `result.counts`. Use `result.for_activities(activity_ids)` separately for the full review and the filtered list. Both retain related assignments outside the selected activities. To preview changes, pass `ScheduledTask.from_task(task)` from the same module to `snapshot.project(..., incoming=volunteer_id, outgoing=other_id)`. Supply only the incoming ID for an addition or only the outgoing ID for removal. Validate the returned snapshot to inspect the projected warnings. Reload after saved changes. Previews never write data or authorise an assignment.
+
+**Assignment management (5B)** is available to Coordinators in **Volledige planning**. Expand an activity and select **Vrijwilliger toewijzen** on a task with a vacancy. Compare eligible Volunteers, current working days, monthly limits and projected warnings. Select one person and choose **Toewijzen**. Use **Vervangen** or **Verwijderen** beside an occupant to review and confirm a change. Warnings allow a manual choice. The server rechecks current roles, eligibility and staffing before committing. A replacement keeps the position filled. If the result is uncertain, reload current assignments before trying again.
+
+**Planning** opens **Mijn planning** for Volunteers and **Volledige planning** for Coordinator-only accounts. A Volunteer who also coordinates switches to **Volledige planning** to manage activities. Both tabs stay read-only during assistance. The full view filters by activity type and open positions. Coordinators can also review a single occurrence or an inclusive date range. The Belgian start date determines which activities appear. Totals include folded rows.
+
+In **Volledige planning**, Coordinators choose **Activiteit toevoegen**, select a type and review **Taken bekijken**. Select dates across months in the calendar or type comma-separated dates in `dd/mm/yyyy` format. Enter Belgian local times and check **Eindigt de volgende dag** for an overnight activity. A conflict or invalid time blocks the entire batch. Review any changed configuration before resubmitting.
 
 Use **Beheren** to reschedule one occurrence, change staffing per task or confirm deletion. Rescheduling preserves assignments. Deletion removes the selected occurrence with its tasks and assignments. Coordinators handle communication. Volunteers and assisted views retain read-only access. See [Q-010 through Q-014](docs/questions.md).
 
@@ -41,7 +53,7 @@ Use **Beheren** to reschedule one occurrence, change staffing per task or confir
 
 Run `python src/manage.py migrate` when upgrading an Epic 1 checkout. Existing task definitions start with `retired=False`. Set `ActivityTaskDefinition.retired` to true to withdraw a task from eligibility choices and profiles. Existing eligibility references survive both retirement and deletion.
 
-Under **Mijn profiel**, use **Taken** to edit eligibility and **Maandlimiet** to set or explicitly remove a limit for the selected month. Volunteers and Coordinators see the comparison on Volunteer profiles. It counts distinct Belgian start dates in current assignments. Assignment editing remains deferred to Epic 5.
+Under **Mijn profiel**, use **Taken** to edit eligibility and **Maandlimiet** to set or explicitly remove a limit for the selected month. Volunteers and Coordinators see the comparison on Volunteer profiles. It counts distinct Belgian start dates in current assignments.
 
 ## Initialise Epic 1
 
@@ -57,7 +69,7 @@ Save the generated password privately. The command prints it once and refuses to
 
 Use **Wachtwoord vergeten?** for recovery. Open the latest local `.eml` in `~/.local/share/winkelwelkom/dev/outbox/` (or `outbox/` under the data override) when using offline delivery. JavaScript transfers the single-use token from the link fragment to the reset form. Links expire after 24 hours. Request a new link after delivery failure.
 
-Assignment editing, reporting and configuration screens remain deferred. Current Volunteers manage their own data, and Coordinators can assist them through **Vrijwilligers**. Server permissions apply on every request. Open protected tabs check for changes every two seconds and on focus.
+Reporting and configuration screens remain deferred. Current Volunteers manage their own data, and Coordinators can assist them through **Vrijwilligers**. Server permissions apply on every request. Open protected tabs check for changes every two seconds and on focus.
 
 ## IntelliJ IDEA
 

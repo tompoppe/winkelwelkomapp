@@ -1,29 +1,32 @@
-{% load static %}
-<div class="actions mb-3">
-{% if manage %}<a class="primary" id="add" href="{% url 'activity-create' %}">Activiteit toevoegen</a>{% endif %}
-{# US-307: render the controls immediately, including when app.js is cached. #}
-<button type="button" class="secondary" data-fold-all{% if not activities %} disabled{% endif %}>Alles inklappen</button>
-<button type="button" class="secondary" data-unfold-all{% if not activities %} disabled{% endif %}>Alles uitklappen</button>
-</div>
-{% if activities %}<script defer src="{% static 'planning.js' %}"></script>{% endif %}
 {% if planning_failed %}
-<p role="alert">Planning laden lukt niet.</p><a href="">Opnieuw proberen</a>
-{% else %}
+<p role="alert">Planning laden lukt niet.{% if manage or checking %} De controle is niet voltooid.{% endif %}</p><a href="">Opnieuw proberen</a>
+{% elif activities %}
+<div class="actions folds">
+<button type="button" class="secondary" data-fold-all>Alles inklappen</button>
+<button type="button" class="secondary" data-unfold-all>Alles uitklappen</button>
+</div>
+<div class="overview-head staffing-grid" aria-hidden="true">
+  <span>Activiteit</span><span>Datum</span><span>Tijd</span><span>Bezetting</span><span>Tekort</span>{% if check %}<span>Waarschuwingen</span>{% endif %}
+</div>
 {% for activity in activities %}
-{# US-307: native disclosure keeps each occurrence keyboard-operable without JS. #}
 <details class="occurrence" open>
-<summary id="activity-{{ activity.pk }}">
-  <h2>
-    <span class="occurrence-name" title="{{ activity.name }}">{{ activity.name }}</span>
-    <span class="folded-start">{{ activity.start|date:"DATE_FORMAT" }}<span> {{ activity.start|date:"TIME_FORMAT" }}</span></span>
-    {% with remaining=activity.total_unfilled %}
-    <span class="folded-count {% if remaining %}shortage{% else %}covered{% endif %}">{{ remaining }} open</span>
-    {% endwith %}
+<summary {% if activity.assigned_to_target %}class="highlighted" {% endif %}id="activity-{{ activity.pk }}"{% if forloop.counter0 == position %} data-position{% endif %}>
+  <h2 class="staffing-grid">
+    <span class="summary-name"><span class="occurrence-name" title="{{ activity.name }}">{{ activity.name }}</span>
+    {% if activity.assigned_to_target %}<span class="personal-cue">{% if assisting %}{{ person.user.name }} ingepland{% else %}Je bent ingepland{% endif %}</span>{% endif %}</span>
+    <span class="day">{{ activity.start|date:"DATE_FORMAT" }}{% if activity.start|date:"Ymd" != activity.end|date:"Ymd" %} – {{ activity.end|date:"DATE_FORMAT" }}{% endif %}</span>
+    <span class="times">{{ activity.start|date:"TIME_FORMAT" }}–{{ activity.end|date:"TIME_FORMAT" }}</span>
+    {% include "activities/counts.html" with counts=activity warnings=activity.warning_count %}
   </h2>
 </summary>
-<div class="actions"><strong>{% include "activities/interval.html" %}</strong>
-{% if manage %}<a href="{% url 'activity' activity.pk %}" aria-label="Beheren: {{ activity.name }} {% include 'activities/interval.html' %}">Beheren</a>{% endif %}</div>
+<div class="activity-body">
+<div class="actions"><strong>{{ activity.name }} · {{ activity.start|date:"TIME_FORMAT" }}</strong>
+{% if manage %}<a data-manage href="{% url 'activity' activity.pk %}?review={{ review_url|urlencode:'' }}" aria-label="Beheren: {{ activity.name }} {% include 'activities/interval.html' %}">Beheren</a>{% endif %}</div>
 {% include "activities/tasks.html" %}
+</div>
 </details>
-{% empty %}Geen activiteiten gepland{% endfor %}
-{% endif %}
+{% endfor %}
+<div class="overview-total staffing-grid"><strong>Totaal</strong>{% include "activities/counts.html" with counts=total warnings=visible_warnings %}</div>
+{% elif no_matches %}
+<p role="status">Er zijn geen activiteiten die voldoen aan de geselecteerde filters.</p>
+{% elif not review_error %}<p role="status">Geen activiteiten gepland</p>{% endif %}

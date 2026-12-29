@@ -1,14 +1,58 @@
+from datetime import datetime
+
 from django import forms
-from django.core.signing import Signer
+from django.core.signing import BadSignature, Signer
+from django.utils import timezone
 
 from activities.models import ActivityTaskDefinition
 
 
 class AvailabilityForm(forms.Form):
-    date = forms.DateField(label="Datum", widget=forms.DateInput(attrs={"placeholder": "dd/mm/jjjj"}))
-    available = forms.ChoiceField(label="Beschikbaarheid", choices=[
-        ("yes", "Beschikbaar"), ("no", "Niet beschikbaar")
-    ])
+    dates = forms.CharField(required=False, widget=forms.HiddenInput)
+    baseline = forms.CharField(widget=forms.HiddenInput)
+    month = forms.DateField(input_formats=["%Y-%m"], widget=forms.HiddenInput)
+
+    def __init__(self, *args, volunteer, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.signer = Signer(salt=f"availability-{volunteer.pk}")
+        self.saved = set(volunteer.availability.dates.values_list("date", flat=True))
+        self.selection = ", ".join(day.strftime("%d/%m/%Y") for day in sorted(self.saved))
+        self.initial.update(dates=self.selection, baseline=self.signer.sign(self.selection))
+
+    @staticmethod
+    def parse_dates(value):
+        if not value:
+            return set()
+        return {datetime.strptime(item.strip(), "%d/%m/%Y").date() for item in value.split(",")}
+
+    def clean(self):
+        data = super().clean()
+        if self.errors:
+            return data
+        # An explicit empty selection withdraws the last date. A missing
+        # field is an incomplete submission and must never clear the list.
+        if "dates" not in self.data or (
+            hasattr(self.data, "getlist") and len(self.data.getlist("dates")) != 1
+        ):
+            raise forms.ValidationError("De selectie ontbreekt of is onvolledig.")
+        try:
+            before = self.parse_dates(self.signer.unsign(data["baseline"]))
+            after = self.parse_dates(data["dates"])
+        except (BadSignature, ValueError):
+            raise forms.ValidationError("Controleer de datums en laad de kalender opnieuw.")
+        today = timezone.localdate()
+        past = sorted(day for day in before ^ after if day < today)
+        if past:
+            raise forms.ValidationError(
+                "Je kunt %(day)s niet meer wijzigen. Kies vandaag of een toekomstige datum.",
+                params={"day": past[0].strftime("%d/%m/%Y")}, code="past",
+            )
+        # Re-read in the write transaction on every retry. A lost response
+        # may mean the complete batch was already committed.
+        if self.saved != before and self.saved != after:
+            raise forms.ValidationError("Beschikbaarheid gewijzigd. Laad de kalender opnieuw.")
+        data.update(added=after - before, removed=before - after)
+        return data
 
 
 class TasksForm(forms.Form):
@@ -64,7 +108,6 @@ class LimitForm(forms.Form):
 
 FORMS = {"availability": AvailabilityForm, "tasks": TasksForm, "limits": LimitForm}
 SAVED = {
-    "availability": "Beschikbaarheid opgeslagen voor {name} op {date}.",
     "tasks": "Taken opgeslagen voor {name}.",
     "remove": "Maandlimiet verwijderd voor {name} voor {month}.",
     "limits": "Maandlimiet opgeslagen voor {name} voor {month}.",

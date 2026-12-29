@@ -17,6 +17,6 @@
 <fieldset class="date-row"><legend>Einde</legend><div>{{ form.end_date.as_field_group }}</div><div>{{ form.end_time.as_field_group }}</div></fieldset>
 {% endif %}
 <div class="actions"><button>Opslaan</button>
-<a href="{% url 'activity' activity.pk %}#{% if task %}staff-{{ task.pk }}{% else %}dates{% endif %}">Annuleren</a></div>
+<a href="{% url 'activity' activity.pk %}{{ request.review_suffix }}#{% if task %}staff-{{ task.pk }}{% else %}dates{% endif %}">Annuleren</a></div>
 </form></section>
 {% endblock %}

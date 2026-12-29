@@ -59,7 +59,10 @@ Keep existing profile heading, name, eligibility and return/assistance actions. 
 | Alle gebruikers | Activate | Restore the existing directory search filter and focus; select another Volunteer there. |
 | Probeer opnieuw | Activate | Reload the selected profile and period, keeping access restrictions. |
 | Existing Maandlimiet action | Activate where permitted | Open UX-202; on return reload the comparison for the selected period. |
-| Existing read-only assignment view | Activate where permitted | Reuse Toewijzingen or Planning; no assignment edits or new route required by this UX specification. |
+| Toewijzingen | Activate on my own Volunteer profile | Open **Mijn planning** in the shared Planning screen for the selected month and year. |
+| Toewijzingen | Activate during authorised assistance | Open **Planning van [naam vrijwilliger]** for the selected Volunteer and period. Retain the assistance banner and **Stoppen**. |
+
+Follow [UX-604](https://docs.google.com/document/d/1RkTTdu4qFX7tSFL9IHfYNLe_GYiT7nfY/edit) Q604-1. Use the current Belgian month if no month is selected. Both shortcuts open the same read-only personal tab. Viewing another person’s monthly comparison alone does not grant access to their personal tab. Existing directory and assistance permissions apply.
 
 ## Screen states
 

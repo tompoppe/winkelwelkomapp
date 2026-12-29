@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+<a href="{{ review_url }}#return">‹ Terug naar planning</a>
+{% if changed %}<p role="status" class="notice">De planning is gewijzigd. Hieronder staan de huidige resultaten.</p>{% endif %}
+{% if focus_activity %}
+<h1>Waarschuwingen bij activiteit</h1>
+<section class="check-results">
+  <h2>{{ focus_activity.name }} · {% include "activities/interval.html" with activity=focus_activity %}</h2>
+  <p>{{ focus_activity.total_unfilled }} open plaats{{ focus_activity.total_unfilled|pluralize:"en" }} · {{ result_count }} unieke waarschuwing{{ result_count|pluralize:"en" }}</p>
+  <a href="{{ review_url }}&amp;check=1">Controleresultaten · {{ scope_label }} · {{ check.total }} waarschuwing{{ check.total|pluralize:"en" }}</a>
+{% else %}
+<div class="planning-title">
+  <h1>Planning controleren</h1>
+  <form method="get" class="mb-0">
+    {% for key, value in review.items %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
+    <button name="check" value="1">Controleer planning</button>
+  </form>
+</div>
+<section class="check-results">
+  <h2>Controleresultaten — {{ scope_label }}</h2>
+  <div role="status">{% include "planning/checked.html" %} · {{ check.total }} unieke waarschuwing{{ check.total|pluralize:"en" }}</div>
+  {% if scope != "activity" %}<p class="scope-note">De controle omvat alle activiteiten binnen de geselecteerde periode, ongeacht de actieve filters.</p>{% endif %}
+  <dl class="scope-counts">
+    <div><dt>Activiteiten</dt><dd>{{ check.activity_ids|length }}</dd></div>
+    <div><dt>Openstaande plaatsen</dt><dd>{{ check.vacancies }}</dd></div>
+  </dl>
+  {% endif %}
+  {% for key, label, issues in categories %}
+    {% if issues %}
+    <details class="category"{% if expanded == key or focus_activity %} open{% endif %}>
+      <summary id="category-{{ key }}">{{ label }} <strong class="warning-count has-warnings">{{ issues|length }}</strong></summary>
+      <ol>
+      {% for issue in issues %}
+        <li><strong>{{ issue.name }}</strong>
+          {% if issue.comparison %} · {{ issue.assignments.0.slot.day|date:"F Y" }} · {{ issue.comparison.assigned }} van {{ issue.comparison.maximum }} werkdagen · {{ issue.comparison.difference }} te veel{% endif %}
+          <ul>
+          {% for item in issue.assignments %}
+            {% include "planning/related.html" with base=results_url category=key %}
+          {% endfor %}
+          </ul>
+        </li>
+      {% endfor %}
+      </ol>
+    </details>
+    {% else %}
+    <div class="category empty" id="category-{{ key }}" tabindex="-1">{{ label }} <strong>0</strong></div>
+    {% endif %}
+  {% endfor %}
+  <div class="category check-total">Totaal unieke waarschuwingen <strong>{{ result_count }}</strong></div>
+</section>
+{% endblock %}

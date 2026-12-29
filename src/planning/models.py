@@ -26,6 +26,7 @@ class Assignment(models.Model):
                 raise ValidationError("Niet inzetbaar voor deze taak.", code="ineligible")
             # US-306: a cached task may predate a reduction in required staffing.
             current = MannedActivityTask.objects.get(pk=self.task_id)
-            if current.assignments.exclude(pk=self.pk).count() >= current.number_of_volunteers:
+            others = current.assignments.exclude(pk=self.pk).values("volunteer_id").distinct()
+            if others.count() >= current.number_of_volunteers:
                 raise ValidationError("Deze taak is volledig bezet.", code="full")
         super().save(*args, **kwargs)

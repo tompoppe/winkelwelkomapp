@@ -1,0 +1,10 @@
+<span class="ratio"><span class="visually-hidden">Ingepland / vereist </span>{{ counts.filled }}/{{ counts.required }}</span>
+<span class="staffing {% if not counts.vacancies %}full{% elif counts.filled %}partial{% else %}vacant{% endif %}">{{ counts.vacancies }} open</span>
+{% if check %}
+{% if activity and warnings %}
+<a id="warnings-{{ activity.pk }}" data-manage class="warning-count has-warnings" href="{{ review_url }}&amp;check=1&amp;focus_activity={{ activity.pk }}">
+{% else %}<span class="warning-count{% if warnings %} has-warnings{% endif %}">{% endif %}
+  <span aria-hidden="true">⚠</span> {{ warnings }}
+  <span class="warning-label">{% if activity %}waarschuwing{{ warnings|pluralize:"en" }}<span class="visually-hidden"> voor {{ activity.name }} · {{ activity.start|date:"DATETIME_FORMAT" }}</span>{% else %}unieke waarschuwing{{ warnings|pluralize:"en" }}{% endif %}</span>
+{% if activity and warnings %}</a>{% else %}</span>{% endif %}
+{% endif %}

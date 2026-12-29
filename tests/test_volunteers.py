@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 import pytest
 from django.utils import timezone
 
@@ -48,10 +50,10 @@ def test_us110(client, person, admin, task, mailoutbox):
     for section in ("availability", "limits", "tasks", "assignments", "planning"):
         page = client.get(base + section + "/").content.decode()
         assert "Je werkt voor Jos." in page and "Anna" in page and person.email not in page
+    url = base + "availability/"
+    data = calendar_data(client, url, timezone.localdate())
     for _ in range(2):
-        response = client.post(base + "availability/", {
-            "date": "12/05/2026", "available": "yes"
-        }, follow=True)
+        response = client.post(url, data, follow=True)
         assert "opgeslagen voor Jos" in response.content.decode()
     assert profile.availability.dates.count() == 1
     assert client.post(base + "tasks/", {"tasks": [task.definition_id]}).status_code == 302
@@ -77,7 +79,8 @@ def test_personal_isolation(client, person):
     client.force_login(person)
     other = User.objects.create_user("other@example.org", name="Anne", status="approved")
     grant(other, "Volunteer")
-    data = {"date": "01/05/2026", "available": "yes", "pk": other.volunteer.pk}
+    data = calendar_data(client, "/personal/availability/", timezone.localdate())
+    data["pk"] = other.volunteer.pk
     assert client.post("/personal/availability/", data).status_code == 302
     assert client.post(f"/assist/{other.volunteer.pk}/availability/", data).status_code == 403
     assert person.volunteer.availability.dates.exists()
@@ -175,3 +178,72 @@ def test_us107_anonymised_profiles(client, person, admin, task):
         assert person.name not in response.content.decode()
     assert client.post(f"/assist/{profile.pk}/tasks/", {}).status_code == 404
     assert profile.tasks.get() == task.definition
+
+
+def calendar_data(client, url, *days):
+    form = client.get(url).context["form"]
+    return {
+        "baseline": form.initial["baseline"], "month": form.initial["month"],
+        "dates": ", ".join(day.strftime("%d/%m/%Y") for day in days),
+    }
+
+
+def test_assisted_calendar(client, person, admin, task):
+    grant(person, "Volunteer")
+    grant(admin, "Coordinator")
+    grant(admin, "Volunteer")
+    client.force_login(admin)
+    target = person.volunteer
+    url = f"/assist/{target.pk}/availability/"
+    dates = target.availability.dates
+    today = timezone.localdate()
+    past = today - timedelta(days=1)
+    later = today + timedelta(days=40)
+    dates.create(date=past)
+    dates.create(date=today)
+    admin.volunteer.availability.dates.create(date=today)
+    target.tasks.add(task.definition)
+    Assignment.objects.create(task=task, volunteer=target)
+    data = calendar_data(client, url, later)
+    assert today.strftime("%d/%m/%Y") in data["baseline"]
+    headers = {"Accept": "application/json"}
+    assert client.post(url, data, headers=headers).status_code == 400
+    assert dates.count() == 2
+    data = calendar_data(client, url, past, later, later, later + timedelta(days=1))
+    data["month"] = later.strftime("%Y-%m")
+    assert client.post("/personal/availability/", data, headers=headers).status_code == 400
+    result = client.post(url, data, headers=headers).json()
+    assert result["location"] == url + "?month=" + data["month"]
+    html = client.get(result["location"]).content.decode()
+    assert "Toegevoegd: " + later.strftime("%d/%m/%Y") in html
+    assert "Ingetrokken: " + today.strftime("%d/%m/%Y") in html
+    assert set(dates.values_list("date", flat=True)) == {past, later, later + timedelta(days=1)}
+    assert admin.volunteer.availability.dates.get().date == today
+    assert target.assignments.get().task == task
+    dates.create(date=today)
+    assert client.post(url, data, headers=headers).status_code == 400
+    assert dates.count() == 4
+    revoke(person, "Volunteer")
+    assert client.post(url, data, headers=headers).status_code == 404
+
+
+def test_assisted_planning(client, admin, person, task):
+    grant(admin, "Coordinator")
+    grant(person, "Volunteer")
+    client.force_login(admin)
+    person.volunteer.tasks.add(task.definition)
+    Assignment.objects.create(task=task, volunteer=person.volunteer)
+    base = f"/assist/{person.volunteer.pk}/"
+    month = timezone.localdate().strftime("%Y-%m")
+    html = client.get(base + "planning/").content.decode()
+    assert "Volledige planning" in html and "<mark>Jos</mark>" in html
+    assert 'class="highlighted"' in html and "(ik)" not in html
+    assert "Beheren" not in html and "Activiteit toevoegen" not in html
+    assert base + "assignments/?month=" + month in html
+    for section in ("assignments", "planning"):
+        url = base + section + "/"
+        html = client.get(url + "?month=2001-01").content.decode()
+        assert "Planning van Jos" in html and "Je werkt voor Jos." in html
+        assert "Kassa" not in html and "Stoppen" in html
+        assert base + "planning/?month=2001-01" in html
+        assert client.post(url).status_code == 405

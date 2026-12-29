@@ -1,19 +1,34 @@
 {# US-305–307: keep the original assignment names and expose coverage per task. #}
 <table class="coverage">
-<thead><tr><th scope="col">Taak</th><th scope="col">Ingepland</th><th scope="col">Vereist</th><th scope="col">Nog nodig</th>
+<thead><tr><th scope="col">Taak</th><th scope="col">Vrijwilligers</th><th scope="col">Ingepland / vereist</th><th scope="col">Nog nodig</th>
 {% if detail %}<th scope="col">Bezetting</th>{% endif %}</tr></thead>
 <tbody>
 {% for task in activity.tasks.all %}
 <tr id="task-{{ task.pk }}" tabindex="-1">
 <th scope="row">{{ task.name }}
+{% if check %}<small class="task-warnings">⚠ {{ task.warning_count }} waarschuwing{{ task.warning_count|pluralize:"en" }}</small>{% endif %}
 {% if detail %}<div class="fw-normal">{{ task.description }}</div>{% endif %}
-<div class="fw-normal">{% for assignment in task.assignments.all %}{{ assignment.volunteer.user.name }}{% if not forloop.last %}, {% endif %}{% empty %}Geen toewijzingen{% endfor %}</div>
-{% if task.repeated %}<span class="destructive">Een vrijwilliger staat meermaals bij deze taak.</span>{% endif %}
+{% if manage and task.unfilled %}
+<a data-manage href="{% url 'assign' activity.pk task.pk %}?review={{ review_url|urlencode:'' }}" aria-label="Vrijwilliger toewijzen aan {{ task.name }} · {{ activity.name }} {% include 'activities/interval.html' %}">Vrijwilliger toewijzen</a>
+{% endif %}
 </th>
-<td><span>Ingepland </span>{{ task.filled }}</td>
-<td><span>Vereist </span>{{ task.number_of_volunteers }}</td>
+<td class="occupants">
+{% for row in task.review_occupants|default:task.occupants %}
+<div>{% if person and row.volunteer.pk == person.pk %}<mark>{{ row.volunteer.user.name }}{% if not assisting %} (ik){% endif %}</mark>{% else %}{{ row.volunteer.user.name }}{% endif %}
+{% if check and row.warning_count %}<a data-manage class="assignment-warnings" href="{{ review_url }}&amp;check=1&amp;focus_activity={{ activity.pk }}&amp;warning_task={{ task.pk }}&amp;who={{ row.volunteer.pk }}" aria-label="Waarschuwingen bij {{ row.volunteer.user.name }} · {{ task.name }}">⚠ {{ row.warning_count }} waarschuwing{{ row.warning_count|pluralize:"en" }}</a>{% endif %}
+{% if manage or detail %}{% if row.ids|length > 1 %}<span class="destructive">Dubbele toewijzing</span>{% endif %}{% endif %}
+{% if manage %}
+  <div class="assignment-actions">
+    <a data-manage href="{% url 'replace-assignment' activity.pk task.pk row.volunteer.pk %}?review={{ review_url|urlencode:'' }}" aria-label="Vervangen · {{ row.volunteer.user.name }} · {{ task.name }}">Vervangen</a>
+    <a data-manage href="{% url 'remove-assignment' activity.pk task.pk row.volunteer.pk %}?review={{ review_url|urlencode:'' }}" aria-label="Verwijderen · {{ row.volunteer.user.name }} · {{ task.name }}">Verwijderen</a>
+  </div>
+{% endif %}
+</div>
+{% empty %}Geen toewijzingen{% endfor %}
+</td>
+<td><span>Ingepland / vereist </span><strong class="staffing {% if not task.unfilled %}full{% elif task.filled %}partial{% else %}vacant{% endif %}">{{ task.filled }}/{{ task.number_of_volunteers }}</strong></td>
 <td><span>Nog nodig </span><strong class="{% if task.unfilled %}shortage{% else %}covered{% endif %}">{{ task.unfilled }}{% if not task.unfilled %} · Volledig bezet{% endif %}</strong></td>
-{% if detail %}<td><a id="staff-{{ task.pk }}" href="{% url 'activity-staff' activity.pk task.pk %}" aria-label="Bezetting wijzigen voor {{ task.name }}">Bezetting wijzigen</a></td>{% endif %}
+{% if detail %}<td><a id="staff-{{ task.pk }}" href="{% url 'activity-staff' activity.pk task.pk %}{{ request.review_suffix }}" aria-label="Bezetting wijzigen voor {{ task.name }}">Bezetting wijzigen</a></td>{% endif %}
 </tr>
 {% endfor %}
 </tbody></table>

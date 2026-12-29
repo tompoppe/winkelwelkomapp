@@ -1,0 +1,73 @@
+{% load static %}
+<script defer src="{% static 'planning.js' %}?v=5d"></script>
+<form method="get" class="review" data-review novalidate>
+  {% if manage %}
+  <label>Weergave
+    <select name="scope">
+      <option value="month">Maand</option>
+      <option value="activity" {% if scope == "activity" %}selected{% endif %}>Activiteit</option>
+      <option value="range" {% if scope == "range" %}selected{% endif %}>Periode</option>
+    </select>
+  </label>
+  {% endif %}
+  <div class="month-controls" {% if scope != 'month' %}hidden{% endif %}>
+    <div class="month-picker">
+      <button type="submit" class="secondary" data-month="{{ previous }}" aria-label="Vorige maand" {% if not previous %}disabled{% endif %}>‹</button>
+      <label class="visually-hidden" for="id_month">Maand en jaar</label>{{ period.month }}
+      <button type="submit" class="secondary" data-month="{{ following }}" aria-label="Volgende maand" {% if not following %}disabled{% endif %}>›</button>
+    </div>
+    <button type="submit" class="secondary" data-month="{{ current }}">Vandaag</button>
+  </div>
+  {% if manage %}
+  <label class="choice" {% if scope != 'activity' %}hidden{% endif %}>Activiteit
+    <select name="occurrence">
+      <option value="">Kies een activiteit</option>
+      {% for item in choices %}<option value="{{ item.pk }}" {% if item.pk|stringformat:"s" == review.occurrence %}selected{% endif %}>{{ item.name }} · {% include "activities/interval.html" with activity=item %}</option>{% endfor %}
+    </select>
+  </label>
+  <div class="range" {% if scope != 'range' %}hidden{% endif %}>
+    <div class="date-row">
+      <label>Begindatum<input type="date" name="start" value="{{ review.start }}"></label>
+      <label>Einddatum<input type="date" name="end" value="{{ review.end }}"></label>
+    </div>
+    {% include "calendar.html" %}
+    <script defer src="{% static 'calendar.js' %}?v=5d"></script>
+  </div>
+  {% endif %}
+  {% if manage %}
+  <button type="submit" name="check" value="1" data-manage data-check id="check-planning">Controleer planning</button>
+  {% endif %}
+  {% if section == "planning" %}
+  <div class="filters">
+    <label>Activiteitstype
+      <select name="kind">
+        <option value="">Alle activiteiten</option>
+        {% for pk, name in kinds.items %}<option value="{{ pk }}" {% if pk|stringformat:"s" == review.kind %}selected{% endif %}>{{ name }}</option>{% endfor %}
+      </select>
+    </label>
+    <div class="filter-options">
+    <label><input type="checkbox" name="open" value="1" {% if review.open %}checked{% endif %}> Alleen activiteiten met open plaatsen</label>
+    {% if manage %}<label><input type="checkbox" name="warnings" value="1" {% if review.warnings %}checked{% endif %}> Alleen activiteiten met waarschuwingen</label>{% endif %}
+    </div>
+    <a href="?{{ clear_query }}">Filters wissen</a>
+  </div>
+  {% else %}
+    {% if review.kind %}<input type="hidden" name="kind" value="{{ review.kind }}">{% endif %}
+    {% if review.warnings %}<input type="hidden" name="warnings" value="1">{% endif %}
+    {% if review.open %}<input type="hidden" name="open" value="1">{% endif %}
+  {% endif %}
+  <button type="submit" class="show-review">Tonen</button>
+  {% if check %}
+  <div class="check-link">
+    <a id="check-results" href="{{ review_url }}&amp;check=1" data-manage>Controleresultaten · {{ scope_label }} · {{ check.total }} waarschuwing{{ check.total|pluralize:"en" }} ›</a>
+    {% include "planning/checked.html" %}
+  </div>
+  {% endif %}
+</form>
+{% if check %}
+<div class="review-heading">
+  <h2>Planning — {{ scope_label }}</h2>
+  <p role="status">{{ activities|length }} van {{ check.activity_ids|length }} activiteiten weergegeven · {{ total.vacancies }} open plaats{{ total.vacancies|pluralize:"en" }} · {{ visible_warnings }} unieke waarschuwing{{ visible_warnings|pluralize:"en" }}</p>
+</div>
+{% endif %}
+{% if review_error %}<p role="alert">{{ review_error }}</p>{% endif %}

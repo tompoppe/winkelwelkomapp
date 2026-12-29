@@ -74,6 +74,15 @@ class MannedActivityTask(models.Model):
         return len({a.volunteer_id for a in self.assignments.all()})
 
     @property
+    def occupants(self):
+        # UX-502: show one set of actions per logical assignment.
+        people = {}
+        for link in self.assignments.all():
+            person = people.setdefault(link.volunteer_id, {"volunteer": link.volunteer, "ids": []})
+            person["ids"].append(link.pk)
+        return list(people.values())
+
+    @property
     def repeated(self):
         return len(self.assignments.all()) > self.filled
 
