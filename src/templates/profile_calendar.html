@@ -1,0 +1,22 @@
+<div id="calendar">
+  <div class="month-nav">
+    {% if previous %}<a class="secondary" aria-label="Vorige maand" href="{% querystring month=previous %}">‹</a>{% else %}<span></span>{% endif %}
+    <strong>{{ month|date:"F Y" }}</strong>
+    {% if following %}<a class="secondary" aria-label="Volgende maand" href="{% querystring month=following %}">›</a>{% else %}<span></span>{% endif %}
+  </div>
+  {% if dates_failed %}
+    <p role="alert">Beschikbare datums · Niet beschikbaar</p><a href="">Probeer opnieuw</a>
+  {% else %}
+    <div class="days">
+      <span>ma</span><span>di</span><span>wo</span><span>do</span><span>vr</span><span>za</span><span>zo</span>
+      {% for day in days %}
+        <button type="button" disabled style="grid-column: {{ day.isoweekday }}"
+                aria-label="{{ day|date:'l j F Y' }}{% if day < today %} · verleden{% endif %}"
+                aria-pressed="{% if day in available %}true{% else %}false{% endif %}"
+                {% if day < today %}class="historical"{% elif day == today %}aria-current="date"{% endif %}>{{ day.day }}</button>
+      {% endfor %}
+    </div>
+    {% include "calendar_key.html" %}
+    <p>{% if available %}{{ available|length }} datum{{ available|length|pluralize:"s" }}{% else %}Geen beschikbare datums{% endif %} geselecteerd in {{ month|date:"F Y" }}.</p>
+  {% endif %}
+</div>

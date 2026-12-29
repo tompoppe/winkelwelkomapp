@@ -1,37 +1,50 @@
 {% extends "base.html" %}
 {% block content %}
-<h1>
-  {% if not person %}Profiel
-  {% elif volunteer %}Vrijwilligersprofiel
-  {% else %}Profiel · {{ label }}{% endif %}
-</h1>
-<section>
-{% if person %}
-<dl><dt>Naam</dt><dd>{{ person.user.name }}</dd>
-{% if volunteer %}
-<dt>Inzetbaar voor</dt><dd>{% if tasks_failed %}Niet beschikbaar{% else %}{{ tasks|join:", "|default:"Nog geen taken ingesteld" }}{% endif %}</dd>
+{% if person and volunteer %}
+<h1>{{ person.user.name }}</h1>
+<section class="profile-panel" data-readonly-profile>
+{% include "profile_tabs.html" %}
+{% if section == "tasks" %}
+  <fieldset disabled>
+    <legend>Inzetbaar voor</legend>
+    {% if tasks_failed %}<p role="alert">Taken · Niet beschikbaar</p>
+    {% else %}
+      {% if not selected %}<p>Nog geen taken ingesteld</p>{% endif %}
+      {% for task in choices %}
+        <label><input type="checkbox" disabled{% if task.pk in selected %} checked{% endif %}> {{ task.name }}</label>
+      {% empty %}<p>Geen taken beschikbaar</p>{% endfor %}
+    {% endif %}
+  </fieldset>
+  {% if tasks_failed %}<a href="">Probeer opnieuw</a>{% endif %}
+{% elif month %}
+  <h2>Beschikbare datums</h2>
+  <div class="profile-month">
+    {% include "profile_calendar.html" %}
+    <div id="monthly-limit">{% include "profile_limit.html" %}</div>
+  </div>
+{% else %}
+  <p role="alert">Kies een geldige maand en jaar.</p>
+  <a href="{% querystring month=None %}">Huidige maand</a>
 {% endif %}
-</dl>
-{% if volunteer %}
-{% if show_comparison %}<h2>Maandelijkse inzet</h2>{% endif %}
-{% include 'period.html' %}
-{% if month %}
-<div data-month-values>
-<dl>
-{% if show_comparison %}
-<dt>Ingeplande werkdagen</dt><dd>{% if count_failed %}Niet beschikbaar{% else %}{{ assigned }}{% endif %}</dd>
-{% endif %}
-<dt>Maximum per maand</dt><dd>{{ month|date:"F Y" }} · {% if limit_failed %}Niet beschikbaar{% elif limit %}{{ limit.days }} {% if limit.days == 1 %}werkdag{% else %}werkdagen{% endif %}{% else %}Geen maandlimiet{% endif %}</dd>
-</dl>
-{% include "comparison.html" %}
+{% if can_assist %}
+<div class="actions">
+  <a class="primary" href="{% url 'assist' person.pk section %}{% if month %}?month={{ month|date:'Y-m' }}{% endif %}">Vrijwilliger helpen</a>
 </div>
 {% endif %}
-{% if tasks_failed or count_failed or limit_failed %}<a href="">Probeer opnieuw</a>{% endif %}
-{% endif %}
-{% if can_assist %}<a class="primary" href="{% url 'assist' person.pk 'availability' %}{% if month %}?month={{ month|date:'Y-m' }}{% endif %}">Vrijwilliger helpen</a>{% endif %}
+<div class="actions profile-footer">
+  <a href="/overview/">Naar overzicht</a>
+  <a href="/volunteers/?q={{ q|urlencode }}&amp;focus={{ focus }}">Alle gebruikers</a>
+</div>
+</section>
+{% else %}
+<h1>Profiel{% if person %} · {{ label }}{% endif %}</h1>
+<section>
+{% if person %}
+<dl><dt>Naam</dt><dd>{{ person.user.name }}</dd></dl>
 {% else %}
 <p role="alert">Profiel niet beschikbaar</p><a href="">Probeer opnieuw</a>
 {% endif %}
 {% if not unavailable %}<a href="/volunteers/?q={{ q|urlencode }}&amp;focus={{ focus }}">Alle gebruikers</a>{% else %}<a href="/overview/">Naar overzicht</a>{% endif %}
 </section>
+{% endif %}
 {% endblock %}

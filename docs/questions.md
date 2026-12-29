@@ -147,3 +147,9 @@ Sources — Owner's report about Tom Poppe Coordinator in Vrijwilligers, Q-007, 
 Should the directory and detail screens distinguish retained profiles with an inactive label, hide them from search results only, or also deny direct access to them? This determines how to present profile links and whether the read-only access rule changes. Retained data and historical assignments must remain intact.
 
 Decision — Project owner reply to Q-019. Show only Coördinator for Tom Poppe Coordinator and block existing links to the former Volunteer profile. This supersedes Q-007 and Q-008 on retained profile access. List only currently assigned roles and check the corresponding role on every direct profile request. Accounts without current roles remain searchable by name. Preserve stored profiles and assignments.
+
+## Q-020 · Calendar visibility in read-only Volunteer profiles · Resolved
+
+Sources — Owner's UX-107 redesign request, Users and roles §§4.2–4.3, UX-203. The requested Mijn gegevens layout includes selected dates. Directory access currently covers eligibility and monthly maximum. Only Coordinators already have access to another Volunteer's availability through assistance. Which viewers should see selected dates? This determines whose responses can include availability. The existing permission for the scheduled-day comparison is separate.
+
+Decision — Project owner reply to Q-020 during the directory profile redesign. Everyone who can open the current Volunteer profile can see the selected dates, including Administrator-only viewers. The profile remains read-only. Only Coordinators can enter assistance. Q-019 still applies to removed roles.

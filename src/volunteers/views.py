@@ -1,3 +1,5 @@
+from calendar import monthrange
+
 from django.contrib import messages
 from django.db import DatabaseError, transaction
 from django.db.models import Exists, OuterRef
@@ -12,9 +14,10 @@ from accounts.access import protected
 from accounts.copy import ROLES
 from accounts.models import User, identity
 from accounts.roles import PROFILES
+from activities.models import ActivityTaskDefinition
 from activities.services import schedule
 from planning.monthly import assigned_days
-from planning.overview import initial_position, review
+from planning.overview import adjacent, initial_position, review
 from validation.monthly import MonthlyComparison
 from .forms import FORMS, SAVED, PeriodForm, limit_signer
 from .models import Volunteer, VolunteerAvailabilityList
@@ -106,13 +109,32 @@ def profile(request, pk, role="Volunteer"):
     context["can_assist"] = (
         "assist" in request.grants and Volunteer.current().filter(pk=pk).exists()
     )
-    context["show_comparison"] = "schedule" in request.grants
-    try:
-        context["tasks"] = list(person.tasks.all().filter(retired=False))
-    except DatabaseError:
-        context["tasks_failed"] = True
-    if select_period(request, context):
+    context.update(
+        profile_panel=True, readonly=True, show_comparison="schedule" in request.grants,
+        section="tasks" if request.GET.get("tab") == "tasks" else "availability",
+    )
+    month = select_period(request, context)
+    if context["section"] == "tasks":
+        try:
+            selected = set(person.tasks.all().filter(retired=False).values_list("pk", flat=True))
+            choices = list(ActivityTaskDefinition.objects.filter(retired=False))
+            context.update(choices=choices, selected=selected)
+        except DatabaseError:
+            context["tasks_failed"] = True
+    elif month:
         load_month(person, context)
+        # Q-020 grants read-only access to the displayed month. Never send
+        # editor baselines or availability from other months to this page.
+        last = month.replace(day=monthrange(month.year, month.month)[1])
+        context.update(previous=adjacent(month, -1), following=adjacent(month, 1),
+                       today=timezone.localdate(),
+                       days=[month.replace(day=i) for i in range(1, last.day + 1)])
+        try:
+            context["available"] = set(person.availability.dates.filter(
+                date__range=(month, last)
+            ).values_list("date", flat=True))
+        except (DatabaseError, VolunteerAvailabilityList.DoesNotExist):
+            context["dates_failed"] = True
     return render(request, "profile.html", context)
 
 

@@ -87,7 +87,7 @@ if (version) {
 }
 window.addEventListener("pageshow", event => {
   if (event.persisted) {
-    if (period || document.querySelector("[data-availability], .check-results, [data-check]")) {
+    if (period || document.querySelector("[data-availability], [data-readonly-profile], .check-results, [data-check]")) {
       dirty = false;
       location.reload();
       return;

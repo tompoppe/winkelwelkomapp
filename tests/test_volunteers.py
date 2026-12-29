@@ -103,7 +103,9 @@ def test_us107_independent_fields(client, person, admin, monkeypatch):
 
     monkeypatch.setattr(type(profile.tasks), "all", fail)
     page = client.get(f"/volunteers/{profile.pk}/").content.decode()
-    assert "Niet beschikbaar" in page and "2 werkdagen" in page
+    assert "2 werkdagen" in page
+    tasks = client.get(f"/volunteers/{profile.pk}/?tab=tasks").content.decode()
+    assert "Taken · Niet beschikbaar" in tasks and "Nog geen taken ingesteld" not in tasks
 
 
 def test_us107_search_all_accounts(client, person, admin):
@@ -275,3 +277,43 @@ def test_removed_staff_profile_links(client, person, admin, role):
     revoke(person, role)
     assert path not in client.get("/volunteers/?q=Jos").content.decode()
     assert client.get(path).status_code == 404
+
+
+@pytest.mark.parametrize("role", ["Volunteer", "Coordinator", "Administrator"])
+def test_readonly_volunteer_tabs(client, person, task, role):
+    from datetime import date
+
+    grant(person, "Volunteer")
+    target = person.volunteer
+    target.tasks.add(task.definition)
+    target.availability.dates.create(date=date(2028, 2, 29))
+    target.availability.dates.create(date=date(2028, 3, 5))
+    target.availability.limits.create(month=date(2028, 2, 1), days=0)
+    viewer = User.objects.create_user("viewer@example.org", name="Bekijk", status=User.Status.APPROVED)
+    grant(viewer, role)
+    client.force_login(viewer)
+    path = f"/volunteers/{target.pk}/"
+    params = {"q": "Jo", "month": "2028-02"}
+    response = client.get(path, params)
+    html = response.content.decode()
+    assert response.context["available"] == {date(2028, 2, 29)}
+    assert html.count('aria-pressed=') == 29 and html.count('aria-pressed="true"') == 1
+    assert html.count('type="button" disabled') == 29
+    assert 'id="profile-days" readonly value="0"' in html
+    assert "q=Jo&amp;month=2028-03" in html
+    assert ("Ingeplande werkdagen" in html) == (role != "Administrator")
+    tasks = client.get(path, params | {"tab": "tasks"}).content.decode()
+    assert f'type="checkbox" disabled checked> {task.name}' in tasks
+    assert 'type="checkbox" disabled>' in tasks
+    assert "q=Jo&amp;month=2028-02" in tasks
+    for tab, page in (("availability", html), ("tasks", tasks)):
+        assert "Opslaan" not in page and "data-baseline" not in page and "data-remove-limit" not in page
+        assert "data-edit" not in page and person.email not in page
+        assert f'q=Jo&amp;focus={target.pk}' in page and "Naar overzicht" in page
+        assert ("Vrijwilliger helpen" in page) == (role == "Coordinator")
+        assert (f'/assist/{target.pk}/{tab}/?month=2028-02' in page) == (role == "Coordinator")
+        assert client.post(f"{path}?tab={tab}", {"days": 7, "tasks": [], "dates": ""}).status_code == 405
+    assert target.availability.limits.get().days == 0 and target.availability.dates.count() == 2
+    assert target.tasks.get() == task.definition
+    revoke(person, "Volunteer")
+    assert client.get(path, params | {"tab": "tasks"}).status_code == 404

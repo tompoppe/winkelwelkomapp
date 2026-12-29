@@ -48,7 +48,7 @@ def test_us201_configuration_changes(client, volunteer, task, admin):
     assert set(Eligibility.objects.values_list("task_id", flat=True)) == original_ids - {current.pk}
     Assignment.objects.create(volunteer=volunteer, task=task)
     client.force_login(admin)
-    page = client.get(f"/volunteers/{volunteer.pk}/").content
+    page = client.get(f"/volunteers/{volunteer.pk}/?tab=tasks").content
     assert b"Nog geen taken ingesteld" in page and b"Kassa" not in page
     assert client.post(f"/assist/{volunteer.pk}/tasks/", {}).status_code == 403
     grant(admin, "Coordinator")

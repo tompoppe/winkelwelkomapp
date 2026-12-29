@@ -1,8 +1,13 @@
-<nav class="actions planning-tabs profile-tabs" data-sections aria-label="Mijn profiel">
+<nav class="actions planning-tabs profile-tabs" data-sections aria-label="{% if readonly %}Vrijwilligersprofiel{% else %}Mijn profiel{% endif %}">
+  {% if readonly %}
+  <a {% if section == "availability" %}aria-current="page" {% endif %}href="{% querystring tab=None month=month|date:'Y-m' %}">Beschikbaarheid</a>
+  <a {% if section == "tasks" %}aria-current="page" {% endif %}href="{% querystring tab='tasks' month=month|date:'Y-m' %}">Taken</a>
+  {% else %}
   {% if assisting %}
   {% include "section_link.html" with key="availability" label="Beschikbaarheid" %}
   {% else %}
   <a {% if section == "availability" %}aria-current="page" {% endif %}href="{% url 'profile' %}{% if month %}?month={{ month|date:'Y-m' }}{% endif %}">Beschikbaarheid</a>
   {% endif %}
   {% include "section_link.html" with key="tasks" label="Taken" %}
+  {% endif %}
 </nav>

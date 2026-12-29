@@ -32,9 +32,7 @@
 <div class="profile-month">
 <div>
 {% include "calendar.html" %}
-<ul class="calendar-key" aria-label="Legenda">
-<li class="available">Beschikbaar</li><li>Niet beschikbaar</li><li class="historical">Verleden</li>
-</ul>
+{% include "calendar_key.html" %}
 <p role="status" id="month-state"></p>
 </div>
 <div id="monthly-limit" aria-live="polite">{% include "profile_limit.html" %}</div>

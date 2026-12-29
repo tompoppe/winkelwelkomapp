@@ -27,6 +27,19 @@ The calendar and the monthly limit sit alongside each other on wide screens. On 
 
 The checklist opens with current eligible tasks checked. Select or clear tasks and choose **Opslaan**. Retired and removed task definitions stay hidden. Saving preserves their existing references. Switching tabs carries the selected month and protects unsaved edits.
 
-## Scope
+## Vrijwilligers · read-only profiles (UX-107)
 
-Read-only directory profiles retain their existing monthly comparison and access rules. See [Q-016 through Q-018](../../questions.md#q-016--shared-calendar-and-monthly-limit--resolved) for the owner's decisions.
+Select a current Volunteer in **Gebruikers zoeken**. The heading identifies the selected person. The two tabs use the same layout as **Mijn gegevens**. The directory accepts no profile edits.
+
+| Screen | Desktop | Mobile |
+| --- | --- | --- |
+| Beschikbaarheid | [Desktop](directory-availability-desktop.jpg) | [Mobile](directory-availability-mobile.jpg) |
+| Taken | [Desktop](directory-tasks-desktop.jpg) | [Mobile](directory-tasks-mobile.jpg) |
+
+- All viewers with access to the profile, including Administrator-only viewers, can browse months and see selected dates and the saved maximum. Volunteers and Coordinators also see the scheduled working-day comparison.
+- **Taken** shows the current task checklist with eligible tasks checked. Dates, limits and checkboxes are read-only.
+- **Vrijwilliger helpen** is available only to Coordinators. It opens the selected tab and month in the separate assistance context.
+- **Alle gebruikers** returns to the filtered results with focus on the profile link. **Naar overzicht** returns to the overview.
+- Removing a role hides its profile link and blocks direct access. Stored records are retained.
+
+See [Q-016 through Q-020](../../questions.md) for the owner's decisions.
