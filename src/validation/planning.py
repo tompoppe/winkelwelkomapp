@@ -117,7 +117,8 @@ class Workload:
         for day, rows in by_day.items():
             if day not in self.available:
                 yield Warning(Category.UNAVAILABLE, tuple(rows))
-            if len(rows) > 1:
+            # Q-021: several tasks in one occurrence are a single daily commitment.
+            if len({item.task.activity_id for item in rows}) > 1:
                 yield Warning(Category.SAME_DAY, tuple(rows))
         for month, rows in by_month.items():
             maximum = self.limits.get(month)

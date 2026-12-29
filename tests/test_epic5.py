@@ -121,7 +121,17 @@ def test_preview_tracks_distinct_days_and_independent_changes():
     swap = original.project(slot, incoming=1, outgoing=2)
     assert swap.workload(2).assigned_days(JAN) == 0
     assert swap.workload(1).assigned_days(JAN) == 1
-    assert categories(swap.validate().for_assignment(1, 2)) == {C.SAME_DAY, C.MULTIPLE_TASKS}
+    assert categories(swap.validate().for_assignment(1, 2)) == {C.MULTIPLE_TASKS}
+
+    # Q-021: only a second occurrence on the same Belgian date adds a daily issue.
+    later = ScheduledTask(4, 4, local(DAY, 14), local(DAY, 16))
+    mixed = swap.project(later, incoming=1)
+    result = mixed.validate()
+    assert result.counts[C.SAME_DAY] == result.counts[C.MULTIPLE_TASKS] == 1
+    assert categories(result.for_assignment(1, 2)) == {C.MULTIPLE_TASKS, C.SAME_DAY}
+    assert categories(result.for_assignment(1, 4)) == {C.SAME_DAY}
+    assert categories(mixed.project(later, outgoing=1).validate()) == {C.MULTIPLE_TASKS}
+
     extra = ScheduledTask(3, 3, local(JAN, 9), local(JAN, 12))
     projected = swap.project(extra, incoming=1)
     assert projected.workload(1).assigned_days(JAN) == 2

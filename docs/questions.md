@@ -153,3 +153,9 @@ Decision — Project owner reply to Q-019. Show only Coördinator for Tom Poppe 
 Sources — Owner's UX-107 redesign request, Users and roles §§4.2–4.3, UX-203. The requested Mijn gegevens layout includes selected dates. Directory access currently covers eligibility and monthly maximum. Only Coordinators already have access to another Volunteer's availability through assistance. Which viewers should see selected dates? This determines whose responses can include availability. The existing permission for the scheduled-day comparison is separate.
 
 Decision — Project owner reply to Q-020 during the directory profile redesign. Everyone who can open the current Volunteer profile can see the selected dates, including Administrator-only viewers. The profile remains read-only. Only Coordinators can enter assistance. Q-019 still applies to removed roles.
+
+## Q-021 · Same-day warning for multiple tasks in one activity · Resolved
+
+Sources — Owner's report about paired warnings, BR-006, US-505 AC-01 and UX-505 Q505-1. The current rules explicitly require both warnings for two tasks in one occurrence. Should Meerdere opdrachten per dag require two distinct activity occurrences starting on the same Belgian date? This affects assignment previews, saved warnings, totals and the mixed case of several tasks plus another activity.
+
+Decision — Project owner reply to Q-021. For multiple tasks within one occurrence, show only Meerdere taken per activiteit of these two warnings. Meerdere opdrachten per dag requires at least two distinct activity occurrences starting on the same Belgian date for that Volunteer. Both warnings apply when both conditions hold. This supersedes the corresponding BR-006, US-505 AC-01 and UX-505 examples for previews, saved assignments and counts.

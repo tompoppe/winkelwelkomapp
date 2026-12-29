@@ -241,8 +241,8 @@ def test_detail_permissions_and_failed_read(client, admin, person, volunteer, ex
 @pytest.mark.parametrize("copies,other,expected", [
     (2, None, {Category.DUPLICATE}),
     (3, None, {Category.DUPLICATE}),
-    (1, "task", {Category.MULTIPLE_TASKS, Category.SAME_DAY}),
-    (2, "task", {Category.MULTIPLE_TASKS, Category.SAME_DAY, Category.DUPLICATE}),
+    (1, "task", {Category.MULTIPLE_TASKS}),
+    (2, "task", {Category.MULTIPLE_TASKS, Category.DUPLICATE}),
     (1, "later", {Category.SAME_DAY}),
     (2, "overlap", {Category.DUPLICATE, Category.SAME_DAY, Category.OVERLAP}),
     (3, "unavailable", {Category.DUPLICATE, Category.UNAVAILABLE, Category.MONTHLY_MAXIMUM}),

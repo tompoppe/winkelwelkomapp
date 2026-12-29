@@ -181,7 +181,7 @@ def test_access_and_self_assignment(client, coordinator, candidates, task):
     assert task.assignments.get().volunteer == incoming
 
 
-def test_same_day_preview_and_filtered_return(client, coordinator, candidates, task):
+def test_same_activity_preview_and_filtered_return(client, coordinator, candidates, task):
     first, second = candidates
     definition = task.activity.definition.tasks.exclude(pk=task.definition_id).first()
     first.tasks.add(definition)
@@ -190,7 +190,7 @@ def test_same_day_preview_and_filtered_return(client, coordinator, candidates, t
     Assignment.objects.create(task=other, volunteer=first)
     url = path(task) + "?review=%2Fplanning%2F%3Fopen%3D1"
     html = client.get(url).content.decode()
-    assert "Meerdere taken" in html and "Meerdere opdrachten" in html and definition.name in html
+    assert "Meerdere taken" in html and "Meerdere opdrachten" not in html and definition.name in html
     assert "Na toewijzing 1 werkdag" in html
     data = choice(client, url, first)
     response = client.post(url, data, headers={"Accept": "application/json"})
