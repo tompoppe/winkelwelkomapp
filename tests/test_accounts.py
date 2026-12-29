@@ -86,13 +86,18 @@ def test_us104_105_111(client, admin, person):
     base = f"/users/{person.pk}/"
     assert person.email not in html(client.get(base))
     path = base + "add/Volunteer/"
-    preview = client.get(path).context["preview"]
+    page = client.get(path)
+    assert "Planning bekijken." in html(page)
+    preview = page.context["preview"]
     assert client.post(path, {"preview": preview}).url == base
     other = Client()
     assert other.post("/", {"email": " TEST@example.org ", "password": DATA["password"]}).url == "/overview/"
     path = base + "remove/Volunteer/"
-    stale = client.get(path).context["preview"]
+    page = client.get(path)
+    assert "Planning bekijken." in html(page)
+    stale = page.context["preview"]
     grant(person, "Coordinator")
+    assert "Planning bekijken." not in html(client.get(path))
     assert client.post(path, {"preview": stale}).status_code == 200
     assert "Volunteer" in roles(person)
     assert "Mijn gegevens" in html(other.get("/overview/"))

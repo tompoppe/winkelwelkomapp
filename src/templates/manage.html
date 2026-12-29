@@ -30,7 +30,7 @@
   <strong>Toegang via deze rol</strong>
 {% endif %}
 <p>{% if role == "Administrator" %}Registraties, accounts en rollen beheren.{% elif role == "Coordinator" %}Vrijwilligers helpen.{% else %}Eigen vrijwilligersprofiel, beschikbaarheid, taken en maandlimieten.{% endif %}
-{% if role != "Administrator" and "Vrijwilliger" not in remaining and "Coördinator" not in remaining %} Planning en vrijwilligers bekijken.{% endif %}</p>
+{% if role != "Administrator" and "Vrijwilliger" not in remaining and "Coördinator" not in remaining %} Planning bekijken.{% endif %}</p>
 <form method="post">{% csrf_token %}<input name="preview" type="hidden" value="{{ preview }}">
 {% if operation == "add" %}<button>Rol toevoegen</button>{% else %}<button class="danger">Rol verwijderen</button>{% endif %}</form>
 {% endif %}
