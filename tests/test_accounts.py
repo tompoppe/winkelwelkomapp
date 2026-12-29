@@ -109,7 +109,11 @@ def test_us109_111_combined(client, person, admin):
     grant(person, "Coordinator")
     client.force_login(person)
     page = html(client.get("/overview/"))
-    assert "Mijn beschikbaarheid" in page and "Gebruikers zoeken" in page and "Beheer" not in page
+    personal = page.split("<h2>Mijn gegevens</h2>")[1].split("</section>")[0]
+    assert personal.count("<a ") == 2
+    assert 'href="/profile/">Mijn profiel</a>' in personal
+    assert 'href="/personal/assignments/">Mijn toewijzingen</a>' in personal
+    assert "Gebruikers zoeken" in page and "Beheer" not in page
     for url in (f"/users/{person.pk}/add/Administrator/", f"/users/{admin.pk}/delete/",
                 f"/registrations/{admin.pk}/"):
         response = client.post(url)
