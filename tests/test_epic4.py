@@ -159,7 +159,8 @@ def test_us403_anonymisation_clears_target(client, volunteer, admin, task):
     data = draft(client, timezone.localdate(), url=url)
     assert client.post(f"/users/{volunteer.user_id}/delete/", {"confirm": "anonymise"}).status_code == 302
     response = client.post(url, data)
-    assert response.status_code == 404 and b"Terug naar Vrijwilligers" in response.content
+    assert response.status_code == 404
+    assert b'<a href="/volunteers/">Terug naar Gebruikers</a>' in response.content
     assert b"Jos" not in response.content and b"data-availability" not in response.content
     assert not volunteer.availability.dates.exists()
 
