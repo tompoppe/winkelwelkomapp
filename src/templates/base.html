@@ -33,7 +33,7 @@
       <a href="/overview/">Overzicht</a>
       {% if 'personal' in request.grants %}<a href="/profile/">Mijn gegevens</a>{% endif %}
       {% if 'schedule' in request.grants %}<a data-planning href="{% if assisting %}/assist/{{ person.pk }}/planning/{% if month %}?month={{ month|date:'Y-m' }}{% endif %}{% else %}/planning/{% endif %}">Planning</a>{% endif %}
-      <a href="/volunteers/">Vrijwilligers</a>
+      <a href="/volunteers/">Gebruikers</a>
       {% if 'manage_accounts' in request.grants %}<a href="/users/">Beheer</a>{% endif %}
     </div>
   </nav>

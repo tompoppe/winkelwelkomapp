@@ -118,6 +118,7 @@ def test_us107_search_all_accounts(client, person, admin):
     pending = User.objects.create_user("pending@example.org", name="Alex")
     client.force_login(admin)
     overview = client.get("/overview/").content.decode()
+    assert '<a href="/volunteers/">Gebruikers</a>' in overview.split("</nav>")[0]
     assert "Gebruikers zoeken" in overview and "Vrijwilligers" in overview
 
     def results(query=""):
