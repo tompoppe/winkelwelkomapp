@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.db import DatabaseError, transaction
+from django.db.models import Exists, OuterRef
 from django.http import Http404, JsonResponse, HttpResponseNotAllowed
 from django.shortcuts import redirect, render
 from django.urls import reverse
@@ -15,7 +16,7 @@ from activities.services import schedule
 from planning.monthly import assigned_days
 from planning.overview import initial_position, review
 from validation.monthly import MonthlyComparison
-from .forms import FORMS, SAVED, PeriodForm
+from .forms import FORMS, SAVED, PeriodForm, limit_signer
 from .models import Volunteer, VolunteerAvailabilityList
 
 
@@ -27,17 +28,19 @@ def focus_key(role, pk):
 @protected("directory")
 def directory(request):
     query = request.GET.get("q", "")
-    # Q-008: join the stored profiles, including those without a current role.
+    # Q-019: keep accounts searchable even when none of their roles remain.
+    memberships = User.groups.through.objects.filter(user_id=OuterRef("pk"))
     people = User.objects.filter(
         is_active=True, name_key__contains=identity(query),
     ).exclude(pk=request.user.pk).order_by("name_key").values(
         "name", "volunteer", "coordinator", "administrator",
+        **{f"has_{role}": Exists(memberships.filter(group__name=role)) for role in PROFILES},
     )
     for person in people:
         person["profiles"] = []
         for role in PROFILES:
             pk = person[role.lower()]
-            if pk is not None:
+            if pk is not None and person[f"has_{role}"]:
                 route = "other" if role == "Volunteer" else role.lower()
                 person["profiles"].append({
                     "label": ROLES[role], "url": reverse(route, args=[pk]),
@@ -81,23 +84,18 @@ def load_month(person, context):
 
 
 @protected("directory")
-def profile(request, pk=None, role="Volunteer"):
+def profile(request, pk, role="Volunteer"):
     """US-106/107: an unavailable field is different from an empty value."""
-    if pk is None and "personal" not in request.grants:
-        return render(request, "denied.html", status=403)
     context = {
-        "other": pk is not None, "q": request.GET.get("q", ""),
+        "q": request.GET.get("q", ""),
         "focus": focus_key(role, pk), "label": ROLES[role],
         "volunteer": role == "Volunteer",
     }
     model = PROFILES[role]
     try:
-        if pk is None:
-            person = Volunteer.current().get(user=request.user)
-        else:
-            person = model.objects.select_related("user").exclude(user=request.user).get(
-                pk=pk, user__is_active=True,
-            )
+        person = model.objects.select_related("user").exclude(user=request.user).get(
+            pk=pk, user__is_active=True, user__groups__name=role,
+        )
     except model.DoesNotExist:
         return render(request, "profile.html", context, status=404)
     except DatabaseError:
@@ -106,7 +104,7 @@ def profile(request, pk=None, role="Volunteer"):
     if role != "Volunteer":
         return render(request, "profile.html", context)
     context["can_assist"] = (
-        pk is not None and "assist" in request.grants and Volunteer.current().filter(pk=pk).exists()
+        "assist" in request.grants and Volunteer.current().filter(pk=pk).exists()
     )
     context["show_comparison"] = "schedule" in request.grants
     try:
@@ -133,6 +131,12 @@ def update(person, section, data):
         for label, days in (("Toegevoegd", data["added"]), ("Ingetrokken", data["removed"])):
             if days:
                 changes.append((label, ", ".join(date_format(day, "DATE_FORMAT") for day in sorted(days))))
+        for month, days in sorted(data["changes"].items()):
+            action = "remove" if days is None else "limits"
+            update(person, action, {"month": month, "days": days})
+            label = "Maandlimiet " + date_format(month, "F Y")
+            value = "verwijderd" if days is None else f"{days} werkdag" + ("" if days == 1 else "en")
+            changes.append((label, value))
         return format_html(
             "Beschikbaarheid opgeslagen voor {}.<ul class='mb-0'>{}</ul>",
             person.user.name, format_html_join("", "<li>{}: {}.</li>", changes),
@@ -177,6 +181,15 @@ def edit(request, context):
         # A committed request can lose its response. Scope any pending
         # confirmation to this actor, assistance route and Volunteer.
         context["availability_tag"] = f"availability-{request.user.pk}-{person.pk}-{request.path}"
+        if post is None:
+            context["show_comparison"] = "schedule" in request.grants
+            load_month(person, context)
+            saved = context.get("limit")
+            context["limit_token"] = limit_signer(person).sign_object(
+                [month.isoformat(), saved.days if saved else None]
+            )
+            if request.GET.get("fragment") == "limit":
+                return render(request, "profile_limit.html", context)
     options = {"volunteer": person} if section in ("tasks", "availability") else {}
     form = context["form"] = FORMS[section](post, initial=initial, **options)
     if form.is_valid():
@@ -209,7 +222,10 @@ def work(request, section, pk=None):
         person = Volunteer.current().get(**target)
     except Volunteer.DoesNotExist:
         return render(request, "denied.html", denied, status=404)
+    except DatabaseError:
+        return render(request, "profile.html", {"unavailable": True}, status=503)
     context = {"person": person, "assisting": pk is not None, "section": section}
+    context["profile_panel"] = section in ("tasks", "availability")
     if section in ("tasks", "availability") and "month" in request.GET:
         period = PeriodForm(request.GET)
         if period.is_valid():

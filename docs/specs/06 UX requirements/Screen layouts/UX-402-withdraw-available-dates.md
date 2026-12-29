@@ -5,6 +5,12 @@
 **UX references** — [Design system](https://drive.google.com/open?id=1Rkh-aa6VDzCGqO-00MqtU77HzQTazCF9) · UX-401 (shared calendar) · [UX-110](https://drive.google.com/open?id=1d91etLcItsDaJZZaI7QuoVNFumANF5No)  
 **Implementation baseline** — [calendar.js](https://github.com/tompoppe/winkelwelkomapp/blob/cdcceeef611226a5c940f6eceee6030fcbe189d2/src/static/calendar.js) · [work template](https://github.com/tompoppe/winkelwelkomapp/blob/cdcceeef611226a5c940f6eceee6030fcbe189d2/src/templates/work.html) · [availability update](https://github.com/tompoppe/winkelwelkomapp/blob/cdcceeef611226a5c940f6eceee6030fcbe189d2/src/volunteers/views.py) · [availability model](https://github.com/tompoppe/winkelwelkomapp/blob/cdcceeef611226a5c940f6eceee6030fcbe189d2/src/volunteers/models.py). Source inspection only.
 
+## Implemented profile layout
+
+[Current design and interactions](../../../ux/profile/README.md) · [Desktop](../../../ux/profile/availability-desktop.jpg) · [Mobile](../../../ux/profile/availability-mobile.jpg)
+
+The two tabs are **Beschikbaarheid** and **Taken**. Both offer **Naar overzicht**. The calendar arrows select the month for available dates, the editable maximum and the comparison with the saved maximum. One **Opslaan** or **Annuleren** covers all draft dates and limits across months. Assistance retains **Planning** outside the tabs. These screens supersede earlier profile wireframes.
+
 ## User goal
 
 Withdraw dates I can no longer work, without changing commitments, eligibility or already assigned work automatically.

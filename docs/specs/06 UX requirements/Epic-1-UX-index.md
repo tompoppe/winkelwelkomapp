@@ -1,5 +1,7 @@
 # Epic 1 · Winkel Welkom
 
+[Implemented two-tab profile with desktop and mobile examples](../../ux/profile/README.md)
+
 Each layout links to its source story. The JPGs illustrate proposed Dutch screens using the [design system](https://drive.google.com/open?id=1Rkh-aa6VDzCGqO-00MqtU77HzQTazCF9). Names, task examples and values are fictional. The text brand stands in for the approved logo. Confirmation steps and copy beyond prescribed messages are proposals.
 
 [All 50 JPGs in Google Drive](https://drive.google.com/drive/folders/1nTZr4_OAVReB4mE9Gqgfm3zzGphgiRmt) · 25 desktop and mobile pairs. Desktop images measure 1740 × 1215 pixels and mobile images measure 585 × 1215 pixels.

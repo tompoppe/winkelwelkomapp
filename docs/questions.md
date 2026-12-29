@@ -121,3 +121,29 @@ Decision — The project owner approved Q-014 in the Epic 3 implementation conve
 Sources — UX-110 and US-401–403 attribute the calendar to Epic 2. Q-012 and commit `cdcceee` identify the existing calendar in `src/static/calendar.js` as part of Epic 3 (US-303). UX-401 links to that implementation.
 
 Decision — In the Epic 1 UX review the project owner requested implementation of UX-110 now. Use the existing US-303 calendar for the shared availability editor in line with Q-005 and UX-401. Keep the copied specifications unchanged.
+
+## Q-016 · Shared calendar and monthly limit · Resolved
+
+Sources — Owner's /profile/ redesign request, UX-202, UX-401 and UX-402. The calendar retains a draft across months. The separate limit editor currently saves one month at a time and confirms removal. Should one Opslaan / Annuleren apply to both kinds of changes across all visited months, or should the two editors save separately? This determines draft handling, validation and the save transaction.
+
+Decision — Project owner reply to Q-016 during the profile redesign. Use one Opslaan and one Annuleren for all edited dates and limits across months.
+
+## Q-017 · Monthly comparison on the personal profile · Resolved
+
+Sources — Owner's two-tab redesign, UX-106 and UX-203. The profile currently compares scheduled working days with the saved maximum. Should the comparison remain beside the editable maximum in Beschikbaarheid or be removed from the personal profile? This determines what appears when changing month. Other people's read-only profiles are separate.
+
+Decision — Project owner reply to Q-017 during the profile redesign. Keep the scheduled working-day comparison beside the editable maximum in Beschikbaarheid.
+
+## Q-018 · Coordinator assistance and the two tabs · Resolved
+
+Sources — Owner's /profile/ redesign, UX-110 and UX-403. Personal editing and Coordinator assistance currently share editors. Should the two-tab redesign apply only to the owner's personal profile or also to Vrijwilliger helpen? This determines the assisted editor layout and navigation to assisted Planning.
+
+Decision — Project owner reply to Q-018 during the profile redesign. Combine availability and monthly limits in assistance too. Retain access to assisted Planning.
+
+## Q-019 · Removed roles in Vrijwilligers · Resolved
+
+Sources — Owner's report about Tom Poppe Coordinator in Vrijwilligers, Q-007, Q-008, BR-010 and US-107 AC-03. The account has only the Coordinator role and still has its former Volunteer record. The directory uses the same labels for roles currently assigned and profiles kept after removal.
+
+Should the directory and detail screens distinguish retained profiles with an inactive label, hide them from search results only, or also deny direct access to them? This determines how to present profile links and whether the read-only access rule changes. Retained data and historical assignments must remain intact.
+
+Decision — Project owner reply to Q-019. Show only Coördinator for Tom Poppe Coordinator and block existing links to the former Volunteer profile. This supersedes Q-007 and Q-008 on retained profile access. List only currently assigned roles and check the corresponding role on every direct profile request. Accounts without current roles remain searchable by name. Preserve stored profiles and assignments.

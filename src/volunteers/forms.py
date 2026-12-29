@@ -2,22 +2,70 @@ from datetime import datetime
 
 from django import forms
 from django.core.signing import BadSignature, Signer
+from django.db import connection
 from django.utils import timezone
 
 from activities.models import ActivityTaskDefinition
+
+
+def limit_signer(volunteer):
+    return Signer(salt=f"limits-{volunteer.pk}")
 
 
 class AvailabilityForm(forms.Form):
     dates = forms.CharField(required=False, widget=forms.HiddenInput)
     baseline = forms.CharField(widget=forms.HiddenInput)
     month = forms.DateField(input_formats=["%Y-%m"], widget=forms.HiddenInput)
+    changes = forms.JSONField(required=False, widget=forms.HiddenInput)
 
     def __init__(self, *args, volunteer, **kwargs):
         super().__init__(*args, **kwargs)
+        self.volunteer = volunteer
         self.signer = Signer(salt=f"availability-{volunteer.pk}")
         self.saved = set(volunteer.availability.dates.values_list("date", flat=True))
         self.selection = ", ".join(day.strftime("%d/%m/%Y") for day in sorted(self.saved))
         self.initial.update(dates=self.selection, baseline=self.signer.sign(self.selection))
+
+    def clean_changes(self):
+        # Only touched months participate. A retry may already have reached
+        # the requested value, but must never overwrite a third value.
+        changes = self.cleaned_data["changes"]
+        if changes is None:
+            return {}
+        invalid = "Controleer de maandlimieten en laad de kalender opnieuw."
+        if not isinstance(changes, dict):
+            raise forms.ValidationError(invalid)
+        result = {}
+        for key, change in changes.items():
+            period = PeriodForm({"month": key})
+            if not period.is_valid() or not isinstance(change, dict):
+                raise forms.ValidationError(invalid)
+            month = period.cleaned_data["month"]
+            if key != month.isoformat()[:7] or "days" not in change:
+                raise forms.ValidationError(invalid)
+            token = change.get("baseline")
+            if not isinstance(token, str):
+                raise forms.ValidationError(invalid)
+            try:
+                original_month, previous = limit_signer(self.volunteer).unsign_object(token)
+            except BadSignature:
+                raise forms.ValidationError(invalid)
+            if original_month != month.isoformat():
+                raise forms.ValidationError(invalid)
+            days = change["days"]
+            if days is not None:
+                limit = LimitForm({"days": str(days)})
+                if not limit.is_valid():
+                    raise forms.ValidationError(f"{key} — {DAYS_ERROR}")
+                days = limit.cleaned_data["days"]
+            result[month] = (previous, days)
+        current = dict(self.volunteer.availability.limits.filter(
+            month__in=result
+        ).values_list("month", "days"))
+        for month, (previous, days) in result.items():
+            if current.get(month) not in (previous, days):
+                raise forms.ValidationError("Maandlimiet gewijzigd. Laad de kalender opnieuw.")
+        return {month: days for month, (previous, days) in result.items() if days != previous}
 
     @staticmethod
     def parse_dates(value):
@@ -101,7 +149,8 @@ class LimitForm(forms.Form):
 
     def clean_days(self):
         # IntegerField also accepts decimal spellings such as 1.0.
-        if not self.data["days"].strip().isdecimal():
+        _, maximum = connection.ops.integer_field_range("PositiveIntegerField")
+        if not self.data["days"].strip().isdecimal() or self.cleaned_data["days"] > maximum:
             raise forms.ValidationError(DAYS_ERROR)
         return self.cleaned_data["days"]
 

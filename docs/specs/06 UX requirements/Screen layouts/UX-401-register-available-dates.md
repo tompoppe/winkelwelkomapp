@@ -5,6 +5,12 @@
 **UX references** — [Design system](https://drive.google.com/open?id=1Rkh-aa6VDzCGqO-00MqtU77HzQTazCF9) · [UX-109](https://drive.google.com/open?id=1-8-G5ZfShMSNXtAPzmZkPSeMl0aDqEoy) · [UX-110](https://drive.google.com/open?id=1d91etLcItsDaJZZaI7QuoVNFumANF5No)  
 **Implementation baseline** — [Repository main at cdcceee](https://github.com/tompoppe/winkelwelkomapp/commit/cdcceeef611226a5c940f6eceee6030fcbe189d2) · [calendar.js](https://github.com/tompoppe/winkelwelkomapp/blob/cdcceeef611226a5c940f6eceee6030fcbe189d2/src/static/calendar.js) · [calendar styles](https://github.com/tompoppe/winkelwelkomapp/blob/cdcceeef611226a5c940f6eceee6030fcbe189d2/src/static/landing.css) · [activity creation template](https://github.com/tompoppe/winkelwelkomapp/blob/cdcceeef611226a5c940f6eceee6030fcbe189d2/src/templates/activities/create.html) · [availability template](https://github.com/tompoppe/winkelwelkomapp/blob/cdcceeef611226a5c940f6eceee6030fcbe189d2/src/templates/work.html) · [AvailabilityForm](https://github.com/tompoppe/winkelwelkomapp/blob/cdcceeef611226a5c940f6eceee6030fcbe189d2/src/volunteers/forms.py) · [volunteer views](https://github.com/tompoppe/winkelwelkomapp/blob/cdcceeef611226a5c940f6eceee6030fcbe189d2/src/volunteers/views.py) · [AvailableDate model](https://github.com/tompoppe/winkelwelkomapp/blob/cdcceeef611226a5c940f6eceee6030fcbe189d2/src/volunteers/models.py). Source inspection only.
 
+## Implemented profile layout
+
+[Current design and interactions](../../../ux/profile/README.md) · [Desktop](../../../ux/profile/availability-desktop.jpg) · [Mobile](../../../ux/profile/availability-mobile.jpg)
+
+The two tabs are **Beschikbaarheid** and **Taken**. Both offer **Naar overzicht**. The calendar arrows select the month for available dates, the editable maximum and the comparison with the saved maximum. One **Opslaan** or **Annuleren** covers all draft dates and limits across months. Assistance retains **Planning** outside the tabs. These screens supersede earlier profile wireframes.
+
 ## User goal
 
 Register the dates on which I am available to work, using a familiar calendar rather than entering dates individually.
@@ -21,7 +27,7 @@ Register the dates on which I am available to work, using a familiar calendar ra
 ## Entry and exit
 
 - Enter via Mijn gegevens / Mijn profiel → Beschikbaarheid. The existing navigation and permission checks apply.
-- The screen title is **Beschikbaarheid**. On a first visit show the current Belgian-local month; when returning to a chosen month, retain that month where possible.
+- The screen title is **Mijn profiel** with **Beschikbaarheid** active. On a first visit show the current Belgian-local month; when returning to a chosen month, retain that month where possible.
 - Save explicitly using Opslaan. Stay in the editor on the displayed month with persisted selections and confirmation.
 - Annuleren discards pending selections and restores the last saved calendar. Existing profile navigation remains available. Reuse the unsaved-edit safeguard when leaving the editor.
 
@@ -32,8 +38,8 @@ Register the dates on which I am available to work, using a familiar calendar ra
 Illustrative data: 4, 8, 12 and 22 January 2027 selected, including an unsaved addition of two dates. The example is not an activity schedule or a monthly maximum.
 
 ```text
-Beschikbaarheid
-Beschikbaarheid | Taken | Maandlimiet | Toewijzingen
+Mijn profiel
+Beschikbaarheid | Taken
 Beschikbare datums
 Selecteer de datums waarop je beschikbaar bent.
 
@@ -46,8 +52,11 @@ Selecteer de datums waarop je beschikbaar bent.
   25    26     27     28     29     30     31
 
 Beschikbaar (selected) | Niet beschikbaar | Verleden
+Maandlimiet · Maximum per maand [   ]
+Ingeplande werkdagen · Opgeslagen maximum
 2 datums toegevoegd · nog niet opgeslagen
 [Opslaan]  Annuleren
+Naar overzicht | Toewijzingen
 ```
 
 - Desktop: preserve the existing profile shell and tabs; calendar is the primary control inside a white working surface.
@@ -78,7 +87,9 @@ Beschikbaar (selected) | Niet beschikbaar | Verleden
 | Loading | Even geduld… | Do not show an empty calendar as saved data or accept a save before loading finishes. |
 | Empty month / new Volunteer | Geen beschikbare datums geselecteerd. | No selected days for the month; other months may contain selections. |
 | Previously registered | Navy underlined date; today outline; past dates read-only | Show actual persisted availability. |
-| Dirty | 2 datums toegevoegd · nog niet opgeslagen (example) | Reflect net additions and withdrawals across the draft; no automatic save. |
+| Dirty | Maandlimiet · Maximum per maand [   ]
+Ingeplande werkdagen · Opgeslagen maximum
+2 datums toegevoegd · nog niet opgeslagen (example) | Reflect net additions and withdrawals across the draft; no automatic save. |
 | No change | No pending-change notice | No unnecessary write; Save may be disabled. |
 | Saved | Beschikbaarheid opgeslagen. | Announce success only after persistence. Keep month and saved selections visible. |
 | Invalid date / past-date attempt | Kies vandaag of een toekomstige datum. | No data changes; identify the date when possible. Invalid calendar dates are not selectable. |

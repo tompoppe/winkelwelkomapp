@@ -6,9 +6,9 @@
 {% if 'personal' in request.grants %}
 <section><h2>Mijn gegevens</h2>
 <a href="/profile/">Mijn profiel</a>
-<a href="/personal/availability/">Mijn beschikbaarheid</a>
+<a href="/profile/">Mijn beschikbaarheid</a>
 <a href="/personal/tasks/">Mijn taken</a>
-<a href="/personal/limits/">Mijn maandlimiet</a>
+<a href="/profile/#monthly-limit">Mijn maandlimiet</a>
 <a href="/personal/assignments/">Mijn toewijzingen</a></section>
 {% endif %}
 {% if 'schedule' in request.grants %}

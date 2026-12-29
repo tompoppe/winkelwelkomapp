@@ -5,11 +5,17 @@
 <div class="assistance{% if section == 'availability' %} availability-banner{% endif %}" data-assist="{{ person.pk }}">Je werkt voor {{ person.user.name }}.
 <a data-switch href="/volunteers/">Andere vrijwilliger kiezen</a> <a data-stop href="/volunteers/">Stoppen</a></div>
 {% endif %}
+{% if profile_panel %}
+<h1>{% if assisting %}{{ person.user.name }}{% else %}Mijn profiel{% endif %}</h1>
+<section class="profile-panel">
+{% include "profile_tabs.html" %}
+{% else %}
 {% if manage %}<div class="planning-title">{% endif %}
 <h1{% if section == "planning" %} id="planning" tabindex="-1"{% endif %}>{% if section == "availability" %}Beschikbaarheid{% elif section == "tasks" %}Inzetbaar voor{% elif section == "limits" %}Maximum per maand{% elif section == "assignments" %}{{ personal_tab }}{% else %}Volledige planning{% endif %}</h1>
 {% if manage %}<a class="primary" data-manage id="add" href="{% url 'activity-create' %}?review={{ review_url|urlencode:'' }}">Activiteit toevoegen</a></div>{% endif %}
 {% if person %}{% include "sections.html" %}{% endif %}
 <section{% if section == "planning" or section == "assignments" %} class="schedule"{% endif %}>
+{% endif %}
 {% if section == "planning" or section == "assignments" %}
 {% include "activities/controls.html" %}
 {% elif period %}{% include 'period.html' %}{% endif %}
@@ -19,15 +25,21 @@
 {% elif section == "availability" %}
 <form method="post" data-edit data-availability data-today="{{ today|date:'Y-m-d' }}" novalidate>
 {% csrf_token %}
-{{ form.dates }}{{ form.baseline }}{{ form.month }}
+{{ form.dates }}{{ form.baseline }}{{ form.month }}{{ form.changes }}
 {{ form.selection|json_script:"saved-dates" }}
 <h2>Beschikbare datums</h2>
 <p>Kies de dagen waarop {% if assisting %}{{ person.user.name }} beschikbaar is{% else %}je beschikbaar bent{% endif %}. Kies een geselecteerde dag opnieuw om die in te trekken. Bestaande toewijzingen blijven behouden.</p>
+<div class="profile-month">
+<div>
 {% include "calendar.html" %}
 <ul class="calendar-key" aria-label="Legenda">
 <li class="available">Beschikbaar</li><li>Niet beschikbaar</li><li class="historical">Verleden</li>
 </ul>
-<div role="status" aria-atomic="true"><p id="month-state"></p><p id="changes"></p></div>
+<p role="status" id="month-state"></p>
+</div>
+<div id="monthly-limit" aria-live="polite">{% include "profile_limit.html" %}</div>
+</div>
+<p role="status" id="changes"></p>
 <div role="alert" id="calendar-error" {% if not form.errors %}hidden{% endif %}>
 <div>{{ form.errors }}</div>
 <button type="submit" class="secondary" data-retry hidden>Probeer opnieuw</button>
@@ -38,7 +50,8 @@
 </div>
 <noscript>Schakel JavaScript in om de kalender te gebruiken.</noscript>
 </form>
-<script defer src="{% static 'calendar.js' %}?v=availability-4"></script>
+<script defer src="{% static 'profile.js' %}?v=profile-1"></script>
+<script defer src="{% static 'calendar.js' %}?v=profile-1"></script>
 {% elif form %}
 <div data-month-values>
 {% if section == "limits" and not limit %}<p>Geen maandlimiet</p>{% endif %}
@@ -49,6 +62,7 @@
 {% else %}
 <form method="post" data-edit novalidate>{% csrf_token %}
 {% if section == "limits" %}<input type="hidden" name="month" value="{{ month|date:'Y-m' }}">{% endif %}
+{% if section == "tasks" and not form.tasks.value %}<p>Nog geen taken ingesteld</p>{% endif %}
 {% include 'fields.html' %}
 <div class="actions">
 <button>Opslaan{% if assisting %} voor {{ person.user.name }}{% endif %}</button>
@@ -74,6 +88,12 @@
 {% for item in assignments %}<h2{% if forloop.counter0 == position %} data-position{% endif %}>{{ item.task.activity.name }} · {{ item.task.name }}</h2><p>{{ item.task.activity.start|date:"DATETIME_FORMAT" }} – {{ item.task.activity.end|date:"DATETIME_FORMAT" }}</p>
 {% empty %}Geen toewijzingen{% endfor %}
 {% endif %}
-{% if person and not assisting %}<a href="/profile/{% if month %}?month={{ month|date:'Y-m' }}{% endif %}">Naar mijn profiel</a>{% endif %}
+{% if profile_panel %}
+<div class="actions profile-footer" data-sections>
+<a href="/overview/">Naar overzicht</a>
+{% if assisting %}{% include "section_link.html" with key="planning" label="Planning" %}{% endif %}
+{% include "section_link.html" with key="assignments" label="Toewijzingen" %}
+</div>
+{% elif person and not assisting %}<a href="/profile/{% if month %}?month={{ month|date:'Y-m' }}{% endif %}">Naar mijn profiel</a>{% endif %}
 </section>
 {% endblock %}

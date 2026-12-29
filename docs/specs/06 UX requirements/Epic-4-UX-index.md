@@ -1,5 +1,7 @@
 # Epic 4 · Winkel Welkom — UX index
 
+[Implemented two-tab profile with desktop and mobile examples](../../ux/profile/README.md)
+
 **Scope** — Availability, US-401 through US-403. One shared calendar editor for registration, withdrawal and Coordinator-assisted editing. Specifications in English; application UI in Dutch (Belgium).
 
 **Status** — All Epic 4 business questions resolved. Detailed UI wording and layouts are implementation proposals.

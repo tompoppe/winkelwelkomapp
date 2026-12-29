@@ -39,9 +39,9 @@ def test_us201_configuration_changes(client, volunteer, task, admin):
         assert response.context["form"].errors and b"Probeer opnieuw" in response.content
         assert set(Eligibility.objects.values_list("task_id", flat=True)) == original_ids
 
-    for url in (path, "/profile/"):
-        page = client.get(url).content.decode()
-        assert "Bestuurder" in page and "Kassa" not in page and "Poetsen" not in page
+    page = client.get(path).content.decode()
+    assert "Bestuurder" in page and "Kassa" not in page and "Poetsen" not in page
+    assert b"/personal/tasks/" in client.get("/profile/").content
     assert client.post(path, {"tasks": [current.pk, current.pk]}).status_code == 302
     assert Eligibility.objects.count() == 3
     assert client.post(path, {}).status_code == 302
@@ -70,7 +70,7 @@ def test_us202_period_and_removal(client, volunteer, admin):
     assert client.get(path + "?month=2027-02").context["form"]["days"].value() == 2
     page = client.get("/profile/?month=2027-01").content
     assert b"0 werkdagen" in page and b"Maandlimiet bereikt." in page
-    assert b"/personal/limits/?month=2027-01" in page
+    assert b'id="profile-days"' in page and b"/personal/limits/" not in page
 
     client.force_login(admin)
     assisted = f"/assist/{volunteer.pk}/limits/"
@@ -141,6 +141,9 @@ def test_us203_retained_profile(client, volunteer, admin):
     revoke(volunteer.user, "Volunteer")
     client.force_login(admin)
     path = f"/volunteers/{volunteer.pk}/?month=2027-01&q=Jos"
+    blocked = client.get(path)
+    assert blocked.status_code == 404 and b"1 werkdag" not in blocked.content
+    grant(volunteer.user, "Volunteer")
     page = client.get(path).content
     assert b"1 werkdag" in page and b"Ingeplande werkdagen" not in page
     grant(admin, "Volunteer")
@@ -210,7 +213,7 @@ def test_assisted_period_navigation(client, volunteer, admin):
     page = client.get(f"/volunteers/{volunteer.pk}/?month=2027-01").content.decode()
     assert "Nog 4 werkdagen" in page and path + "availability/?month=2027-01" in page
     page = client.get(path + "availability/?month=2027-01").content.decode()
-    assert path + "limits/?month=2027-01" in page
+    assert path + "planning/?month=2027-01" in page and 'value="4" data-baseline' in page
     response = client.get(path + "limits/?month=2027-01")
     assert response.context["form"]["days"].value() == 4
     assert b"Opslaan voor Jos" in response.content

@@ -307,3 +307,21 @@ a.warning-count, a.assignment-warnings, .related-assignment {
 .warning-review .actions { margin-block: 16px; }
 .check-results { overflow-wrap: anywhere; }
 .warning-review .secondary { border: 1px solid; border-radius: 10px; background: white; padding: 10px 20px; text-decoration: none; }
+
+/* UX-106 · personal and assisted profile */
+.profile-panel { container-type: inline-size; }
+.profile-tabs { border-bottom: 1px solid var(--line); padding-bottom: 12px; margin: 0 0 20px; }
+.profile-month { display: grid; grid-template-columns: minmax(0, 24rem) minmax(0, 1fr); gap: 24px; }
+.profile-panel #calendar { margin-top: 0; }
+#monthly-limit { background: #edf4ff; border-radius: 10px; padding: 16px; align-self: start; }
+#monthly-limit h2 { font-size: 1.15rem; margin-bottom: 12px; }
+#monthly-limit dl { margin: 14px 0 0; }
+#monthly-limit dd { margin-bottom: 6px; }
+#monthly-limit p:last-child { margin-bottom: 0; }
+#profile-days { max-width: 9rem; margin-bottom: 6px; }
+#limit-help { font-size: .94rem; }
+.profile-footer { border-top: 1px solid var(--line); margin-bottom: 0; }
+@container (max-width: 670px) {
+  .profile-month { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .profile-panel #calendar { margin-inline: auto; }
+}

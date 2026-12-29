@@ -53,7 +53,7 @@ Use **Beheren** to reschedule one occurrence, change staffing per task or confir
 
 Run `python src/manage.py migrate` when upgrading an Epic 1 checkout. Existing task definitions start with `retired=False`. Set `ActivityTaskDefinition.retired` to true to withdraw a task from eligibility choices and profiles. Existing eligibility references survive both retirement and deletion.
 
-Under **Mijn profiel**, use **Taken** to edit eligibility and **Maandlimiet** to set or explicitly remove a limit for the selected month. Volunteers and Coordinators see the comparison on Volunteer profiles. It counts distinct Belgian start dates in current assignments.
+Under **Mijn profiel**, **Beschikbaarheid** combines the calendar, monthly maximum and saved working-day comparison. Navigate months with the calendar arrows. Save or cancel the entire draft across months. Use **Taken** to edit eligibility. Both tabs offer **Naar overzicht**. Assistance uses the same editors and retains access to Planning. See the [implemented profile design](docs/ux/profile/README.md).
 
 ## Initialise Epic 1
 

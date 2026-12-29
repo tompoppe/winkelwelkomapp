@@ -20,7 +20,7 @@ urlpatterns = [
     path("users/<int:pk>/", admin.manage, name="manage"),
     path("users/<int:pk>/delete/", admin.remove, name="remove"),
     path("users/<int:pk>/<str:operation>/<str:role>/", admin.manage, name="role"),
-    path("profile/", volunteers.profile, name="profile"),
+    path("profile/", volunteers.work, {"section": "availability"}, name="profile"),
     path("volunteers/", volunteers.directory, name="directory"),
     path("volunteers/<int:pk>/", volunteers.profile, name="other"),
     path("volunteers/coordinator/<int:pk>/", volunteers.profile,

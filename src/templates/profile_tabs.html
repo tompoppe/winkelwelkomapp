@@ -1,0 +1,8 @@
+<nav class="actions planning-tabs profile-tabs" data-sections aria-label="Mijn profiel">
+  {% if assisting %}
+  {% include "section_link.html" with key="availability" label="Beschikbaarheid" %}
+  {% else %}
+  <a {% if section == "availability" %}aria-current="page" {% endif %}href="{% url 'profile' %}{% if month %}?month={{ month|date:'Y-m' }}{% endif %}">Beschikbaarheid</a>
+  {% endif %}
+  {% include "section_link.html" with key="tasks" label="Taken" %}
+</nav>

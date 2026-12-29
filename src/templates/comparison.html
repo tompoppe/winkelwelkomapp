@@ -1,0 +1,7 @@
+{% if comparison %}
+<p role="status"{% if comparison.exceeded %} class="exceeded"{% endif %}>
+{% if comparison.exceeded %}Maandlimiet overschreden met {{ comparison.difference }} werkdag{{ comparison.difference|pluralize:"en" }}.
+{% elif comparison.difference %}Nog {{ comparison.difference }} werkdag{{ comparison.difference|pluralize:"en" }} tot de maandlimiet.
+{% else %}Maandlimiet bereikt.{% endif %}
+</p>
+{% endif %}

@@ -7,6 +7,12 @@
 
 **Implementation baseline** — [GitHub main at cb5e765](https://github.com/tompoppe/winkelwelkomapp/commit/cb5e7651ea593acbbfbfccdea7dfeb69ef53ade1), inspected 23 December 2026. Status below means source code exists, not that every acceptance check has passed in a running application.
 
+## Implemented profile layout
+
+[Current design and interactions](../../../ux/profile/README.md) · [Desktop](../../../ux/profile/availability-desktop.jpg) · [Mobile](../../../ux/profile/availability-mobile.jpg)
+
+The two tabs are **Beschikbaarheid** and **Taken**. Both offer **Naar overzicht**. The calendar arrows select the month for available dates, the editable maximum and the comparison with the saved maximum. One **Opslaan** or **Annuleren** covers all draft dates and limits across months. Assistance retains **Planning** outside the tabs. These screens supersede earlier profile wireframes.
+
 ## User goal
 
 Consult assigned working days, the current maximum and the difference for a selected Volunteer and calendar month/year. This supports fair planning without imposing a fairness target.
@@ -25,7 +31,7 @@ Evidence: [profile and directory view](https://github.com/tompoppe/winkelwelkoma
 
 ## Entry and exit
 
-- Own: Mijn gegevens → Mijn profiel. Display the comparison below “Inzetbaar voor” for the signed-in Volunteer.
+- Own: Mijn gegevens → Mijn profiel. Display the comparison beside Maximum per maand in Beschikbaarheid.
 - Other: Gebruikers zoeken → select a Volunteer profile (US-107). Same read-only summary for Volunteer and Coordinator viewers. Selecting another Volunteer reuses the directory; returning via Alle gebruikers preserves filter and focus.
 - Assisted: if viewing the selected person's profile in an active assistance context, preserve the UX-110 banner and target. No assistance session is required merely to read the comparison.
 - A Coordinator without Volunteer role has no own personal Volunteer profile, but can consult other accessible Volunteers. An Administrator-only user may view ordinary profile fields under US-107, but not the assignment comparison; no comparison link/summary and direct requests denied.
@@ -38,7 +44,7 @@ Evidence: [profile and directory view](https://github.com/tompoppe/winkelwelkoma
 | Desktop | [Desktop](https://drive.google.com/file/d/1R-Fl4SyNT3xBYgdGfu2Ko2xj_hhRjv9g/view?usp=drivesdk) | Other Volunteer: 5 assigned days, maximum 4 |
 | Mobile | [Mobile](https://drive.google.com/file/d/1GEuYDkSC2rclvhzL6U2DBfMa4AJuYyKD/view?usp=drivesdk) | Same month and comparison, stacked or reflowed |
 
-Keep existing profile heading, name, eligibility and return/assistance actions. Replace the formerly standalone monthly maximum readout for authorised comparison viewers with a single period-specific read-only group; do not display a second duplicate maximum. Administrator-only profile view retains its ordinary maximum field with period as allowed by US-107.
+The following read-only layout applies to directory profiles. Keep their heading, name, eligibility and return/assistance actions. Replace the formerly standalone monthly maximum readout for authorised comparison viewers with a single period-specific read-only group; do not display a second duplicate maximum. Administrator-only profile view retains its ordinary maximum field with period as allowed by US-107.
 
 | Order | Dutch UI | Component / behaviour |
 | --- | --- | --- |
@@ -58,7 +64,7 @@ Keep existing profile heading, name, eligibility and return/assistance actions. 
 | Maand en jaar | Change | Load both count and current maximum for this month/year; keep selected Volunteer visible. Clear stale values until the selection resolves. |
 | Alle gebruikers | Activate | Restore the existing directory search filter and focus; select another Volunteer there. |
 | Probeer opnieuw | Activate | Reload the selected profile and period, keeping access restrictions. |
-| Existing Maandlimiet action | Activate where permitted | Open UX-202; on return reload the comparison for the selected period. |
+| Shared Opslaan | Save edits | Refresh the comparison against the saved maximum for the displayed month. |
 | Toewijzingen | Activate on my own Volunteer profile | Open **Mijn planning** in the shared Planning screen for the selected month and year. |
 | Toewijzingen | Activate during authorised assistance | Open **Planning van [naam vrijwilliger]** for the selected Volunteer and period. Retain the assistance banner and **Stoppen**. |
 

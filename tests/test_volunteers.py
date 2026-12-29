@@ -14,7 +14,8 @@ def test_us106_107_108(client, person, admin):
     grant(person, "Volunteer")
     client.force_login(person)
     page = client.get("/profile/").content.decode()
-    assert "Nog geen taken ingesteld" in page and "Geen maandlimiet" in page
+    assert "Geen maandlimiet" in page and "Beschikbaarheid" in page
+    assert b"Nog geen taken ingesteld" in client.get("/personal/tasks/").content
     assert person.email not in page
     assert person.email in client.get("/account/").content.decode()
     profile = person.volunteer
@@ -33,8 +34,9 @@ def test_us106_107_108(client, person, admin):
     assert f"q=JO&amp;focus={profile.pk}" in page and "Alle gebruikers" in page
     assert "autofocus" in client.get(f"/volunteers/?q=JO&focus={profile.pk}").content.decode()
     revoke(person, "Volunteer")
-    page = client.get(path).content.decode()
-    assert "0 werkdagen" in page and "Vrijwilliger helpen" not in page
+    page = client.get(path)
+    assert page.status_code == 404
+    assert b"0 werkdagen" not in page.content and b"Vrijwilliger helpen" not in page.content
     assert client.post(f"/assist/{profile.pk}/limits/", {"month": "2026-05", "days": 7}).status_code == 404
     assert profile.availability.limits.get().days == 0
     assert client.get(f"/assist/{profile.pk}/tasks/").status_code == 404
@@ -125,11 +127,11 @@ def test_us107_search_all_accounts(client, person, admin):
 
     assert "Geen gebruikers gevonden" in results("Anna")
     assert "Geen gebruikers gevonden" in results("example.org")
-    assert f"/volunteers/{former.volunteer.pk}/" in results(" ZOË ")
+    assert ">zoë</span> </li>" in results(" ZOË ")
     listing = results()
     assert listing.index("Alex") < listing.index("Jos") < listing.index("zoë")
     assert ">Alex</span> </li>" in listing
-    assert listing.count("Jos") == 1 and listing.count("<a ") == 3
+    assert listing.count("Jos") == 1 and listing.count("<a ") == 2
     assert ">Vrijwilliger</a>, <a " in listing
     assert ">Coördinator</a>" in listing
     assert f'/volunteers/{person.volunteer.pk}/?q=oS' in results("oS")
@@ -139,7 +141,6 @@ def test_us107_search_all_accounts(client, person, admin):
 def test_us107_profile_links(client, person, admin, role):
     grant(person, role)
     grant(admin, "Coordinator")
-    revoke(admin, "Coordinator")
     client.force_login(person)
     for kind, label in [("coordinator", "Coördinator"), ("administrator", "Beheerder")]:
         pk = getattr(admin, kind).pk
@@ -247,3 +248,30 @@ def test_assisted_planning(client, admin, person, task):
         assert "Kassa" not in html and "Stoppen" in html
         assert base + "planning/?month=2001-01" in html
         assert client.post(url).status_code == 405
+
+
+def test_directory_does_not_present_removed_volunteer_role_as_current(client, person, admin):
+    grant(person, "Volunteer")
+    grant(person, "Coordinator")
+    retained = person.volunteer
+    retained.availability.limits.create(month=timezone.localdate().replace(day=1), days=2)
+    revoke(person, "Volunteer")
+    client.force_login(admin)
+
+    listing = client.get("/volunteers/?q=Jos").content.decode()
+    assert f'href="/volunteers/coordinator/{person.coordinator.pk}/?q=Jos">Coördinator</a>' in listing
+    assert f'href="/volunteers/{retained.pk}/' not in listing
+    assert client.get(f"/volunteers/coordinator/{person.coordinator.pk}/").status_code == 200
+    assert client.get(f"/volunteers/{retained.pk}/?q=Jos").status_code == 404
+    assert retained.availability.limits.get().days == 2
+
+
+@pytest.mark.parametrize("role", ["Coordinator", "Administrator"])
+def test_removed_staff_profile_links(client, person, admin, role):
+    grant(person, role)
+    client.force_login(admin)
+    path = f"/volunteers/{role.lower()}/{getattr(person, role.lower()).pk}/"
+    assert client.get(path).status_code == 200
+    revoke(person, role)
+    assert path not in client.get("/volunteers/?q=Jos").content.decode()
+    assert client.get(path).status_code == 404

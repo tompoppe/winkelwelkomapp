@@ -18,9 +18,12 @@ function selectedDates() {
 function displayMonth() {
   if (editor) {
     const current = monthStart.toISOString().slice(0, 7);
-    editor.elements.month.value = current;
-    document.querySelectorAll('[data-sections] a, #tabs a[href^="/assist/"], a[href^="/profile/"]').forEach(link => {
-      link.search = "?month=" + current;
+    if (editor.elements.month.value !== current) {
+      editor.elements.month.value = current;
+      editor.dispatchEvent(new Event("monthchange"));
+    }
+    document.querySelectorAll('[data-sections] a, #tabs [data-planning][href*="/assist/"], #tabs a[href*="/profile/"]').forEach(link => {
+      if (link.pathname !== "/overview/") link.search = "?month=" + current;
     });
   }
   const selected = selectedDates();
@@ -124,6 +127,8 @@ function setupAvailability() {
   const error = editor.querySelector("#calendar-error");
   const busy = document.querySelector("#busy");
 
+  const limits = monthlyLimits(editor, updateDraft);
+
   function changeCount(count, action) {
     return count && count + (count === 1 ? " datum " : " datums ") + action;
   }
@@ -133,11 +138,12 @@ function setupAvailability() {
     const chosen = selectedDates();
     const added = [...chosen].filter(day => !original.has(day)).length;
     const removed = [...original].filter(day => !chosen.has(day)).length;
-    dirty = added + removed > 0;
+    const limitChanges = limits.summary();
+    dirty = added + removed + limitChanges.length > 0;
     save.disabled = !dirty;
     retry.disabled = !dirty;
     document.querySelector("#changes").textContent = dirty
-      ? [changeCount(added, "toegevoegd"), changeCount(removed, "ingetrokken"), "nog niet opgeslagen"]
+      ? [changeCount(added, "toegevoegd"), changeCount(removed, "ingetrokken"), ...limitChanges, "nog niet opgeslagen"]
         .filter(Boolean).join(" · ")
       : chosen.size ? "" : "Er zijn geen beschikbare datums opgeslagen.";
   }
@@ -147,6 +153,7 @@ function setupAvailability() {
   });
   editor.querySelector("[data-cancel]").addEventListener("click", () => {
     dates.value = saved;
+    limits.reset();
     error.hidden = true;
     updateDraft();
     displayMonth();
@@ -170,7 +177,7 @@ function setupAvailability() {
   editor.addEventListener("submit", async event => {
     event.preventDefault();
     event.stopPropagation();
-    if (busy.hidden === false || !dirty) return;
+    if (busy.hidden === false || !dirty || !limits.validate()) return;
     busy.hidden = false;
     editor.inert = true;
     editor.ariaBusy = "true";

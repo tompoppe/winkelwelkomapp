@@ -1,0 +1,20 @@
+<div data-month="{{ month|date:'Y-m' }}">
+  <h2>Maandlimiet · {{ month|date:"F Y" }}</h2>
+  {% if limit_failed %}
+    <p>Maximum per maand · Niet beschikbaar</p>
+  {% else %}
+    <label for="profile-days">Maximum per maand</label>
+    <input id="profile-days" inputmode="numeric" autocomplete="off" aria-describedby="limit-help limit-error"
+           value="{% if limit %}{{ limit.days }}{% endif %}" data-baseline="{{ limit_token }}">
+    <p id="limit-help">Vul het maximale aantal werkdagen in. 0 betekent geen werkdagen.</p>
+    {% if limit %}<button type="button" class="secondary" data-remove-limit
+      data-question="Maandlimiet voor {{ month|date:'F Y' }}{% if assisting %} van {{ person.user.name }}{% endif %} verwijderen?">Maandlimiet verwijderen</button>{% endif %}
+    <p id="limit-error" role="alert" data-limit-error hidden>Vul een geheel getal van 0 of meer in.</p>
+  {% endif %}
+  <dl>
+    {% if show_comparison %}<dt>Ingeplande werkdagen</dt><dd>{% if count_failed %}Niet beschikbaar{% else %}{{ assigned }}{% endif %}</dd>{% endif %}
+    {% if not limit_failed %}<dt>Opgeslagen maximum</dt><dd>{% if limit %}{{ limit.days }} werkdag{{ limit.days|pluralize:"en" }}{% else %}Geen maandlimiet{% endif %}</dd>{% endif %}
+  </dl>
+  {% include "comparison.html" %}
+  {% if count_failed or limit_failed %}<button type="button" class="secondary" data-refresh-limit>Probeer opnieuw</button>{% endif %}
+</div>

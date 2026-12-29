@@ -7,6 +7,12 @@
 
 **Implementation baseline** — [GitHub main at cb5e765](https://github.com/tompoppe/winkelwelkomapp/commit/cb5e7651ea593acbbfbfccdea7dfeb69ef53ade1), inspected 23 December 2026. Status below means source code exists, not that every acceptance check has passed in a running application.
 
+## Implemented profile layout
+
+[Current design and interactions](../../../ux/profile/README.md) · [Desktop](../../../ux/profile/tasks-desktop.jpg) · [Mobile](../../../ux/profile/tasks-mobile.jpg)
+
+The two tabs are **Beschikbaarheid** and **Taken**. Both offer **Naar overzicht**. The calendar arrows select the month for available dates, the editable maximum and the comparison with the saved maximum. One **Opslaan** or **Annuleren** covers all draft dates and limits across months. Assistance retains **Planning** outside the tabs. These screens supersede earlier profile wireframes.
+
 ## User goal
 
 Select the task types I am willing and able to perform. A Coordinator can make the same changes for a selected Volunteer.
@@ -25,14 +31,14 @@ Evidence: [TasksForm](https://github.com/tompoppe/winkelwelkomapp/blob/cb5e7651e
 
 ## Entry and exit
 
-- Personal: Mijn gegevens → Mijn profiel → Taken, or use the existing Taken section link. Heading: Inzetbaar voor.
+- Personal: Mijn gegevens → Mijn profiel → Taken, or use the existing Taken section link. Checklist label: Inzetbaar voor.
 - Assisted: Gebruikers zoeken → current Volunteer profile → Vrijwilliger helpen → Taken. Keep “Je werkt voor [naam vrijwilliger].”, Andere vrijwilliger kiezen and Stoppen. The account menu remains the signed-in Coordinator's name.
-- Save on the same screen and update the displayed current selections. Return to Mijn profiel or use the existing section navigation; stop assistance returns to the directory.
+- Save on the same screen and update the displayed current selections. Choose Beschikbaarheid or Naar overzicht; stop assistance returns to the directory.
 - Other users can view currently available eligible task types via US-107; do not display retired, removed or unresolved task definitions in Volunteer profiles. Do not expose editing controls outside personal or valid assistance context.
 
 ## Layout and wireframes
 
-Keep the existing single-column form. Do not redesign the profile or replace the existing checkbox group.
+Keep the existing single-column form. Keep the existing checkbox group inside Taken.
 
 | View | Proposed wireframe | State |
 | --- | --- | --- |
@@ -41,12 +47,12 @@ Keep the existing single-column form. Do not redesign the profile or replace the
 
 | Order | Dutch UI | Component / behaviour |
 | --- | --- | --- |
-| 1 | Inzetbaar voor | Existing H1 |
-| 2 | Beschikbaarheid · Taken · Maandlimiet · Toewijzingen (Planning also in assistance mode) | Existing section navigation; Taken active |
+| 1 | Mijn profiel | In assistance, show the selected name |
+| 2 | Beschikbaarheid · Taken | Taken active |
 | 3 | Selecteer de taken die je wil en kan uitvoeren. | Optional concise field instruction |
 | 4 | Configured task names | Existing checkbox group; display only currently available task definitions, once each in alphabetical order; checked means eligible. Do not display retired, removed or unresolved definitions, even if an eligibility reference is retained for them. |
 | 5 | Opslaan / Opslaan voor [naam vrijwilliger] | Existing primary save action. |
-| 6 | Naar mijn profiel / Stoppen | Return to profile or end assistance without changing the signed-in user. |
+| 6 | Naar overzicht | Return to Overzicht. Assistance also offers Stoppen. |
 
 ## Interactions
 

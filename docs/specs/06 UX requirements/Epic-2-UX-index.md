@@ -1,5 +1,7 @@
 # Epic 2 · Winkel Welkom — UX index
 
+[Implemented two-tab profile with desktop and mobile examples](../../ux/profile/README.md)
+
 **Scope:** Volunteer management (US-201, US-202 and US-203). These are delta specifications: extend the Epic 1 application instead of implementing another profile or separate coordinator workflow.
 
 **Baseline:** [Repository main at cb5e765](https://github.com/tompoppe/winkelwelkomapp/commit/cb5e7651ea593acbbfbfccdea7dfeb69ef53ade1), reviewed 23 December 2026. Source inspection only; not a claim of passing live UI tests. Where the source and current Drive specs differ, the current user stories and business rules govern. See [Epic 1 UX index](https://drive.google.com/open?id=1EK3uqAU-GP5Vn0u9EJh6AmeP8bGlfyZ-) and [Design system](https://drive.google.com/open?id=1Rkh-aa6VDzCGqO-00MqtU77HzQTazCF9).

@@ -7,6 +7,12 @@
 
 **Implementation baseline** — [GitHub main at cb5e765](https://github.com/tompoppe/winkelwelkomapp/commit/cb5e7651ea593acbbfbfccdea7dfeb69ef53ade1), inspected 23 December 2026. Status below means source code exists, not that every acceptance check has passed in a running application.
 
+## Implemented profile layout
+
+[Current design and interactions](../../../ux/profile/README.md) · [Desktop](../../../ux/profile/availability-desktop.jpg) · [Mobile](../../../ux/profile/availability-mobile.jpg)
+
+The two tabs are **Beschikbaarheid** and **Taken**. Both offer **Naar overzicht**. The calendar arrows select the month for available dates, the editable maximum and the comparison with the saved maximum. One **Opslaan** or **Annuleren** covers all draft dates and limits across months. Assistance retains **Planning** outside the tabs. These screens supersede earlier profile wireframes.
+
 ## User goal
 
 Set, modify or remove the maximum number of working days I am willing to undertake in a selected calendar month/year. A Coordinator may do the same for any current Volunteer.
@@ -15,46 +21,18 @@ Set, modify or remove the maximum number of working days I am willing to underta
 
 | Area | Existing implementation | Epic 2 delta |
 | --- | --- | --- |
-| Entry | Mijn profiel → Maandlimiet; assistance section Maandlimiet | Reuse; no new page or menu item. |
-| Input and storage | Existing month/year input, non-negative integer field, optional blank, update/create/delete and stored limits list | Keep data model and core form. Ensure period changes load that period's saved value before editing (currently GET defaults to current month and POST redirects to same path). |
-| Zero/no limit | Field accepts 0, blank deletes; profile distinguishes 0 werkdagen / Geen maandlimiet | Add explicit remove action and distinguish no saved limit from blank unsaved input or unavailable data. |
-| Confirmation | Existing saved message identifies name and month | Keep; stay on selected month/year after change, confirm deletion separately and refresh current values. |
-| Planning integration | Read-only assignments exist; no monthly validation UI | Do not add scheduling in this story; preserve assignments and test revalidation with Epic 5. |
-
-Evidence: [LimitForm](https://github.com/tompoppe/winkelwelkomapp/blob/cb5e7651ea593acbbfbfccdea7dfeb69ef53ade1/src/volunteers/forms.py) · [work/update](https://github.com/tompoppe/winkelwelkomapp/blob/cb5e7651ea593acbbfbfccdea7dfeb69ef53ade1/src/volunteers/views.py) · [work template](https://github.com/tompoppe/winkelwelkomapp/blob/cb5e7651ea593acbbfbfccdea7dfeb69ef53ade1/src/templates/work.html) · [MonthLimit](https://github.com/tompoppe/winkelwelkomapp/blob/cb5e7651ea593acbbfbfccdea7dfeb69ef53ade1/src/volunteers/models.py) · [volunteer tests](https://github.com/tompoppe/winkelwelkomapp/blob/cb5e7651ea593acbbfbfccdea7dfeb69ef53ade1/tests/test_volunteers.py).
-
-## Entry and exit
-
-Open the existing Maandlimiet section from Mijn profiel or the Coordinator's active assistance context. Use current Belgian-local calendar month/year on first entry unless returning to a chosen period. If assisted, retain the banner “Je werkt voor [naam vrijwilliger].” and switch/stop links. The account menu shows the signed-in account. On save or removal, remain on the selected month/year and update the recorded limits list. Return to the profile or switch sections through existing navigation.
-
-## Layout and wireframes
-
-| View | Proposed wireframe | State |
-| --- | --- | --- |
-| Desktop | [Desktop](https://drive.google.com/file/d/1596SglF_rc4h7wwR6EX9YlFHpL2gGbrj/view?usp=drivesdk) | Coordinator assisting Milan, January 2027 limit 4 |
-| Mobile | [Mobile](https://drive.google.com/file/d/1-VEXCrbcFn_ggAE258QJoCSMeBglqdDf/view?usp=drivesdk) | Same form; actions stacked |
-
-| Order | Dutch UI | Component / behaviour |
-| --- | --- | --- |
-| 1 | Maximum per maand | Existing heading |
-| 2 | Existing section navigation | Maandlimiet active |
-| 3 | Maand en jaar | Existing period input, initially selected period. Changing selection loads that month's current MaxPerMonth. Accessible month/year control or existing native month input with usable fallback. |
-| 4 | Maximum per maand | Whole non-negative integer input; show value for selected period when saved. Label and help “Vul het maximale aantal werkdagen in. 0 betekent geen werkdagen.” |
-| 5 | Geen maandlimiet | If the loaded period has no entry, show this explicit state beside/above the empty input; never use a placeholder 0. |
-| 6 | Opslaan / Opslaan voor [naam vrijwilliger] | Existing primary button; saves entered integer, not blank as implicit removal. |
-| 7 | Maandlimiet verwijderen | Secondary action shown/enabled only for a saved limit, including zero; explicitly remove the selected period's limit. |
-| 8 | Maandlimieten | Reuse existing stored limits list; show month/year and days, including 0. Empty list: “Geen maandlimiet”. |
+| Entry | Separate limit editor | Open Beschikbaarheid under Mijn gegevens or Vrijwilliger helpen. |
+| Period | Dedicated month field | Use the calendar arrows. Retain all pending edits on month changes. |
+| Comparison | Separate profile readout | Show saved maximum, scheduled days and difference beside the editable maximum. |
 
 ## Interactions
 
-| Control | Action | Result |
-| --- | --- | --- |
-| Maand en jaar | Change | If draft changed, confirm discard before switching. Load saved value of selected month/year; show loading until resolved and disable save during loading. |
-| Maximum per maand | Enter | Validate whole non-negative number. No artificial maximum or target added by this spec. |
-| Opslaan | Activate | Save only the entered number for selected Volunteer and period; invalid input, including a blank used as a numeric save, has no side effect. Keep current period selected and confirm name/period. |
-| Maandlimiet verwijderen | Activate | Explicitly remove the stored entry for the selected period only (proposed confirmation: “Maandlimiet voor januari 2027 verwijderen?”; remove/cancel, identifying Volunteer in assistance mode). No change to other months or assignments. |
-| Recorded month row | Select if already supported | May use the same period selector to load that entry; no separate editing surface needed. |
-| Andere vrijwilliger kiezen / Stoppen | Navigate | Preserve existing assistance context and unsaved-edit handling. Never carry a month limit draft to another Volunteer. |
+| Control | Behaviour |
+| --- | --- |
+| Maximum per maand | Load the saved number or leave the field empty for Geen maandlimiet. Accept whole non-negative numbers. |
+| Maandlimiet verwijderen | Available for a saved limit, including zero. Confirm the selected month and, during assistance, the target. Stage removal until Opslaan. Verwijdering ongedaan maken restores the saved number. |
+| Opslaan | Save all edited limits and availability dates together. Remain on the selected month and refresh the comparison. |
+| Annuleren | Restore saved dates and limits across all months. |
 
 ## Screen states
 
@@ -64,8 +42,8 @@ Open the existing Maandlimiet section from Mijn profiel or the Coordinator's act
 | Explicit zero | Input 0; profile shows “0 werkdagen”. Remove action available. |
 | No entry | “Geen maandlimiet”; empty numeric input; save requires a number. Remove action hidden/disabled. |
 | Invalid month/year or number | Field error: “Kies een geldige maand en jaar.” or “Vul een geheel getal van 0 of meer in.” Keep saved value intact. |
-| Save of a number | “Maandlimiet opgeslagen voor [naam] voor [maand en jaar].” |
-| Successful removal | “Maandlimiet verwijderd voor [naam] voor [maand en jaar].” Show no-limit state; preserve other saved periods. |
+| Save of a number | The shared confirmation identifies the Volunteer, month and number of working days. |
+| Successful removal | The shared confirmation identifies the Volunteer, month and removal. Show no-limit state; preserve other saved periods. |
 | Data unavailable / failed write | “Maandlimiet niet beschikbaar” or actionable save error and “Probeer opnieuw”; do not turn missing data into a no-limit state. |
 | Maximum reduced below assigned days | Saving is permitted. Preserve assignments; the comparison in UX-203 and planning validation show the exceeded limit once assignment data is available. |
 | Permission/target withdrawn | Refuse save/remove, clear inaccessible content, return safely. |
@@ -88,4 +66,4 @@ Reuse the current application shell, official logo, sidebar/mobile Menu, form co
 | 08 | Unauthorised or invalid assistance requests cannot write; safe error. | Reuse and verify |
 | 09 | Reopen selected month and profile; show only latest value. | Reuse; verify period consistency |
 
-No new commitment type, calendar availability editor or automatic redistribution is introduced.
+Changing a maximum leaves assignments intact.

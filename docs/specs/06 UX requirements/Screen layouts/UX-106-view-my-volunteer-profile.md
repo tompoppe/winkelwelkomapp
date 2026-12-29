@@ -6,35 +6,24 @@
 **UX references** — [Epic 1 index](https://drive.google.com/open?id=1EK3uqAU-GP5Vn0u9EJh6AmeP8bGlfyZ-) · [Design system](https://drive.google.com/open?id=1Rkh-aa6VDzCGqO-00MqtU77HzQTazCF9) · [Application layout JPG](https://drive.google.com/open?id=1tsSpAbuVcnd9hZ-gRSp0TLP3ly0isGka)  
 **Related screens** — [UX-107 — Vrijwilligersprofiel](https://drive.google.com/open?id=1MFa3dPGZOxImYSwLLw0mj2QkB8wEFXYf) · [UX-108 — Mijn account](https://drive.google.com/open?id=1lQclfm5bWbXMiGg8tByG0cEyOngyz3ED)
 
-## User goal
+## Implemented profile layout
 
-See my Volunteer profile so that I can check which tasks I am eligible for and my monthly limit.
+[Current design and interactions](../../../ux/profile/README.md) · [Desktop](../../../ux/profile/availability-desktop.jpg) · [Mobile](../../../ux/profile/availability-mobile.jpg)
+
+The two tabs are **Beschikbaarheid** and **Taken**. Both offer **Naar overzicht**. The calendar arrows select the month for available dates, the editable maximum and the comparison with the saved maximum. One **Opslaan** or **Annuleren** covers all draft dates and limits across months. Assistance retains **Planning** outside the tabs. These screens supersede earlier profile wireframes.
 
 ## Entry and exit
 
-Open Mijn profiel from personal navigation. Read the signed-in Volunteer record even when the owner also coordinates. Return to Overzicht.
+Open **Mijn gegevens** to edit the signed-in Volunteer's own record, including when that person also coordinates. The account menu identifies the signed-in person. **Naar overzicht** returns to Overzicht.
 
-## Layout and wireframes
+## Tabs
 
-Show Mijn profiel context, then the heading, fields in table order, feedback and actions. Use the signed-in sidebar only after authentication. On narrow screens move navigation into Menu, stack labels above values and expand actions to full width.
-
-| View | Wireframe | State |
-| --- | --- | --- |
-| Desktop | [Desktop](https://drive.google.com/file/d/1P6fPuDhF4cuOQUR27wzUDMLwj5Bvv7TB/view?usp=drivesdk) | Dit zijn de taken waarvoor je ingepland kan worden. |
-| Mobile | [Mobile](https://drive.google.com/file/d/1VlWm_GY5pmgJ9ZuOU-jrJVFd_gK-PlPE/view?usp=drivesdk) | Same selection and feedback |
-
-## Interactions
-
-| Control | Action | Response |
-| --- | --- | --- |
-| Naam | Read | Show the current record value |
-| Inzetbaar voor | Read | List eligible task types or show “Nog geen taken ingesteld” when the list is empty |
-| Maximum per maand | Read | Show the maximum number of working days for the displayed month and year |
-| Naar overzicht | Activate | Return to Overzicht |
+| Tab | Contents |
+| --- | --- |
+| Beschikbaarheid | Default tab. Select dates on the calendar and edit Maximum per maand for the same month. View scheduled working days and the comparison against the saved maximum. |
+| Taken | Edit the Inzetbaar voor checklist. The empty selection shows “Nog geen taken ingesteld”. |
 
 ## Screen states
-
-Once the profile loads, display the two fields independently. A new Volunteer with no eligible tasks and no monthly maximum sees both “Nog geen taken ingesteld” and “Geen maandlimiet”.
 
 | Monthly maximum | Display under Maximum per maand |
 | --- | --- |
@@ -68,7 +57,7 @@ Use semantic headings and persistent labels. Follow visual order by keyboard wit
 ### AC-03 — No eligible tasks
 
 - **Given** the Volunteer’s profile has loaded and the eligible task list is empty
-- **When** the Volunteer views Mijn profiel
+- **When** the Volunteer opens Taken in Mijn profiel
 - **Then** Inzetbaar voor shows “Nog geen taken ingesteld”.
 
 ### AC-04 — No monthly maximum set

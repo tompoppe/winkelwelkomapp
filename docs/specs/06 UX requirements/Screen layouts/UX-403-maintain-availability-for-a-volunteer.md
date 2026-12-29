@@ -5,6 +5,12 @@
 **UX references** — [Design system](https://drive.google.com/open?id=1Rkh-aa6VDzCGqO-00MqtU77HzQTazCF9) · [UX-110](https://drive.google.com/open?id=1d91etLcItsDaJZZaI7QuoVNFumANF5No) · UX-401 and UX-402 (shared calendar)  
 **Implementation baseline** — [existing assistance routes and update](https://github.com/tompoppe/winkelwelkomapp/blob/cdcceeef611226a5c940f6eceee6030fcbe189d2/src/volunteers/views.py) · [work template and assistance banner](https://github.com/tompoppe/winkelwelkomapp/blob/cdcceeef611226a5c940f6eceee6030fcbe189d2/src/templates/work.html) · [section links](https://github.com/tompoppe/winkelwelkomapp/blob/cdcceeef611226a5c940f6eceee6030fcbe189d2/src/templates/sections.html) · [form safeguards and access refresh](https://github.com/tompoppe/winkelwelkomapp/blob/cdcceeef611226a5c940f6eceee6030fcbe189d2/src/static/app.js) · [calendar](https://github.com/tompoppe/winkelwelkomapp/blob/cdcceeef611226a5c940f6eceee6030fcbe189d2/src/static/calendar.js) · [volunteer tests](https://github.com/tompoppe/winkelwelkomapp/blob/cdcceeef611226a5c940f6eceee6030fcbe189d2/tests/test_volunteers.py). Source inspection only.
 
+## Implemented profile layout
+
+[Current design and interactions](../../../ux/profile/README.md) · [Desktop](../../../ux/profile/assisted-desktop.jpg) · [Mobile](../../../ux/profile/assisted-mobile.jpg)
+
+The two tabs are **Beschikbaarheid** and **Taken**. Both offer **Naar overzicht**. The calendar arrows select the month for available dates, the editable maximum and the comparison with the saved maximum. One **Opslaan** or **Annuleren** covers all draft dates and limits across months. Assistance retains **Planning** outside the tabs. These screens supersede earlier profile wireframes.
+
 ## User goal
 
 Maintain another Volunteer's available dates, even if they never log in, while being able to see exactly whose availability is being edited.
@@ -37,8 +43,8 @@ Account: Noor Peeters
 Je werkt voor Milan Jacobs.
 Andere vrijwilliger kiezen | Stoppen
 
-Beschikbaarheid
-Beschikbaarheid | Taken | Maandlimiet | Planning | Toewijzingen
+Milan Jacobs
+Beschikbaarheid | Taken
 Beschikbare datums
 Selecteer of deselecteer datums voor Milan.
 
@@ -51,14 +57,17 @@ Selecteer of deselecteer datums voor Milan.
 [28]  29  [30]  31
 
 Beschikbaar | Niet beschikbaar | Verleden
+Maandlimiet · Maximum per maand [   ]
+Ingeplande werkdagen · Opgeslagen maximum
 2 datums toegevoegd · nog niet opgeslagen
 [Opslaan voor Milan Jacobs]  Annuleren
+Naar overzicht | Planning | Toewijzingen
 ```
 
 - Use the same calendar, styles, legend and interaction as UX-401/402.
 - Keep the selected Volunteer’s name prominent in the assistance banner on desktop/mobile and in the Save label; the account control always identifies the signed-in Coordinator. Assistance context stays visible when changing months or sections; never confuse actor and target.
 - On small screens stack the banner/action links and wrap section navigation. Primary Save spans the working area.
-- UX-403 supersedes the old date/availability fields shown in legacy UX-110 wireframes; other assistance navigation is unchanged.
+- UX-403 supersedes the old date/availability fields shown in legacy UX-110 wireframes; Planning and Toewijzingen appear below the editor.
 
 ## Interactions
 
@@ -87,7 +96,9 @@ Under [UX-604](https://docs.google.com/document/d/1RkTTdu4qFX7tSFL9IHfYNLe_GYiT7
 | --- | --- | --- |
 | Active assistance | Je werkt voor Milan Jacobs. | Account menu remains Noor Peeters; calendar only shows Milan’s dates. |
 | Loading or unavailable | Gegevens niet beschikbaar. Probeer opnieuw. | Never substitute the actor’s dates or an apparently empty saved calendar; block edits. |
-| Unsaved | 2 datums toegevoegd · nog niet opgeslagen | Changes stay in selected target’s draft across months. |
+| Unsaved | Maandlimiet · Maximum per maand [   ]
+Ingeplande werkdagen · Opgeslagen maximum
+2 datums toegevoegd · nog niet opgeslagen | Changes stay in selected target’s draft across months. |
 | Confirm switch | Niet-opgeslagen wijzigingen verwerpen? | Continue to directory only after confirmation; otherwise retain current target/draft. |
 | Save confirmed | Beschikbaarheid opgeslagen voor Milan Jacobs. Toegevoegd: 28/12/2026, 30/12/2026. | Actual name and affected dates; use singular/plural and withdrawals as appropriate. |
 | Save failure | Opslaan niet gelukt. Probeer opnieuw. | Retain draft safely for this target; verify current state before retrying. |
