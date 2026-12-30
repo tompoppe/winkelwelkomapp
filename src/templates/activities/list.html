@@ -9,7 +9,7 @@
   <span>Activiteit</span><span>Datum</span><span>Tijd</span><span>Bezetting</span><span>Tekort</span>{% if check %}<span>Waarschuwingen</span>{% endif %}
 </div>
 {% for activity in activities %}
-<details class="occurrence" open>
+<details class="occurrence">
 <summary {% if activity.assigned_to_target %}class="highlighted" {% endif %}id="activity-{{ activity.pk }}"{% if forloop.counter0 == position %} data-position{% endif %}>
   <h2 class="staffing-grid">
     <span class="summary-name"><span class="occurrence-name" title="{{ activity.name }}">{{ activity.name }}</span>

@@ -65,15 +65,15 @@ review.addEventListener("formdata", event => {
 const scrollKey = "planning:" + document.body.dataset.access;
 document.querySelectorAll("[data-manage]").forEach(link => {
   link.addEventListener("click", () => {
-    const closed = occurrences.filter(row => !row.open).map(row => row.firstElementChild.id);
+    const expanded = occurrences.filter(row => row.open).map(row => row.firstElementChild.id);
     const task = link.closest("tr")?.id;
-    sessionStorage.setItem(scrollKey, JSON.stringify({closed, y: scrollY, task, trigger: link.id}));
+    sessionStorage.setItem(scrollKey, JSON.stringify({expanded, y: scrollY, task, trigger: link.id}));
   });
 });
 if (location.hash === "#return") {
   const previous = JSON.parse(sessionStorage.getItem(scrollKey) || "null");
   if (previous) {
-    for (const row of occurrences) row.open = !previous.closed.includes(row.firstElementChild.id);
+    for (const row of occurrences) row.open = previous.expanded?.includes(row.firstElementChild.id) ?? false;
     document.fonts.ready.then(() => {
       const row = document.getElementById(previous.task);
       const result = document.querySelector("[data-assignment-result]");

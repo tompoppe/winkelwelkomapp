@@ -18,8 +18,8 @@ if not key_file.exists():
 SECRET_KEY = key_file.read_text().strip()
 
 DEBUG = True
-ALLOWED_HOSTS = ["localhost", "127.0.0.1", "[::1]"]
-
+ALLOWED_HOSTS = ["localhost", "127.0.0.1", "192.168.0.230"]
+"""[::1]"""
 AUTH_USER_MODEL = "accounts.User"
 PASSWORD_HASHERS = [
     "django.contrib.auth.hashers.Argon2PasswordHasher",

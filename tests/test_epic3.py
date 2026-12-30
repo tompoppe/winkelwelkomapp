@@ -345,7 +345,7 @@ def test_us307_folded_summary_per_occurrence(client, coordinator, source, admin)
         assert "data-fold-all>Alles inklappen" in html
         assert "data-unfold-all>Alles uitklappen" in html
         assert "planning.js" in html
-        rows = html.split('<details class="occurrence" open>')[1:]
+        rows = html.split('<details class="occurrence">')[1:]
         expected = [(first, "31/01/2027", 2), (second, "01/02/2027", 4)]
         if path != managed:
             expected = [expected[0 if path.endswith("01") else 1]]
