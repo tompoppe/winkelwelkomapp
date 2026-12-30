@@ -159,3 +159,31 @@ Decision — Project owner reply to Q-020 during the directory profile redesign.
 Sources — Owner's report about paired warnings, BR-006, US-505 AC-01 and UX-505 Q505-1. The current rules explicitly require both warnings for two tasks in one occurrence. Should Meerdere opdrachten per dag require two distinct activity occurrences starting on the same Belgian date? This affects assignment previews, saved warnings, totals and the mixed case of several tasks plus another activity.
 
 Decision — Project owner reply to Q-021. For multiple tasks within one occurrence, show only Meerdere taken per activiteit of these two warnings. Meerdere opdrachten per dag requires at least two distinct activity occurrences starting on the same Belgian date for that Volunteer. Both warnings apply when both conditions hold. This supersedes the corresponding BR-006, US-505 AC-01 and UX-505 examples for previews, saved assignments and counts.
+
+## Q-022 · Anonymisation during report review or download · Resolved
+
+Sources — US-103 AC-05 and UX-103 require dummy names on subsequent views and preserve downloaded copies. US-601 AC-13–18 and UX-601 Q601-1 require before-and-after details. US-602 AC-09–16 and UX-602 Q602-1 require identical temporary PDF bytes after planning changes.
+
+If a Volunteer is anonymised after review or generation, should the application mask the former name in the previous review and invalidate any still-open PDF containing it, or may the original name remain visible in that review and temporary PDF until the report view ends? This determines what can appear in the comparison and whether preview, refresh and download must switch to the unavailable-file flow. Previously downloaded files remain unchanged in either case.
+
+Decision — Project owner approval of Q-022 during the Epic 6 review. Mask the original name in previous review comparisons, invalidate temporary PDFs containing it and require a fresh review. Previously downloaded files remain unchanged.
+
+## Q-023 · Independent report tabs in one session · Resolved
+
+Sources — US-602 AC-12–14 and UX-602 Q602-1 tie temporary access to the report tab and say that a new report replaces the previous file in that flow.
+
+If a Coordinator generates a second report in another tab of the same session, do both tabs keep their own PDF or does the second generation invalidate the first tab's PDF? This determines the scope of replacement and the expected two-tab tests. Refreshing the same report must preserve its bytes, and sign-out, session expiry or Coordinator role loss must end access across all tabs.
+
+Decision — Project owner approval of Q-023 during the Epic 6 review. Keep reports independent per tab. Replacement affects only the originating flow. Signing out, session expiry or Coordinator role loss ends access across all tabs.
+
+## Q-024 · Boundary of increment 6B · Resolved
+
+Sources — Epic 6 implementation request, US-601, UX-601 and UX-602. The local specifications describe the entire flow without assigning steps to increments. Does 6B cover period selection and fresh validation review, leaving change comparison and PDF generation and download to subsequent increments? This determines the last available action on the report screen.
+
+Decision — Project owner reply to Q-024. Increment 6B ends with fresh validation review. Change comparison and PDF generation and download belong to 6C and 6D.
+
+## Q-025 · Successful final check in 6C · Resolved
+
+Sources — Q-024, US-601 AC-13–18 and UX-601 Q601-1. The final check hands unchanged data to PDF generation. Should 6C stop at comparison and capture of the checked schedule, with an explicit final-check action until 6D adds PDF generation, preview and download? This determines what a successful final check delivers in this increment.
+
+Decision — Project owner reply to Q-025. Increment 6C compares the latest review and captures the checked schedule using a final-check button. All PDF work belongs to 6D.

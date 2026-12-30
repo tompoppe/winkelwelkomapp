@@ -7,6 +7,7 @@ from django.core import signing
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 
+from reporting.temporary import discard
 from . import copy
 from .access import labels, protected
 from .models import Reservation, User, reservation
@@ -44,6 +45,8 @@ def registrations(request, pk=None):
 def anonymise(target):
     # US-103: reserve both values, keep all assignment and profile identities.
     Reservation.objects.create(name=reservation(target.name), email=reservation(target.email))
+    person = getattr(target, "volunteer", None)
+    discard(lambda report: report.owner == target.pk or (person and person.pk in report.people))
     target.groups.clear()
     target.user_permissions.clear()
     target.resetlink_set.all().delete()

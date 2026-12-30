@@ -2,6 +2,7 @@
 // wall dates, so browser time-zone offsets must never shift a selected day.
 const calendar = document.querySelector("#calendar");
 const range = calendar.closest(".range");
+const report = calendar.closest("[data-report]");
 let dates = range?.querySelector("[name=start]") || document.querySelector("#id_dates");
 const grid = calendar.querySelector(".days");
 const editor = calendar.closest("[data-availability]");
@@ -44,7 +45,7 @@ function displayMonth() {
     button.disabled = !!editor && iso < today;
     button.textContent = day.getUTCDate();
     button.style.gridColumn = (day.getUTCDay() + 6) % 7 + 1;
-    const label = editor ? dateLabel.format(day) : value;
+    const label = editor || report ? dateLabel.format(day) : value;
     button.setAttribute("aria-label", label + (button.disabled ? " · verleden" : "") +
       (conflicts.has(value) ? " · controleer datum" : ""));
     if (iso === today) button.setAttribute("aria-current", "date");
@@ -59,7 +60,7 @@ function displayMonth() {
         dates.dispatchEvent(new Event("input", {bubbles: true}));
         const next = dates.name === "start" ? range.querySelector("[name=end]") : range.closest("form").querySelector(".show-review");
         displayMonth();
-        next.focus();
+        (report ? dates : next).focus();
         return;
       }
       if (selected.has(value)) selected.delete(value);
@@ -99,6 +100,13 @@ calendar.querySelectorAll(".month-nav button").forEach((button, index) => {
   });
 });
 if (range) {
+  if (report) {
+    // app.js may have already focused the invalid endpoint.
+    dates = range.querySelector("input:focus") || dates;
+    report.addEventListener("input", () => {
+      document.querySelector("[data-report-results]").hidden = true;
+    });
+  }
   for (const field of range.querySelectorAll("input")) {
     field.addEventListener("focus", () => {
       dates = field;

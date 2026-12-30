@@ -8,6 +8,7 @@ from django.utils import timezone
 from django.utils.formats import date_format
 
 from .checks import check_activities, show_results
+from .monthly import assigned_days
 
 
 def month_key(day):
@@ -25,6 +26,26 @@ def initial_position(starts, month):
         return 0
     return next((i for i, start in enumerate(starts) if timezone.localdate(start) >= today),
                 len(starts) - 1)
+
+
+def personal_schedule(context, activities):
+    """UX-604: one disclosure per scheduled occurrence, regardless of task count."""
+    person, month = context["person"], context["month"]
+    groups = list(activities.filter(
+        tasks__assignments__volunteer=person,
+        start__year=month.year, start__month=month.month,
+    ).distinct())
+    for activity in groups:
+        activity.personal_tasks = [
+            task for task in activity.tasks.all()
+            if any(link.volunteer_id == person.pk for link in task.assignments.all())
+        ]
+    context.update(
+        personal_activities=groups,
+        assigned=assigned_days(person, month),
+        limit=person.availability.limits.filter(month=month).first(),
+        position=initial_position([activity.start for activity in groups], month),
+    )
 
 
 @transaction.atomic
@@ -57,6 +78,10 @@ def review(request, context, activities):
     # Only the full tab applies the saved filters. Choosing a new personal
     # month discards an earlier single-activity or range scope.
     if personal:
+        context["month_query"] = urlencode({
+            key: value for key, value in state.items() if key in ("month", "kind", "open", "warnings")
+        })
+        personal_schedule(context, activities)
         return
     context["review_url"] = request.path + "?" + urlencode(state)
     if coordinator:
@@ -68,6 +93,7 @@ def review(request, context, activities):
         if not selected:
             context["review_error"] = "Kies een bestaande activiteit."
             return
+        start = end = timezone.localdate(selected.start)
         activities = activities.filter(pk=selected.pk)
         interval = " – ".join(date_format(timezone.localtime(t), "DATETIME_FORMAT")
                               for t in (selected.start, selected.end))
@@ -90,6 +116,7 @@ def review(request, context, activities):
     activities = list(activities)
     if coordinator:
         check = check_activities(activities)
+        context["report_query"] = urlencode({"review": context["review_url"], "start": start, "end": end})
 
     rows = []
     filled = required = vacancies = 0

@@ -83,8 +83,7 @@
 {% elif section == "planning" %}
 {% include "activities/list.html" %}
 {% elif section == "assignments" %}
-{% for item in assignments %}<h2{% if forloop.counter0 == position %} data-position{% endif %}>{{ item.task.activity.name }} · {{ item.task.name }}</h2><p>{{ item.task.activity.start|date:"DATETIME_FORMAT" }} – {{ item.task.activity.end|date:"DATETIME_FORMAT" }}</p>
-{% empty %}Geen toewijzingen{% endfor %}
+{% include "planning/personal.html" %}
 {% endif %}
 {% if profile_panel %}
 <div class="actions profile-footer" data-sections>

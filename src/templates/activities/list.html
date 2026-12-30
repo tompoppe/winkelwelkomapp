@@ -29,4 +29,4 @@
 <div class="overview-total staffing-grid"><strong>Totaal</strong>{% include "activities/counts.html" with counts=total warnings=visible_warnings %}</div>
 {% elif no_matches %}
 <p role="status">Er zijn geen activiteiten die voldoen aan de geselecteerde filters.</p>
-{% elif not review_error %}<p role="status">Geen activiteiten gepland</p>{% endif %}
+{% elif not review_error %}<p role="status">{% if scope == "month" %}Er zijn geen activiteiten gepland voor deze maand.{% else %}Geen activiteiten gepland{% endif %}</p>{% endif %}

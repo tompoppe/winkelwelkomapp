@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+<a href="{{ back }}">‹ Terug naar planning</a>
+<h1>Planningsrapport</h1>
+<div data-ready="{{ ready_url }}" data-token="{{ file.access }}" data-api="{% url 'report-file' 'status' %}">
+  {% csrf_token %}
+  <p data-loading role="status">Rapport laden…</p>
+  <section data-available hidden>
+    <div class="actions">
+      <div>
+        <h2 tabindex="-1">Je rapport is klaar</h2>
+        <span data-stamp></span>
+      </div>
+      <button class="secondary" data-preview aria-expanded="false" aria-controls="preview">Voorbeeld bekijken</button>
+      <button data-download>Downloaden</button>
+    </div>
+    <div class="scope-note"><strong>Bewaar de pdf zelf.</strong><br>
+      Het rapport blijft beschikbaar zolang je dit scherm niet verlaat en je aangemeld blijft. De applicatie bewaart geen eerdere rapporten.
+    </div>
+  </section>
+  <div data-error role="alert" hidden><span></span> <button class="secondary">Opnieuw proberen</button></div>
+  <p role="status" data-feedback></p>
+  <div id="preview" hidden></div>
+  <section data-missing hidden>
+    <h2 tabindex="-1">Het rapport is niet meer beschikbaar.</h2>
+    <p>Maak een nieuw rapport aan op basis van de huidige planning. Deze kan intussen gewijzigd zijn.</p>
+    <div class="actions">
+      <a class="primary" href="{{ restart }}">Nieuw rapport aanmaken</a>
+      <a class="secondary" href="{{ back }}">Terug naar planning</a>
+    </div>
+  </section>
+</div>
+<script defer src="{% static 'report.js' %}?v=6d"></script>
+{% endblock %}

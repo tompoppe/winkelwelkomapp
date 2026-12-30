@@ -1,0 +1,23 @@
+<div class="report-comparison">
+  <div class="comparison-row comparison-head">
+    <strong>Controle</strong>
+    <strong>Vorige controle<br>{{ previous_time|date:"DATE_FORMAT" }} · {{ previous_time|date:"TIME_FORMAT" }}</strong>
+    <strong>Nieuwe controle<br>{{ check.completed|date:"DATE_FORMAT" }} · {{ check.completed|date:"TIME_FORMAT" }}</strong>
+  </div>
+  {% for title, old, new, delta in comparison %}
+    <div class="comparison-row">
+      <span>{{ title }}</span>
+      <span><span class="visually-hidden">Vorige controle </span>{{ old }}</span>
+      <span><span class="visually-hidden">Nieuwe controle </span>{% if delta %}<strong class="warning-count has-warnings">{{ new }} ({{ delta }})</strong>{% else %}{{ new }}{% endif %}</span>
+    </div>
+  {% endfor %}
+</div>
+<h3>Wat is er gewijzigd?</h3>
+<ul class="report-changes">
+  {% for title, before, after in changes %}
+    <li><strong>{{ title }}</strong>
+      {% for line in before %}<div>Vorige controle · {{ line }}</div>{% endfor %}
+      {% for line in after %}<div>Nieuwe controle · {{ line }}</div>{% endfor %}
+    </li>
+  {% endfor %}
+</ul>

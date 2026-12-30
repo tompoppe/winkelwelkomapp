@@ -8,9 +8,9 @@
   <title>Winkel Welkom</title>
   <link rel="icon" type="image/webp" href="{% static 'winkel-welkom.webp' %}">
   <link rel="stylesheet" href="{% static 'vendor/bootstrap-5.3.9/bootstrap.min.css' %}">
-  <link rel="stylesheet" href="{% static 'landing.css' %}{% if profile_panel %}?v=profile-2{% elif section == 'planning' or section == 'assignments' or operation %}?v=planning-5d{% endif %}">
+  <link rel="stylesheet" href="{% static 'landing.css' %}{% if report %}?v=report-6d{% elif profile_panel %}?v=profile-2{% elif section == 'planning' or section == 'assignments' or operation %}?v=planning-6a{% endif %}">
   <script defer src="{% static 'vendor/htmx.org-2.0.11/htmx.min.js' %}"></script>
-  <script defer src="{% static 'app.js' %}{% if profile_panel %}?v=profile-2{% elif section == 'planning' %}?v=planning-5d{% endif %}"></script>
+  <script defer src="{% static 'app.js' %}{% if report %}?v=report-6d{% elif profile_panel %}?v=profile-2{% elif section == 'planning' or section == 'assignments' %}?v=planning-6a{% endif %}"></script>
 </head>
 <body data-access="{{ request.version }}">
 <header>
@@ -48,7 +48,7 @@
       {% ifchanged message.message %}<div role="status" class="notice">{{ message }}</div>{% endifchanged %}
     {% endif %}
   {% endfor %}
-  <div id="busy" role="status" hidden>{% if manage %}Planning controleren…{% else %}Even geduld…{% endif %}</div>
+  <div id="busy" role="status" hidden>{% if manage or report %}Planning controleren…{% elif personal_tab %}Planning laden…{% else %}Even geduld…{% endif %}</div>
   <div id="offline" role="alert" hidden>Verbinding verbroken. {% if section == "availability" %}Controleer je verbinding.{% else %}<a href="">Probeer opnieuw</a>{% endif %}</div>
   {% block content %}{% endblock %}
 </main>

@@ -44,6 +44,13 @@ for (const field of [fields.month, fields.kind, fields.open, fields.warnings, fi
 }
 review.addEventListener("formdata", event => {
   const data = event.formData;
+  // Vandaag can reposition the same personal month without changing the full tab.
+  if (review.dataset.previousScope) {
+    const previous = new URLSearchParams(review.dataset.previousScope);
+    if (previous.get("month") === data.get("month")) {
+      for (const [key, value] of previous) data.set(key, value);
+    }
+  }
   if (data.get("scope") !== "range") {
     data.delete("start");
     data.delete("end");
@@ -85,7 +92,7 @@ if (location.hash === "#return") {
   history.replaceState(null, "", location.pathname + location.search);
 } else if (!location.hash) {
   const position = document.querySelector("[data-position]");
-  if (position && position !== document.querySelector(".occurrence summary, .schedule > h2")) {
+  if (position && position !== document.querySelector(".occurrence summary, .personal-group summary")) {
     document.fonts.ready.then(() => position.scrollIntoView({block: "start", behavior: "instant"}));
   }
 }

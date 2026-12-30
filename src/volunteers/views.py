@@ -17,7 +17,7 @@ from accounts.roles import PROFILES
 from activities.models import ActivityTaskDefinition
 from activities.services import schedule
 from planning.monthly import assigned_days
-from planning.overview import adjacent, initial_position, review
+from planning.overview import adjacent, review
 from validation.monthly import MonthlyComparison
 from .forms import FORMS, SAVED, PeriodForm, limit_signer
 from .models import Volunteer, VolunteerAvailabilityList
@@ -291,13 +291,7 @@ def planning_page(request, context):
         review(request, context, schedule())
         if context["manage"]:
             context["assignment_tag"] = f"assignment-{request.user.pk}"
-        if context["section"] == "assignments":
-            items = context["person"].assignments.select_related("task__activity").filter(
-                task__activity__start__month=month.month, task__activity__start__year=month.year,
-            ).order_by("task__activity__start", "pk")
-            context["assignments"] = list(items)
-            context["position"] = initial_position([item.task.activity.start for item in items], month)
-    except DatabaseError:
+    except (DatabaseError, VolunteerAvailabilityList.DoesNotExist):
         context.pop("check", None)
         context["planning_failed"] = True
         return render(request, "work.html", context, status=503)

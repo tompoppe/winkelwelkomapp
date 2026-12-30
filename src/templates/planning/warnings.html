@@ -25,11 +25,13 @@
     <p>Er zijn geen waarschuwingen meer voor deze toewijzing.</p>
   {% endfor %}
   {% if detail.issues %}<p>Je kunt de toewijzing behouden. De waarschuwingen blijven zichtbaar zolang ze van toepassing zijn.</p>{% endif %}
+  {% if not report %}
   <div class="actions">
     <a class="secondary" href="{% url 'replace-assignment' task.activity_id task.pk person.pk %}?review={{ origin|urlencode:'' }}">Vervangen</a>
     <a class="secondary" href="{% url 'remove-assignment' task.activity_id task.pk person.pk %}?review={{ origin|urlencode:'' }}">Verwijderen</a>
   </div>
-  <a href="{{ review_url }}#return">Terug naar planning</a>
+  {% endif %}
+  <a href="{% if report %}{{ back }}{% else %}{{ review_url }}#return{% endif %}">Terug naar planning</a>
 </div>
 {% endwith %}
 {% endblock %}

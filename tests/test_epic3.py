@@ -260,7 +260,7 @@ def test_us308_same_day(client, coordinator, source, admin):
         assert client.post(url(activity) + "delete/", {"confirm": activity.pk}).status_code == 302
         assert assigned_days(coordinator.volunteer, JAN) == 0
         assert assigned_days(admin.volunteer, JAN) == int(activity == first)
-    assert b"Geen activiteiten gepland" in client.get("/personal/planning/?month=2027-01").content
+    assert b"Er zijn geen activiteiten gepland voor deze maand." in client.get("/personal/planning/?month=2027-01").content
 
 
 @pytest.mark.parametrize("role", ["Administrator", "Volunteer"])
@@ -305,7 +305,7 @@ def test_us307_read_failure_is_not_empty(client, coordinator, monkeypatch):
     response = client.get("/planning/")
     assert response.status_code == 503
     assert b"Planning laden lukt niet" in response.content
-    assert b"Geen activiteiten gepland" not in response.content
+    assert b"Er zijn geen activiteiten gepland voor deze maand." not in response.content
 
 
 def test_us302_306_308_identity_and_stale_routes(client, coordinator, source):
@@ -386,7 +386,7 @@ def test_ux307_scope_filters_and_totals(client, coordinator, source, admin):
     assert client.get(path, single).context["activities"] == [first]
     filtered = client.get(path, dict(single, kind=other.pk))
     assert b"geselecteerde filters" in filtered.content and b"data-fold-all" not in filtered.content
-    assert b"Geen activiteiten gepland" in client.get(path, {"month": "2026-03"}).content
+    assert b"Er zijn geen activiteiten gepland voor deze maand." in client.get(path, {"month": "2026-03"}).content
     assert b"data-fold-all" not in client.get(path, {"month": "2026-03"}).content
 
 

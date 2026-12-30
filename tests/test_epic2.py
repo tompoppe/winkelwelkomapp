@@ -230,11 +230,11 @@ def test_ux203_profile_to_personal_planning(client, volunteer, task):
     profile = client.get("/profile/?month=2027-01").content.decode()
     assert f'href="{url}?month=2027-01">Toewijzingen' in profile
     response = client.get(url + "?month=2027-01")
-    assert response.context["assignments"] == [first, last]
+    assert response.context["personal_activities"] == [first.task.activity, last.task.activity]
     assert b"Mijn planning" in response.content and b"Je werkt voor" not in response.content
     assert b'/profile/?month=2027-01' in response.content
     assert b'/personal/planning/?month=2027-01' in response.content
-    assert b"Geen toewijzingen" in client.get(url + "?month=2027-02").content
+    assert b"Je bent deze maand niet ingepland." in client.get(url + "?month=2027-02").content
     assert b"Kassa" not in client.get(url + "?month=invalid").content
     full = client.get("/personal/planning/?month=2027-01").content
     assert b"Volledige planning" in full and b"Jos (ik)" in full
@@ -256,7 +256,7 @@ def test_ux203_comparison_does_not_grant_personal_access(client, volunteer, admi
     assert b"Toewijzingen" not in profile.content
     assert client.get(f"/assist/{target.pk}/assignments/?month=2027-01").status_code == 403
     own = client.get(f"/personal/assignments/?month=2027-01&pk={target.pk}")
-    assert own.context["assignments"] == []
+    assert own.context["personal_activities"] == []
     grant(volunteer.user, "Coordinator")
     revoke(volunteer.user, "Volunteer")
     assert client.get("/personal/assignments/").status_code == 403

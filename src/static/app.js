@@ -55,7 +55,9 @@ document.addEventListener("submit", event => {
   }
   dirty = false;
   form.ariaBusy = "true";
-  document.querySelector("#busy").hidden = false;
+  const busy = document.querySelector("#busy");
+  if (form.hasAttribute("data-generate")) busy.textContent = "Rapport aanmaken…";
+  busy.hidden = false;
 });
 document.querySelector("#q")?.addEventListener("search", event => {
   if (!event.target.value) event.target.form.requestSubmit();
@@ -87,7 +89,7 @@ if (version) {
 }
 window.addEventListener("pageshow", event => {
   if (event.persisted) {
-    if (period || document.querySelector("[data-availability], [data-readonly-profile], .check-results, [data-check]")) {
+    if (period || document.querySelector("[data-availability], [data-readonly-profile], .check-results, [data-review]")) {
       dirty = false;
       location.reload();
       return;

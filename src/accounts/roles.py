@@ -3,6 +3,7 @@ from django.contrib.auth.models import Group
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
 
+from reporting.temporary import discard
 from volunteers.models import Volunteer, VolunteerAvailabilityList
 from .models import Administrator, Coordinator, User
 
@@ -44,6 +45,8 @@ def revoke(user, role):
     if role not in roles(user) or (role == "Administrator" and last_admin(user)):
         raise PermissionDenied
     user.groups.remove(Group.objects.get(name=role))
+    if role == "Coordinator":
+        discard(lambda report: report.owner == user.pk)
     if not roles(user):
         user.session_version += 1
         user.save(update_fields=["session_version"])

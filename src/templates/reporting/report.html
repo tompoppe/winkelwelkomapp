@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+<a href="{{ back }}">‹ Terug naar planning</a>
+<h1>Planningsrapport</h1>
+<form method="get" data-report novalidate>
+  <input type="hidden" name="review" value="{{ request.review_url }}">
+  <input type="hidden" name="check" value="1">
+  <section class="range">
+    <h2>Rapportperiode</h2>
+    <div class="date-row">
+      {% for field in form %}
+      <div>
+        {{ field.label_tag }}{{ field }}
+        {{ field.errors }}
+      </div>
+      {% endfor %}
+    </div>
+    {% include "calendar.html" %}
+    <button class="show-review">{% if failed and not baseline %}Opnieuw proberen{% else %}Controleer planning{% endif %}</button>
+  </section>
+</form>
+<div data-report-results>
+{% if failed %}
+  <p role="alert">{% if baseline %}De eindcontrole is mislukt.{% else %}De controle van de rapportperiode is mislukt.{% endif %} Probeer het opnieuw.</p>
+{% elif empty %}
+  <p role="status">Er zijn geen activiteiten gepland voor de geselecteerde periode. Kies een andere periode.</p>
+{% elif check %}
+  {% if changes %}
+    <div role="status" class="scope-note">
+      <strong>De planning is gewijzigd sinds de laatste controle.</strong><br>
+      De controleresultaten zijn bijgewerkt. Je kunt de wijzigingen bekijken of het rapport aanmaken.
+    </div>
+  {% elif generation_failed %}
+    <p role="alert">Het aanmaken van het rapport is mislukt. Probeer het opnieuw.</p>
+  {% elif fresh_review %}
+    <p role="status" class="scope-note">De planning is opnieuw gecontroleerd. Bekijk de huidige resultaten.</p>
+  {% endif %}
+  <section class="check-results">
+    <h2>Controleresultaten — rapportperiode</h2>
+    <div role="status">
+      <strong>{{ form.cleaned_data.start|date:"DATE_FORMAT" }} – {{ form.cleaned_data.end|date:"DATE_FORMAT" }}</strong><br>
+      {% include "planning/checked.html" %}
+    </div>
+    <p class="scope-note">De controle omvat alle activiteiten binnen de rapportperiode, ongeacht de actieve filters.</p>
+    {% if changes %}
+      {% include "reporting/comparison.html" %}
+      <h3>Huidige waarschuwingen</h3>
+    {% else %}
+    <dl class="scope-counts">
+      <div><dt>Activiteiten</dt><dd>{{ check.activity_ids|length }}</dd></div>
+      <div><dt>Openstaande plaatsen</dt><dd>{{ check.vacancies }}</dd></div>
+    </dl>
+    {% endif %}
+    {% include "planning/categories.html" %}
+  </section>
+{% endif %}
+{% if baseline %}
+  {% if failed %}<p>Laatst gecontroleerd op {{ previous_time|date:"DATE_FORMAT" }} om {{ previous_time|date:"TIME_FORMAT" }}</p>{% endif %}
+  <form method="post" data-generate class="actions" action="{% url 'planning-report' %}?review={{ request.review_url|urlencode:'' }}">
+    {% csrf_token %}
+    <input type="hidden" name="flow" value="{{ flow }}">
+    <input type="hidden" name="baseline" value="{{ baseline }}">
+    <input type="hidden" name="start" value="{{ form.cleaned_data.start|date:'Y-m-d' }}">
+    <input type="hidden" name="end" value="{{ form.cleaned_data.end|date:'Y-m-d' }}">
+    <button>{% if failed or generation_failed %}Opnieuw proberen{% else %}Rapport aanmaken{% endif %}</button>
+    <a href="{{ back }}">Terug naar planning</a>
+  </form>
+{% endif %}
+</div>
+<script defer src="{% static 'calendar.js' %}?v=6c"></script>
+{% endblock %}

@@ -272,7 +272,7 @@ button.secondary { background: white; color: var(--navy); border: 1px solid; }
     max-width: 100%; white-space: normal; overflow-wrap: anywhere;
   }
   .staffing-grid .warning-label { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
-  .overview-head span:last-child { text-align: center; font-size: .88rem; }
+  .staffing-grid.overview-head span:last-child { text-align: center; font-size: .88rem; }
 }
 .scope-note { background: #edf4ff; color: var(--navy); margin-block: 14px; padding: 12px; border-radius: 8px; }
 .scope-counts { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(13rem,100%),1fr)); gap: 10px; margin-block: 16px; }
@@ -346,4 +346,58 @@ a.warning-count, a.assignment-warnings, .related-assignment {
 }
 @media (forced-colors: active) {
   [data-readonly-profile] input[type=checkbox]:disabled { appearance: auto; }
+}
+
+/* UX-604: each occurrence keeps all personal rows in its disclosure summary. */
+.personal-month { padding: 16px; background: white; border: 1px solid var(--line); border-radius: 10px; }
+.personal-month h2 { font-size: 1.15rem; margin-bottom: 16px; }
+.personal-group { border-bottom: 1px solid var(--line); }
+.personal-group summary { display: block; padding: 0; cursor: pointer; border-radius: 6px; }
+.personal-group summary::-webkit-details-marker { display: none; }
+.personal-row {
+  display: grid; grid-template-columns: 1fr 7rem 1.5fr 1fr; gap: 12px;
+  padding: 12px 10px; align-items: center; font-variant-numeric: tabular-nums;
+}
+.personal-name { position: relative; padding-left: 1.1rem; }
+.personal-row:first-child .personal-name, .personal-task { color: var(--navy); font-weight: 800; }
+.personal-row:first-child .personal-name::before { content: "▸"; position: absolute; left: 0; }
+.personal-group[open] .personal-row:first-child .personal-name::before { content: "▾"; }
+.personal-task span { display: none; }
+.team { padding: 12px; background: #f5f8ff; border: 1px solid #d5deed; border-radius: 8px; margin-bottom: 12px; }
+.team h3 { font-size: 1rem; font-weight: 800; color: var(--navy); margin: 0; }
+@container (max-width: 670px) {
+  .personal-month { padding: 12px; }
+  .personal-row.overview-head, .personal-row + .personal-row > :not(.personal-task) { display: none; }
+  .personal-group summary { padding: 12px 0; }
+  .personal-row { display: flex; padding: 0; flex-wrap: wrap; gap: 4px 8px; }
+  .personal-name { order: -1; width: 100%; }
+  .personal-row .day { margin-left: 1.1rem; }
+  .personal-task { display: grid; grid-template-columns: auto 1fr; gap: 12px; width: 100%; margin: 6px 0 0 1.1rem; }
+  .personal-task span { display: inline; font-weight: 600; color: #48566e; }
+  .team { padding: 10px; }
+}
+
+/* UX-601: keep the two values together below each label on narrow screens. */
+.report-comparison { container-type: inline-size; }
+.comparison-row {
+  display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 6px 12px;
+  padding: 10px 6px; border-bottom: 1px solid var(--line); align-items: center;
+}
+.comparison-head, .comparison-row:last-child { color: var(--navy); font-weight: 800; }
+.comparison-head { background: #edf4ff; border-radius: 8px; }
+.comparison-row > :not(:first-child) { text-align: center; }
+.report-comparison ~ h3 { margin-top: 20px; font-size: 1.15rem; color: var(--navy); font-weight: 800; }
+.report-changes li { padding: 12px 0; }
+@container (max-width: 610px) {
+  .comparison-row { grid-template-columns: 1fr 1fr; }
+  .comparison-row > :first-child { grid-column: 1 / -1; }
+  .comparison-head > :first-child { display: none; }
+  .comparison-head { font-size: .9rem; }
+}
+
+/* UX-602 keeps download available while the preview is open. */
+[data-available] .actions > div { flex: 1 1 18rem; }
+[data-ready] #preview iframe { width: 100%; height: 80vh; border: 0; }
+@media (max-width: 560px) {
+  [data-ready] .actions > :is(button, a) { width: 100%; text-align: center; }
 }

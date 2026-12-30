@@ -25,27 +25,6 @@
     <div><dt>Openstaande plaatsen</dt><dd>{{ check.vacancies }}</dd></div>
   </dl>
   {% endif %}
-  {% for key, label, issues in categories %}
-    {% if issues %}
-    <details class="category"{% if expanded == key or focus_activity %} open{% endif %}>
-      <summary id="category-{{ key }}">{{ label }} <strong class="warning-count has-warnings">{{ issues|length }}</strong></summary>
-      <ol>
-      {% for issue in issues %}
-        <li><strong>{{ issue.name }}</strong>
-          {% if issue.comparison %} · {{ issue.assignments.0.slot.day|date:"F Y" }} · {{ issue.comparison.assigned }} van {{ issue.comparison.maximum }} werkdagen · {{ issue.comparison.difference }} te veel{% endif %}
-          <ul>
-          {% for item in issue.assignments %}
-            {% include "planning/related.html" with base=results_url category=key %}
-          {% endfor %}
-          </ul>
-        </li>
-      {% endfor %}
-      </ol>
-    </details>
-    {% else %}
-    <div class="category empty" id="category-{{ key }}" tabindex="-1">{{ label }} <strong>0</strong></div>
-    {% endif %}
-  {% endfor %}
-  <div class="category check-total">Totaal unieke waarschuwingen <strong>{{ result_count }}</strong></div>
+  {% include "planning/categories.html" %}
 </section>
 {% endblock %}

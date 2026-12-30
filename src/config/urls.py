@@ -4,6 +4,7 @@ from accounts import management_views as admin, views
 from activities import views as activities
 from volunteers import views as volunteers
 from planning import views as planning
+from reporting import views as reporting
 
 urlpatterns = [
     path("", views.sign_in, name="login"),
@@ -29,6 +30,9 @@ urlpatterns = [
          {"role": "Administrator"}, name="administrator"),
     path("assist/<int:pk>/<str:section>/", volunteers.work, name="assist"),
     path("personal/<str:section>/", volunteers.work, name="personal"),
+    path("planning/report/", reporting.report, name="planning-report"),
+    path("planning/report/ready/", reporting.ready, name="report-ready"),
+    path("planning/report/file/<str:action>/", reporting.file_action, name="report-file"),
     path("planning/add/", activities.create, name="activity-create"),
     path("planning/<int:pk>/", activities.detail, name="activity"),
     path("planning/<int:pk>/dates/", activities.move, name="activity-move"),

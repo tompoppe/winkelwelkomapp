@@ -1,0 +1,33 @@
+<div class="personal-month">
+  <h2>
+    <span class="visually-hidden">{{ month|date:"F Y" }} · </span>{{ assigned }} {{ assigned|pluralize:"dag,dagen" }} ingepland ·
+    {% if limit %}Maandmaximum {{ limit.days }} {{ limit.days|pluralize:"dag,dagen" }}{% else %}Geen maandmaximum{% endif %}
+  </h2>
+  {% if personal_activities %}
+    <div class="personal-row overview-head" aria-hidden="true">
+      <span>Datum</span><span>Tijd</span><span>Activiteit</span>
+      <span>{% if assisting %}Taak{% else %}Mijn taak{% endif %}</span>
+    </div>
+    {% for activity in personal_activities %}
+      <details class="personal-group">
+        <summary aria-controls="team-{{ activity.pk }}"{% if forloop.counter0 == position %} data-position{% endif %}>
+          {% for task in activity.personal_tasks %}
+            <span class="personal-row">
+              <span class="day">{{ activity.start|date:"DATE_FORMAT" }}{% if activity.start|date:"Ymd" != activity.end|date:"Ymd" %} – {{ activity.end|date:"DATE_FORMAT" }}{% endif %}</span>
+              <span class="times">{{ activity.start|date:"TIME_FORMAT" }}–{{ activity.end|date:"TIME_FORMAT" }}</span>
+              <span class="personal-name">{{ activity.name }}</span>
+              <span class="personal-task"><span>{% if assisting %}Taak{% else %}Mijn taak{% endif %}</span>{{ task.name }}</span>
+            </span>
+          {% endfor %}
+        </summary>
+        <div class="team" id="team-{{ activity.pk }}">
+          <h3>Taken en vrijwilligers</h3>
+          {% include "activities/tasks.html" %}
+        </div>
+      </details>
+    {% endfor %}
+  {% else %}
+    <p>{% if assisting %}{{ person.user.name }} is deze maand niet ingepland.{% else %}Je bent deze maand niet ingepland.{% endif %}</p>
+    {% include "section_link.html" with key="planning" tab_query=month_query label="Bekijk volledige planning" %}
+  {% endif %}
+</div>
