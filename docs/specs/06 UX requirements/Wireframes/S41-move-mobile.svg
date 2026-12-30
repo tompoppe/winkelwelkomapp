@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="837" viewBox="0 0 390 837" font-family="Arial, sans-serif" role="img" aria-labelledby="title">
+<title id="title">Datum en tijd wijzigen · mobile</title>
+<rect width="100%" height="100%" fill="#fef5e8"/>
+<rect x="14" y="14" width="362" height="60" rx="8" fill="#103b8b" stroke="none"/>
+<rect x="26" y="27" width="34" height="34" rx="8" fill="#ffffff" stroke="none"/>
+<text x="43" y="49" font-size="10" fill="#103b8b" font-weight="800" text-anchor="middle">WW</text>
+<text x="71" y="51" font-size="18" fill="#ffffff" font-weight="800" text-anchor="start">Winkel Welkom</text>
+<text x="360" y="50" font-size="15" fill="#ffffff" font-weight="700" text-anchor="end">▸ Noor</text>
+<rect x="14" y="92" width="362" height="39" rx="8" fill="#103b8b" stroke="none"/>
+<text x="195.0" y="116.5" font-size="14" fill="#ffffff" font-weight="700" text-anchor="middle">Menu</text>
+<text x="14" y="164" font-size="14" fill="#103b8b" font-weight="700" text-anchor="start">Planning · Winkelopening</text>
+<text x="14" y="206" font-size="24" fill="#103b8b" font-weight="800" text-anchor="start">Datum en tijd wijzigen</text>
+<rect x="14" y="229" width="362" height="590" rx="8" fill="#ffffff" stroke="#d8ccbf"/>
+<text x="32" y="265.0" font-size="17" fill="#103b8b" font-weight="700" text-anchor="start">Huidig</text>
+<text x="32" y="303.0" font-size="14" fill="#17233b" font-weight="400" text-anchor="start">08/03/2027 09:00 – 08/03/2027 12:00</text>
+<text x="32" y="341.0" font-size="14" fill="#17233b" font-weight="400" text-anchor="start">Belgische tijd</text>
+<text x="32" y="379.0" font-size="17" fill="#103b8b" font-weight="700" text-anchor="start">Start</text>
+<text x="32" y="413" font-size="14" fill="#17233b" font-weight="700" text-anchor="start">Startdatum</text>
+<rect x="32" y="421" width="326" height="39" rx="8" fill="#ffffff" stroke="#d8ccbf"/>
+<text x="42" y="445.5" font-size="14" fill="#17233b" font-weight="400" text-anchor="start">08/03/2027</text>
+<text x="32" y="485" font-size="14" fill="#17233b" font-weight="700" text-anchor="start">Starttijd</text>
+<rect x="32" y="493" width="326" height="39" rx="8" fill="#ffffff" stroke="#d8ccbf"/>
+<text x="42" y="517.5" font-size="14" fill="#17233b" font-weight="400" text-anchor="start">09:00</text>
+<text x="32" y="561.0" font-size="17" fill="#103b8b" font-weight="700" text-anchor="start">Einde</text>
+<text x="32" y="595" font-size="14" fill="#17233b" font-weight="700" text-anchor="start">Einddatum</text>
+<rect x="32" y="603" width="326" height="39" rx="8" fill="#ffffff" stroke="#d8ccbf"/>
+<text x="42" y="627.5" font-size="14" fill="#17233b" font-weight="400" text-anchor="start">08/03/2027</text>
+<text x="32" y="667" font-size="14" fill="#17233b" font-weight="700" text-anchor="start">Eindtijd</text>
+<rect x="32" y="675" width="326" height="39" rx="8" fill="#ffffff" stroke="#d8ccbf"/>
+<text x="42" y="699.5" font-size="14" fill="#17233b" font-weight="400" text-anchor="start">12:00</text>
+<rect x="32" y="724" width="326" height="39" rx="8" fill="#103b8b" stroke="none"/>
+<text x="195.0" y="748.5" font-size="14" fill="#ffffff" font-weight="700" text-anchor="middle">Opslaan</text>
+<text x="32" y="792.0" font-size="14" fill="#103b8b" font-weight="700" text-anchor="start">Annuleren</text>
+</svg>

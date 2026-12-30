@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="1067" viewBox="0 0 390 1067" font-family="Arial, sans-serif" role="img" aria-labelledby="title">
+<title id="title">Volledige planning · period · mobile</title>
+<rect width="100%" height="100%" fill="#fef5e8"/>
+<rect x="14" y="14" width="362" height="60" rx="8" fill="#103b8b" stroke="none"/>
+<rect x="26" y="27" width="34" height="34" rx="8" fill="#ffffff" stroke="none"/>
+<text x="43" y="49" font-size="10" fill="#103b8b" font-weight="800" text-anchor="middle">WW</text>
+<text x="71" y="51" font-size="18" fill="#ffffff" font-weight="800" text-anchor="start">Winkel Welkom</text>
+<text x="360" y="50" font-size="15" fill="#ffffff" font-weight="700" text-anchor="end">▸ Noor</text>
+<rect x="14" y="92" width="362" height="39" rx="8" fill="#103b8b" stroke="none"/>
+<text x="195.0" y="116.5" font-size="14" fill="#ffffff" font-weight="700" text-anchor="middle">Menu</text>
+<rect x="231" y="149" width="145" height="60" rx="8" fill="#103b8b" stroke="none"/>
+<text x="303.5" y="173.5" font-size="14" fill="#ffffff" font-weight="700" text-anchor="middle">Activiteit</text>
+<text x="303.5" y="194.5" font-size="14" fill="#ffffff" font-weight="700" text-anchor="middle">toevoegen</text>
+<text x="14" y="174" font-size="24" fill="#103b8b" font-weight="800" text-anchor="start">Volledige</text>
+<text x="14" y="209" font-size="24" fill="#103b8b" font-weight="800" text-anchor="start">planning</text>
+<rect x="14" y="242" width="362" height="807" rx="8" fill="#ffffff" stroke="#d8ccbf"/>
+<text x="32" y="274" font-size="14" fill="#17233b" font-weight="700" text-anchor="start">Weergave</text>
+<rect x="32" y="282" width="326" height="39" rx="8" fill="#ffffff" stroke="#d8ccbf"/>
+<text x="42" y="306.5" font-size="14" fill="#17233b" font-weight="400" text-anchor="start">Periode</text>
+<text x="32" y="346" font-size="14" fill="#17233b" font-weight="700" text-anchor="start">Begindatum</text>
+<rect x="32" y="354" width="326" height="39" rx="8" fill="#ffffff" stroke="#d8ccbf"/>
+<text x="42" y="378.5" font-size="14" fill="#17233b" font-weight="400" text-anchor="start">01/03/2027</text>
+<text x="32" y="418" font-size="14" fill="#17233b" font-weight="700" text-anchor="start">Einddatum</text>
+<rect x="32" y="426" width="326" height="39" rx="8" fill="#ffffff" stroke="#d8ccbf"/>
+<text x="42" y="450.5" font-size="14" fill="#17233b" font-weight="400" text-anchor="start">31/03/2027</text>
+<rect x="32" y="475" width="326" height="230" rx="8" fill="#ffffff" stroke="#d8ccbf"/>
+<text x="195.0" y="498" font-size="14" fill="#103b8b" font-weight="700" text-anchor="middle">Begindatum · ‹  maart 2027  ›</text>
+<text x="60.42857142857143" y="527" font-size="13" fill="#17233b" font-weight="600" text-anchor="middle">ma</text>
+<text x="105.28571428571429" y="527" font-size="13" fill="#17233b" font-weight="600" text-anchor="middle">di</text>
+<text x="150.14285714285714" y="527" font-size="13" fill="#17233b" font-weight="600" text-anchor="middle">wo</text>
+<text x="194.99999999999997" y="527" font-size="13" fill="#17233b" font-weight="600" text-anchor="middle">do</text>
+<text x="239.85714285714283" y="527" font-size="13" fill="#17233b" font-weight="600" text-anchor="middle">vr</text>
+<text x="284.7142857142857" y="527" font-size="13" fill="#17233b" font-weight="600" text-anchor="middle">za</text>
+<text x="329.57142857142856" y="527" font-size="13" fill="#17233b" font-weight="600" text-anchor="middle">zo</text>
+<rect x="40.0" y="540" width="40.857142857142854" height="27" rx="8" fill="#103b8b" stroke="none"/>
+<text x="60.42857142857143" y="558" font-size="13" fill="#ffffff" font-weight="600" text-anchor="middle">1</text>
+<rect x="84.85714285714286" y="540" width="40.857142857142854" height="27" rx="8" fill="#f6f8fb" stroke="none"/>
+<text x="105.28571428571429" y="558" font-size="13" fill="#17233b" font-weight="600" text-anchor="middle">2</text>
+<rect x="129.71428571428572" y="540" width="40.857142857142854" height="27" rx="8" fill="#f6f8fb" stroke="none"/>
+<text x="150.14285714285714" y="558" font-size="13" fill="#17233b" font-weight="600" text-anchor="middle">3</text>
+<rect x="174.57142857142856" y="540" width="40.857142857142854" height="27" rx="8" fill="#f6f8fb" stroke="none"/>
+<text x="194.99999999999997" y="558" font-size="13" fill="#17233b" font-weight="600" text-anchor="middle">4</text>
+<rect x="219.42857142857142" y="540" width="40.857142857142854" height="27" rx="8" fill="#f6f8fb" stroke="none"/>
+<text x="239.85714285714283" y="558" font-size="13" fill="#17233b" font-weight="600" text-anchor="middle">5</text>
+<rect x="264.2857142857143" y="540" width="40.857142857142854" height="27" rx="8" fill="#f6f8fb" stroke="none"/>
+<text x="284.7142857142857" y="558" font-size="13" fill="#17233b" font-weight="600" text-anchor="middle">6</text>
+<rect x="309.1428571428571" y="540" width="40.857142857142854" height="27" rx="8" fill="#f6f8fb" stroke="none"/>
+<text x="329.57142857142856" y="558" font-size="13" fill="#17233b" font-weight="600" text-anchor="middle">7</text>
+<rect x="40.0" y="571" width="40.857142857142854" height="27" rx="8" fill="#f6f8fb" stroke="none"/>
+<text x="60.42857142857143" y="589" font-size="13" fill="#17233b" font-weight="600" text-anchor="middle">8</text>
+<rect x="84.85714285714286" y="571" width="40.857142857142854" height="27" rx="8" fill="#f6f8fb" stroke="none"/>
+<text x="105.28571428571429" y="589" font-size="13" fill="#17233b" font-weight="600" text-anchor="middle">9</text>
+<rect x="129.71428571428572" y="571" width="40.857142857142854" height="27" rx="8" fill="#f6f8fb" stroke="none"/>
+<text x="150.14285714285714" y="589" font-size="13" fill="#17233b" font-weight="600" text-anchor="middle">10</text>
+<rect x="174.57142857142856" y="571" width="40.857142857142854" height="27" rx="8" fill="#f6f8fb" stroke="none"/>
+<text x="194.99999999999997" y="589" font-size="13" fill="#17233b" font-weight="600" text-anchor="middle">11</text>
+<rect x="219.42857142857142" y="571" width="40.857142857142854" height="27" rx="8" fill="#f6f8fb" stroke="none"/>
+<text x="239.85714285714283" y="589" font-size="13" fill="#17233b" font-weight="600" text-anchor="middle">12</text>
+<rect x="264.2857142857143" y="571" width="40.857142857142854" height="27" rx="8" fill="#f6f8fb" stroke="none"/>
+<text x="284.7142857142857" y="589" font-size="13" fill="#17233b" font-weight="600" text-anchor="middle">13</text>
+<rect x="309.1428571428571" y="571" width="40.857142857142854" height="27" rx="8" fill="#f6f8fb" stroke="none"/>
+<text x="329.57142857142856" y="589" font-size="13" fill="#17233b" font-weight="600" text-anchor="middle">14</text>
+<rect x="40.0" y="602" width="40.857142857142854" height="27" rx="8" fill="#f6f8fb" stroke="none"/>
+<text x="60.42857142857143" y="620" font-size="13" fill="#17233b" font-weight="600" text-anchor="middle">15</text>
+<rect x="84.85714285714286" y="602" width="40.857142857142854" height="27" rx="8" fill="#f6f8fb" stroke="none"/>
+<text x="105.28571428571429" y="620" font-size="13" fill="#17233b" font-weight="600" text-anchor="middle">16</text>
+<rect x="129.71428571428572" y="602" width="40.857142857142854" height="27" rx="8" fill="#f6f8fb" stroke="none"/>
+<text x="150.14285714285714" y="620" font-size="13" fill="#17233b" font-weight="600" text-anchor="middle">17</text>
+<rect x="174.57142857142856" y="602" width="40.857142857142854" height="27" rx="8" fill="#f6f8fb" stroke="none"/>
+<text x="194.99999999999997" y="620" font-size="13" fill="#17233b" font-weight="600" text-anchor="middle">18</text>
+<rect x="219.42857142857142" y="602" width="40.857142857142854" height="27" rx="8" fill="#f6f8fb" stroke="none"/>
+<text x="239.85714285714283" y="620" font-size="13" fill="#17233b" font-weight="600" text-anchor="middle">19</text>
+<rect x="264.2857142857143" y="602" width="40.857142857142854" height="27" rx="8" fill="#f6f8fb" stroke="none"/>
+<text x="284.7142857142857" y="620" font-size="13" fill="#17233b" font-weight="600" text-anchor="middle">20</text>
+<rect x="309.1428571428571" y="602" width="40.857142857142854" height="27" rx="8" fill="#f6f8fb" stroke="none"/>
+<text x="329.57142857142856" y="620" font-size="13" fill="#17233b" font-weight="600" text-anchor="middle">21</text>
+<rect x="40.0" y="633" width="40.857142857142854" height="27" rx="8" fill="#f6f8fb" stroke="none"/>
+<text x="60.42857142857143" y="651" font-size="13" fill="#17233b" font-weight="600" text-anchor="middle">22</text>
+<rect x="84.85714285714286" y="633" width="40.857142857142854" height="27" rx="8" fill="#f6f8fb" stroke="none"/>
+<text x="105.28571428571429" y="651" font-size="13" fill="#17233b" font-weight="600" text-anchor="middle">23</text>
+<rect x="129.71428571428572" y="633" width="40.857142857142854" height="27" rx="8" fill="#f6f8fb" stroke="none"/>
+<text x="150.14285714285714" y="651" font-size="13" fill="#17233b" font-weight="600" text-anchor="middle">24</text>
+<rect x="174.57142857142856" y="633" width="40.857142857142854" height="27" rx="8" fill="#f6f8fb" stroke="none"/>
+<text x="194.99999999999997" y="651" font-size="13" fill="#17233b" font-weight="600" text-anchor="middle">25</text>
+<rect x="219.42857142857142" y="633" width="40.857142857142854" height="27" rx="8" fill="#f6f8fb" stroke="none"/>
+<text x="239.85714285714283" y="651" font-size="13" fill="#17233b" font-weight="600" text-anchor="middle">26</text>
+<rect x="264.2857142857143" y="633" width="40.857142857142854" height="27" rx="8" fill="#f6f8fb" stroke="none"/>
+<text x="284.7142857142857" y="651" font-size="13" fill="#17233b" font-weight="600" text-anchor="middle">27</text>
+<rect x="309.1428571428571" y="633" width="40.857142857142854" height="27" rx="8" fill="#f6f8fb" stroke="none"/>
+<text x="329.57142857142856" y="651" font-size="13" fill="#17233b" font-weight="600" text-anchor="middle">28</text>
+<rect x="40.0" y="664" width="40.857142857142854" height="27" rx="8" fill="#f6f8fb" stroke="none"/>
+<text x="60.42857142857143" y="682" font-size="13" fill="#17233b" font-weight="600" text-anchor="middle">29</text>
+<rect x="84.85714285714286" y="664" width="40.857142857142854" height="27" rx="8" fill="#f6f8fb" stroke="none"/>
+<text x="105.28571428571429" y="682" font-size="13" fill="#17233b" font-weight="600" text-anchor="middle">30</text>
+<rect x="129.71428571428572" y="664" width="40.857142857142854" height="27" rx="8" fill="#f6f8fb" stroke="none"/>
+<text x="150.14285714285714" y="682" font-size="13" fill="#17233b" font-weight="600" text-anchor="middle">31</text>
+<rect x="32" y="715" width="326" height="39" rx="8" fill="#103b8b" stroke="none"/>
+<text x="195.0" y="739.5" font-size="14" fill="#ffffff" font-weight="700" text-anchor="middle">Controleer planning</text>
+<text x="32" y="779" font-size="14" fill="#17233b" font-weight="700" text-anchor="start">Activiteitstype</text>
+<rect x="32" y="787" width="326" height="39" rx="8" fill="#ffffff" stroke="#d8ccbf"/>
+<text x="42" y="811.5" font-size="14" fill="#17233b" font-weight="400" text-anchor="start">Alle activiteiten</text>
+<text x="32" y="855.0" font-size="14" fill="#17233b" font-weight="400" text-anchor="start">☐ Alleen activiteiten met open</text>
+<text x="32" y="876.0" font-size="14" fill="#17233b" font-weight="400" text-anchor="start">plaatsen</text>
+<text x="32" y="914.0" font-size="14" fill="#17233b" font-weight="400" text-anchor="start">☐ Alleen activiteiten met</text>
+<text x="32" y="935.0" font-size="14" fill="#17233b" font-weight="400" text-anchor="start">waarschuwingen</text>
+<text x="32" y="973.0" font-size="14" fill="#103b8b" font-weight="700" text-anchor="start">Filters wissen</text>
+<rect x="32" y="992" width="326" height="39" rx="8" fill="#103b8b" stroke="none"/>
+<text x="195.0" y="1016.5" font-size="14" fill="#ffffff" font-weight="700" text-anchor="middle">Tonen</text>
+</svg>

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="1054" viewBox="0 0 390 1054" font-family="Arial, sans-serif" role="img" aria-labelledby="title">
+<title id="title">Planning controleren · mobile</title>
+<rect width="100%" height="100%" fill="#fef5e8"/>
+<rect x="14" y="14" width="362" height="60" rx="8" fill="#103b8b" stroke="none"/>
+<rect x="26" y="27" width="34" height="34" rx="8" fill="#ffffff" stroke="none"/>
+<text x="43" y="49" font-size="10" fill="#103b8b" font-weight="800" text-anchor="middle">WW</text>
+<text x="71" y="51" font-size="18" fill="#ffffff" font-weight="800" text-anchor="start">Winkel Welkom</text>
+<text x="360" y="50" font-size="15" fill="#ffffff" font-weight="700" text-anchor="end">▸ Noor</text>
+<rect x="14" y="92" width="362" height="39" rx="8" fill="#103b8b" stroke="none"/>
+<text x="195.0" y="116.5" font-size="14" fill="#ffffff" font-weight="700" text-anchor="middle">Menu</text>
+<text x="14" y="164" font-size="14" fill="#103b8b" font-weight="700" text-anchor="start">‹ Terug naar planning</text>
+<text x="14" y="206" font-size="24" fill="#103b8b" font-weight="800" text-anchor="start">Planning controleren</text>
+<rect x="14" y="229" width="362" height="807" rx="8" fill="#ffffff" stroke="#d8ccbf"/>
+<rect x="32" y="246" width="326" height="39" rx="8" fill="#103b8b" stroke="none"/>
+<text x="195.0" y="270.5" font-size="14" fill="#ffffff" font-weight="700" text-anchor="middle">Controleer planning</text>
+<text x="32" y="314.0" font-size="17" fill="#103b8b" font-weight="700" text-anchor="start">Controleresultaten — maart</text>
+<text x="32" y="335.0" font-size="17" fill="#103b8b" font-weight="700" text-anchor="start">2027</text>
+<text x="32" y="373.0" font-size="14" fill="#17233b" font-weight="400" text-anchor="start">Laatst gecontroleerd op 01/03/2027 om</text>
+<text x="32" y="394.0" font-size="14" fill="#17233b" font-weight="400" text-anchor="start">09:00 · 1 unieke waarschuwing</text>
+<rect x="32" y="413" width="326" height="81" rx="8" fill="#edf4ff" stroke="none"/>
+<text x="42" y="437.5" font-size="14" fill="#103b8b" font-weight="400" text-anchor="start">De controle omvat alle activiteiten</text>
+<text x="42" y="458.5" font-size="14" fill="#103b8b" font-weight="400" text-anchor="start">binnen de geselecteerde periode,</text>
+<text x="42" y="479.5" font-size="14" fill="#103b8b" font-weight="400" text-anchor="start">ongeacht de actieve filters.</text>
+<rect x="32" y="504" width="326" height="39" rx="8" fill="#edf4ff" stroke="none"/>
+<text x="42" y="528.5" font-size="14" fill="#103b8b" font-weight="400" text-anchor="start">Activiteiten · 1</text>
+<rect x="32" y="553" width="326" height="39" rx="8" fill="#edf4ff" stroke="none"/>
+<text x="42" y="577.5" font-size="14" fill="#103b8b" font-weight="400" text-anchor="start">Openstaande plaatsen · 1</text>
+<text x="32" y="621.0" font-size="17" fill="#103b8b" font-weight="700" text-anchor="start">⌄ Niet-beschikbare</text>
+<text x="32" y="642.0" font-size="17" fill="#103b8b" font-weight="700" text-anchor="start">vrijwilligers · 1</text>
+<text x="32" y="680.0" font-size="14" fill="#17233b" font-weight="400" text-anchor="start">Bo</text>
+<text x="32" y="718.0" font-size="14" fill="#103b8b" font-weight="700" text-anchor="start">Winkelopening · Kassa · 08/03/2027</text>
+<text x="32" y="739.0" font-size="14" fill="#103b8b" font-weight="700" text-anchor="start">09:00 – 12:00</text>
+<text x="32" y="777.0" font-size="14" fill="#17233b" font-weight="400" text-anchor="start">Maandmaximum overschreden · 0</text>
+<text x="32" y="815.0" font-size="14" fill="#17233b" font-weight="400" text-anchor="start">Meerdere taken per activiteit · 0</text>
+<text x="32" y="853.0" font-size="14" fill="#17233b" font-weight="400" text-anchor="start">Meerdere opdrachten per dag · 0</text>
+<text x="32" y="891.0" font-size="14" fill="#17233b" font-weight="400" text-anchor="start">Overlappende activiteiten · 0</text>
+<text x="32" y="929.0" font-size="14" fill="#17233b" font-weight="400" text-anchor="start">Dubbele toewijzingen binnen een taak</text>
+<text x="32" y="950.0" font-size="14" fill="#17233b" font-weight="400" text-anchor="start">· 0</text>
+<text x="32" y="988.0" font-size="17" fill="#103b8b" font-weight="700" text-anchor="start">Totaal unieke waarschuwingen ·</text>
+<text x="32" y="1009.0" font-size="17" fill="#103b8b" font-weight="700" text-anchor="start">1</text>
+</svg>

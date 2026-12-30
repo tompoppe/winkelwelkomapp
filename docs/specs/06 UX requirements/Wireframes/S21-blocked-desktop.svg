@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="428" viewBox="0 0 1160 428" font-family="Arial, sans-serif" role="img" aria-labelledby="title">
+<title id="title">Last Administrator · account · desktop</title>
+<rect width="100%" height="100%" fill="#fef5e8"/>
+<rect x="32" y="32" width="1096" height="60" rx="8" fill="#103b8b" stroke="none"/>
+<rect x="44" y="45" width="34" height="34" rx="8" fill="#ffffff" stroke="none"/>
+<text x="61" y="67" font-size="10" fill="#103b8b" font-weight="800" text-anchor="middle">WW</text>
+<text x="89" y="69" font-size="18" fill="#ffffff" font-weight="800" text-anchor="start">Winkel Welkom</text>
+<text x="1112" y="68" font-size="15" fill="#ffffff" font-weight="700" text-anchor="end">▸ Noor</text>
+<text x="47" y="153" font-size="16" fill="#103b8b" font-weight="700" text-anchor="start">Overzicht</text>
+<text x="47" y="203" font-size="16" fill="#103b8b" font-weight="700" text-anchor="start">Gebruikers</text>
+<rect x="32" y="224" width="220" height="46" rx="8" fill="#fdd4a2" stroke="none"/>
+<text x="47" y="253" font-size="16" fill="#103b8b" font-weight="700" text-anchor="start">Beheer</text>
+<text x="284" y="139" font-size="14" fill="#103b8b" font-weight="700" text-anchor="start">Gebruikers</text>
+<text x="284" y="181" font-size="29" fill="#103b8b" font-weight="800" text-anchor="start">Account verwijderen</text>
+<rect x="284" y="204" width="844" height="188" rx="8" fill="#ffffff" stroke="#d8ccbf"/>
+<text x="302" y="240.0" font-size="17" fill="#103b8b" font-weight="700" text-anchor="start">Noor</text>
+<text x="302" y="278.0" font-size="15" fill="#17233b" font-weight="400" text-anchor="start">Beheerder</text>
+<rect x="302" y="297" width="808" height="39" rx="8" fill="#fff0ef" stroke="none"/>
+<text x="312" y="321.5" font-size="15" fill="#922929" font-weight="400" text-anchor="start">Dit is de laatste beheerder. Je kunt dit account niet verwijderen of anonimiseren.</text>
+<text x="302" y="365.0" font-size="15" fill="#103b8b" font-weight="700" text-anchor="start">Terug</text>
+</svg>

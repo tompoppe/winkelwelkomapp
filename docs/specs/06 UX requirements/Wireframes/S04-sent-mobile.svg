@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="344" viewBox="0 0 390 344" font-family="Arial, sans-serif" role="img" aria-labelledby="title">
+<title id="title">Controleer je mailbox · mobile</title>
+<rect width="100%" height="100%" fill="#fef5e8"/>
+<rect x="14" y="14" width="362" height="60" rx="8" fill="#103b8b" stroke="none"/>
+<rect x="26" y="27" width="34" height="34" rx="8" fill="#ffffff" stroke="none"/>
+<text x="43" y="49" font-size="10" fill="#103b8b" font-weight="800" text-anchor="middle">WW</text>
+<text x="71" y="51" font-size="18" fill="#ffffff" font-weight="800" text-anchor="start">Winkel Welkom</text>
+<text x="14" y="107" font-size="14" fill="#103b8b" font-weight="700" text-anchor="start">Toegang</text>
+<text x="14" y="149" font-size="24" fill="#103b8b" font-weight="800" text-anchor="start">Controleer je mailbox</text>
+<rect x="14" y="172" width="362" height="154" rx="8" fill="#ffffff" stroke="#d8ccbf"/>
+<rect x="32" y="189" width="326" height="81" rx="8" fill="#edf4ff" stroke="none"/>
+<text x="42" y="213.5" font-size="14" fill="#103b8b" font-weight="400" text-anchor="start">Als dit e-mailadres bij ons bekend</text>
+<text x="42" y="234.5" font-size="14" fill="#103b8b" font-weight="400" text-anchor="start">is, ontvang je een e-mail met een</text>
+<text x="42" y="255.5" font-size="14" fill="#103b8b" font-weight="400" text-anchor="start">resetlink.</text>
+<text x="32" y="299.0" font-size="14" fill="#103b8b" font-weight="700" text-anchor="start">Inloggen</text>
+</svg>

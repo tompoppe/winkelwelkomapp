@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="873" viewBox="0 0 390 873" font-family="Arial, sans-serif" role="img" aria-labelledby="title">
+<title id="title">Assistance · personal planning · mobile</title>
+<rect width="100%" height="100%" fill="#fef5e8"/>
+<rect x="14" y="14" width="362" height="60" rx="8" fill="#103b8b" stroke="none"/>
+<rect x="26" y="27" width="34" height="34" rx="8" fill="#ffffff" stroke="none"/>
+<text x="43" y="49" font-size="10" fill="#103b8b" font-weight="800" text-anchor="middle">WW</text>
+<text x="71" y="51" font-size="18" fill="#ffffff" font-weight="800" text-anchor="start">Winkel Welkom</text>
+<text x="360" y="50" font-size="15" fill="#ffffff" font-weight="700" text-anchor="end">▸ Noor</text>
+<rect x="14" y="92" width="362" height="39" rx="8" fill="#103b8b" stroke="none"/>
+<text x="195.0" y="116.5" font-size="14" fill="#ffffff" font-weight="700" text-anchor="middle">Menu</text>
+<rect x="14" y="149" width="362" height="85" rx="8" fill="#fdd4a2" stroke="none"/>
+<text x="26" y="178" font-size="16" fill="#103b8b" font-weight="700" text-anchor="start">Je werkt voor Bo.</text>
+<text x="26" y="211" font-size="14" fill="#103b8b" font-weight="700" text-anchor="start">Andere vrijwilliger kiezen     Stoppen</text>
+<text x="14" y="276" font-size="24" fill="#103b8b" font-weight="800" text-anchor="start">Planning van Bo</text>
+<rect x="14" y="299" width="362" height="556" rx="8" fill="#ffffff" stroke="#d8ccbf"/>
+<text x="32" y="335.0" font-size="14" fill="#103b8b" font-weight="700" text-anchor="start">Beschikbaarheid</text>
+<text x="32" y="373.0" font-size="14" fill="#103b8b" font-weight="700" text-anchor="start">Taken</text>
+<rect x="32" y="392" width="326" height="39" rx="8" fill="#103b8b" stroke="none"/>
+<text x="195.0" y="416.5" font-size="14" fill="#ffffff" font-weight="700" text-anchor="middle">Planning van Bo</text>
+<text x="32" y="460.0" font-size="14" fill="#103b8b" font-weight="700" text-anchor="start">Volledige planning</text>
+<rect x="32" y="479" width="326" height="39" rx="8" fill="#ffffff" stroke="#d8ccbf"/>
+<text x="195.0" y="503.5" font-size="14" fill="#103b8b" font-weight="700" text-anchor="middle">‹   maart 2027   ›</text>
+<rect x="32" y="528" width="326" height="39" rx="8" fill="#ffffff" stroke="#d8ccbf"/>
+<text x="195.0" y="552.5" font-size="14" fill="#103b8b" font-weight="700" text-anchor="middle">Vandaag</text>
+<text x="32" y="596.0" font-size="17" fill="#103b8b" font-weight="700" text-anchor="start">1 dag ingepland · Maandmaximum</text>
+<text x="32" y="617.0" font-size="17" fill="#103b8b" font-weight="700" text-anchor="start">4 dagen</text>
+<text x="32" y="655.0" font-size="17" fill="#103b8b" font-weight="700" text-anchor="start">⌄ Winkelopening</text>
+<text x="32" y="693.0" font-size="14" fill="#17233b" font-weight="400" text-anchor="start">08/03/2027 · 09:00–12:00</text>
+<text x="32" y="731.0" font-size="14" fill="#17233b" font-weight="400" text-anchor="start">Taak · Kassa</text>
+<text x="32" y="769.0" font-size="17" fill="#103b8b" font-weight="700" text-anchor="start">Taken en vrijwilligers</text>
+<text x="32" y="807.0" font-size="14" fill="#17233b" font-weight="400" text-anchor="start">Kassa · Bo · Ingepland / vereist 1/2</text>
+<text x="32" y="828.0" font-size="14" fill="#17233b" font-weight="400" text-anchor="start">· Nog nodig 1</text>
+</svg>

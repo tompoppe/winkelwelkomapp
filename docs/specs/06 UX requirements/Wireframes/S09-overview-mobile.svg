@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="848" viewBox="0 0 390 848" font-family="Arial, sans-serif" role="img" aria-labelledby="title">
+<title id="title">Overzicht · mobile</title>
+<rect width="100%" height="100%" fill="#fef5e8"/>
+<rect x="14" y="14" width="362" height="60" rx="8" fill="#103b8b" stroke="none"/>
+<rect x="26" y="27" width="34" height="34" rx="8" fill="#ffffff" stroke="none"/>
+<text x="43" y="49" font-size="10" fill="#103b8b" font-weight="800" text-anchor="middle">WW</text>
+<text x="71" y="51" font-size="18" fill="#ffffff" font-weight="800" text-anchor="start">Winkel Welkom</text>
+<text x="360" y="50" font-size="15" fill="#ffffff" font-weight="700" text-anchor="end">▸ Noor</text>
+<rect x="14" y="92" width="362" height="39" rx="8" fill="#103b8b" stroke="none"/>
+<text x="195.0" y="116.5" font-size="14" fill="#ffffff" font-weight="700" text-anchor="middle">Menu</text>
+<text x="14" y="164" font-size="14" fill="#103b8b" font-weight="700" text-anchor="start">Overzicht</text>
+<text x="14" y="206" font-size="24" fill="#103b8b" font-weight="800" text-anchor="start">Welkom, Noor</text>
+<rect x="14" y="229" width="362" height="601" rx="8" fill="#ffffff" stroke="#d8ccbf"/>
+<rect x="32" y="246" width="326" height="134" rx="8" fill="#ffffff" stroke="#d8ccbf"/>
+<text x="42" y="274.0" font-size="17" fill="#103b8b" font-weight="700" text-anchor="start">Mijn gegevens</text>
+<text x="42" y="306.0" font-size="14" fill="#103b8b" font-weight="700" text-anchor="start">Mijn profiel</text>
+<text x="42" y="338.0" font-size="14" fill="#103b8b" font-weight="700" text-anchor="start">Mijn toewijzingen</text>
+<rect x="32" y="390" width="326" height="134" rx="8" fill="#ffffff" stroke="#d8ccbf"/>
+<text x="42" y="418.0" font-size="17" fill="#103b8b" font-weight="700" text-anchor="start">Planning</text>
+<text x="42" y="450.0" font-size="14" fill="#103b8b" font-weight="700" text-anchor="start">Planning en toewijzingen bekijken</text>
+<rect x="32" y="534" width="326" height="134" rx="8" fill="#ffffff" stroke="#d8ccbf"/>
+<text x="42" y="562.0" font-size="17" fill="#103b8b" font-weight="700" text-anchor="start">Gebruikers</text>
+<text x="42" y="594.0" font-size="14" fill="#103b8b" font-weight="700" text-anchor="start">Gebruikers zoeken</text>
+<text x="42" y="626.0" font-size="14" fill="#103b8b" font-weight="700" text-anchor="start">Account aanmaken</text>
+<rect x="32" y="678" width="326" height="134" rx="8" fill="#ffffff" stroke="#d8ccbf"/>
+<text x="42" y="706.0" font-size="17" fill="#103b8b" font-weight="700" text-anchor="start">Beheer</text>
+<text x="42" y="738.0" font-size="14" fill="#103b8b" font-weight="700" text-anchor="start">Registraties beoordelen</text>
+<text x="42" y="770.0" font-size="14" fill="#103b8b" font-weight="700" text-anchor="start">Gebruikers en rollen beheren</text>
+</svg>

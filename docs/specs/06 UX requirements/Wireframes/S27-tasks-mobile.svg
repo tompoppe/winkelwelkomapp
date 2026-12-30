@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="528" viewBox="0 0 390 528" font-family="Arial, sans-serif" role="img" aria-labelledby="title">
+<title id="title">Mijn profiel · Taken · mobile</title>
+<rect width="100%" height="100%" fill="#fef5e8"/>
+<rect x="14" y="14" width="362" height="60" rx="8" fill="#103b8b" stroke="none"/>
+<rect x="26" y="27" width="34" height="34" rx="8" fill="#ffffff" stroke="none"/>
+<text x="43" y="49" font-size="10" fill="#103b8b" font-weight="800" text-anchor="middle">WW</text>
+<text x="71" y="51" font-size="18" fill="#ffffff" font-weight="800" text-anchor="start">Winkel Welkom</text>
+<text x="360" y="50" font-size="15" fill="#ffffff" font-weight="700" text-anchor="end">▸ Noor</text>
+<rect x="14" y="92" width="362" height="39" rx="8" fill="#103b8b" stroke="none"/>
+<text x="195.0" y="116.5" font-size="14" fill="#ffffff" font-weight="700" text-anchor="middle">Menu</text>
+<text x="14" y="174" font-size="24" fill="#103b8b" font-weight="800" text-anchor="start">Mijn profiel</text>
+<rect x="14" y="197" width="362" height="313" rx="8" fill="#ffffff" stroke="#d8ccbf"/>
+<text x="32" y="233.0" font-size="14" fill="#103b8b" font-weight="700" text-anchor="start">Beschikbaarheid</text>
+<rect x="201" y="214" width="157" height="39" rx="8" fill="#103b8b" stroke="none"/>
+<text x="279.5" y="238.5" font-size="14" fill="#ffffff" font-weight="700" text-anchor="middle">Taken</text>
+<text x="32" y="282.0" font-size="17" fill="#103b8b" font-weight="700" text-anchor="start">Inzetbaar voor</text>
+<text x="32" y="320.0" font-size="14" fill="#17233b" font-weight="400" text-anchor="start">☑ Kassa</text>
+<text x="32" y="358.0" font-size="14" fill="#17233b" font-weight="400" text-anchor="start">☐ Receptie</text>
+<rect x="32" y="377" width="326" height="39" rx="8" fill="#103b8b" stroke="none"/>
+<text x="195.0" y="401.5" font-size="14" fill="#ffffff" font-weight="700" text-anchor="middle">Opslaan</text>
+<text x="32" y="445.0" font-size="14" fill="#103b8b" font-weight="700" text-anchor="start">Naar overzicht</text>
+<text x="32" y="483.0" font-size="14" fill="#103b8b" font-weight="700" text-anchor="start">Toewijzingen</text>
+</svg>
