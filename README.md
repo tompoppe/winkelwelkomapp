@@ -19,6 +19,33 @@ Only the browser tests need Chromium. Install both the headless shell and full C
 
 The pinned requirements include Django 5.2 LTS, Argon2, timezone data and the test runner. No separate build, Node, Docker or database service is needed. The npm distributions of Bootstrap 5.3.9, HTMX 2.0.11 and Nunito Sans Variable 5.3.1 are bundled with licenses under `src/static/vendor/`. Installation and live Gmail delivery need internet access. Local previews work offline.
 
+### Default activity provisioning
+
+On a new database, the `python src/manage.py migrate` command above automatically runs [`activities.0002_defaults`](src/activities/migrations/0002_defaults.py). It creates three activity types and seven task definitions from the [default configuration](docs/specs/08%20Technical%20architecture/Default%20provisioning.md). No separate import is needed.
+
+| Activity type | Default volunteers per task | Total positions |
+| --- | --- | ---: |
+| Winkelopening | Receptie (1), Kassa (1), Groenten (2) | 4 |
+| Goederen Transport | Chauffeur (1), Bijrijder (1) | 2 |
+| Winkel Onderhoud | Poetsen (1), Rekken bijvullen (1) | 2 |
+
+These are templates. When a Coordinator schedules an activity, Django copies its tasks and staffing requirements into that occurrence. The migration leaves the schedule empty and assigns no volunteers. Follow [Initialise Epic 1](#initialise-epic-1) to create the first Administrator.
+
+To verify provisioning, run the following commands in the same environment you used for installation.
+
+```sh
+python src/manage.py showmigrations activities
+python src/manage.py shell <<'PY'
+from activities.models import ActivityDefinition
+
+for activity in ActivityDefinition.objects.order_by("name"):
+    for task in activity.tasks.order_by("name"):
+        print(activity.name, task.name, task.number_of_volunteers, sep=" | ")
+PY
+```
+
+Look for `[X] 0002_defaults` in the migration list. On a fresh database, the second command prints seven activity, task and staffing combinations matching the table. Django records the migration once per database. Running `migrate` again preserves local changes and does not restore deleted defaults.
+
 ## Run locally
 
 ```sh
@@ -66,7 +93,7 @@ Under **Mijn profiel**, **Beschikbaarheid** combines the calendar, monthly maxim
 
 ## Initialise Epic 1
 
-Migrations seed the three application roles and the activity and task definitions in [Default provisioning](docs/specs/08%20Technical%20architecture/Default%20provisioning.md) once. A pre-Epic 1 database containing unnamed accounts requires a reviewed name mapping before migration 0004 can proceed. Preserve the Django secret with the database because it protects reservations for anonymised identities.
+Migrations create the three application roles and [default activity catalogue](#default-activity-provisioning) once per database. A pre-Epic 1 database containing unnamed accounts requires a reviewed name mapping before migration 0004 can proceed. Preserve the Django secret with the database because it protects reservations for anonymised identities.
 
 On a **new** database, create the first application Administrator once. Substitute the authorised name and address for the example below.
 
