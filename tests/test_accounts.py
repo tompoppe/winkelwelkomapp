@@ -15,14 +15,14 @@ pytestmark = pytest.mark.django_db
 DATA = {"email": "Jos@Example.org", "name": "José", "password": "test-access-42!"}
 
 
-# US-101, US-102, US-103, US-104, US-105, US-111, US-112 — Check the public and administrative
-# responses as rendered Dutch text.
+# US-101–US-106, US-108, US-109, US-111, US-112 — Check the public and administrative responses as
+# rendered Dutch text.
 def html(response):
     return response.content.decode()
 
 
-# US-104, US-111 — Verify that the first administrator can sign in without Django superuser
-# privileges.
+# US-104 AC-03, US-111 AC-01 — Verify that the first administrator can sign in without Django
+# superuser privileges.
 def test_bootstrap(client):
     output = StringIO()
     call_command("bootstrap_admin", email=DATA["email"], name=DATA["name"], stdout=output)
@@ -34,8 +34,8 @@ def test_bootstrap(client):
         call_command("bootstrap_admin", email="other@example.org", name="Second")
 
 
-# US-101, US-102, US-111 — Review removes the registration from the queue. Approval alone grants
-# no role under Q-004.
+# US-101 AC-01, AC-02, AC-03, US-102 AC-01, AC-03, AC-04, AC-06, US-111 AC-03 — Review removes the
+# registration from the queue. Approval alone grants no role under Q-004.
 @pytest.mark.parametrize("decision", ["approve", "reject"])
 def test_us101_102_registration(client, admin, decision):
     assert "wacht op goedkeuring" in html(client.post("/register/", DATA, follow=True))
@@ -59,8 +59,8 @@ def test_us101_102_registration(client, admin, decision):
     assert User.objects.count() == 2
 
 
-# US-101, US-103 — A new assignment changes deletion to anonymisation and both former identifiers
-# stay reserved.
+# US-101 AC-02, US-103 AC-04, AC-05, AC-07, AC-08 — A new assignment changes deletion to
+# anonymisation and both former identifiers stay reserved.
 def test_us103_reconfirm_and_reserve(client, person, admin, task):
     grant(person, "Volunteer")
     profile = person.volunteer
@@ -79,8 +79,8 @@ def test_us103_reconfirm_and_reserve(client, person, admin, task):
     assert client.post("/register/", DATA | {"email": "TEST@example.org"}).context["form"].has_error("email")
 
 
-# US-101, US-103, US-111 — Protect the last administrator and verify that actual deletion ends the
-# session and frees the identity.
+# US-101 AC-01, US-103 AC-01, AC-03, AC-06, AC-08. Supports US-111 AC-08 — Protect the last
+# administrator and verify that actual deletion ends the session and frees the identity.
 def test_us103_self_removal(client, person, admin):
     client.force_login(admin)
     path = f"/users/{admin.pk}/delete/"
@@ -91,8 +91,8 @@ def test_us103_self_removal(client, person, admin):
     assert client.post("/register/", DATA | {"email": admin.email, "name": admin.name}).url == "/"
 
 
-# US-104, US-105, US-111 — Reject stale role previews and apply grant changes to an already
-# signed-in browser.
+# US-104 AC-01, AC-03, AC-05, US-105 AC-02, US-106 AC-02, US-108 AC-02, US-111 AC-01, AC-02, AC-06,
+# AC-08 — Reject stale role previews and apply grant changes to an already signed-in browser.
 def test_us104_105_111(client, admin, person):
     client.force_login(admin)
     base = f"/users/{person.pk}/"
@@ -121,8 +121,8 @@ def test_us104_105_111(client, admin, person):
     assert other.get("/overview/").url == "/"
 
 
-# US-111 — BR-010 combines current grants on the landing page while keeping administrator
-# operations inaccessible.
+# US-102 AC-02, US-103 AC-02, US-109 AC-02, AC-03, US-111 AC-02, AC-05, AC-07, AC-09 — BR-010
+# combines current grants on the landing page while keeping administrator operations inaccessible.
 def test_us109_111_combined(client, person, admin):
     grant(person, "Volunteer")
     grant(person, "Coordinator")
@@ -140,7 +140,7 @@ def test_us109_111_combined(client, person, admin):
     assert roles(person) == ["Volunteer", "Coordinator"]
 
 
-# US-111 — Reject invalid credentials without disclosing account state.
+# US-111 AC-04 — Reject invalid credentials without disclosing account state.
 @pytest.mark.parametrize("email", ["test@example.org", "unknown@example.org"])
 def test_us111_invalid(client, email, person):
     page = html(client.post("/", {"email": email, "password": "wrong-secret"}))
@@ -148,7 +148,8 @@ def test_us111_invalid(client, email, person):
     assert "wrong-secret" not in page
 
 
-# US-112 — Exercise recovery through password replacement and consumption of outstanding links.
+# US-112 AC-01, AC-02, AC-03, AC-04, AC-06, AC-08. Supports US-111 AC-01 — Exercise recovery through
+# password replacement and consumption of outstanding links.
 def test_us112(client, person, admin, mailoutbox):
     grant(person, "Coordinator")
     other, unaffected = Client(), Client()
@@ -171,7 +172,8 @@ def test_us112(client, person, admin, mailoutbox):
     assert client.login(email=person.email, password=data["new"])
 
 
-# US-112 — Check the strict expiry boundary and the account states permitted by Q-004.
+# US-112 AC-01, AC-02, AC-05, AC-06, AC-07 — Check the strict expiry boundary and the account states
+# permitted by Q-004.
 def test_us112_expiry_and_q004(client, person, mailoutbox):
     for status in ("pending", "rejected", "approved"):
         person.status = status
@@ -188,7 +190,7 @@ def test_us112_expiry_and_q004(client, person, mailoutbox):
     assert not roles(person)
 
 
-# US-112 — Q-003 keeps failed delivery indistinguishable from an ordinary recovery request.
+# US-112 AC-05 — Q-003 keeps failed delivery indistinguishable from an ordinary recovery request.
 def test_q003_delivery_failure(client, person, monkeypatch):
     # US-112 — Simulate a mail transport failure before delivery can be confirmed.
     def fail(*args, **kwargs):
@@ -201,7 +203,8 @@ def test_q003_delivery_failure(client, person, monkeypatch):
     assert not ResetLink.objects.exists()
 
 
-# US-105, US-111 — Self-demotion must immediately leave the administrator-only area.
+# US-105 AC-01, AC-05, AC-06, US-111 AC-06 — Self-demotion must immediately leave the
+# administrator-only area.
 def test_us105_self_demotion(client, admin, person):
     client.force_login(admin)
     path = f"/users/{admin.pk}/remove/Administrator/"
@@ -214,7 +217,7 @@ def test_us105_self_demotion(client, admin, person):
     assert client.get("/profile/").status_code == 200
 
 
-# US-111 — Surface missing login fields before attempting authentication.
+# Supports US-111 AC-04 — Surface missing login fields before attempting authentication.
 def test_us111_missing_fields(client):
     response = client.post("/", {})
     page = html(response)
@@ -223,8 +226,8 @@ def test_us111_missing_fields(client):
         assert page.count(f'id="id_{field}_error"') == 1
 
 
-# US-101 AC-04 — A Coordinator registering someone else uses the public validation rules
-# and keeps the original session even when the new account is created.
+# US-101 AC-04 — A Coordinator registering someone else uses the public validation rules and keeps
+# the original session even when the new account is created.
 def test_coordinator_registers_volunteer(client, person):
     grant(person, "Coordinator")
     client.force_login(person)
@@ -296,8 +299,8 @@ def test_sole_administrator_adds_own_role(client, admin, role, capability):
     assert response.status_code == 200 and response.wsgi_request.user == admin
 
 
-# US-105 AC-07 — Follow the cancel link for self and another account. Check persisted
-# settings and placement identity as well as permissions after leaving the preview.
+# US-105 AC-07 — Follow the cancel link for self and another account. Check persisted settings and
+# placement identity as well as permissions after leaving the preview.
 @pytest.mark.parametrize("own_account", [True, False])
 def test_cancel_role_removal(client, admin, person, task, own_account):
     target = admin if own_account else person

@@ -25,8 +25,8 @@ def admin():
     return user
 
 
-# US-103–US-107, US-109, US-110, US-201–US-203, US-305–US-307, US-401–US-403, US-501–US-505,
-# US-601–US-604 — Copy the cashier task to isolate one staffing requirement.
+# US-101, US-103–US-111, US-201–US-203, US-301–US-308, US-401–US-403, US-501–US-505, US-601–US-604 —
+# Copy the cashier task to isolate one staffing requirement.
 @pytest.fixture
 def task():
     source = ActivityDefinition.objects.get(name="Winkelopening")

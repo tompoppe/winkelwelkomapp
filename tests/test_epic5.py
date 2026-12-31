@@ -16,24 +16,24 @@ JAN = date(2027, 1, 1)
 DAY = date(2027, 1, 15)
 
 
-# US-504, US-505 — Construct local instants for availability, month and overlap boundaries.
+# US-501–US-505 — Construct local instants for availability, month and overlap boundaries.
 def local(day, hour):
     return datetime(day.year, day.month, day.day, hour, tzinfo=BRUSSELS)
 
 
-# US-504, US-505 — Match the snapshot query's column order so tests can model duplicate legacy
-# rows that the current schema prevents.
+# US-501–US-505 — Match the snapshot query's column order so tests can model duplicate legacy rows
+# that the current schema prevents.
 def row(task, start, end, *, person=1, activity=None, pk=None):
     return person, task, activity or task, start, end, pk or task
 
 
-# US-504, US-505 — Compare rule membership independently of warning order or multiplicity.
+# US-501–US-505 — Compare rule membership independently of warning order or multiplicity.
 def categories(result):
     return {w.category for w in result.warnings}
 
 
-# US-504, US-505 — A shared warning can appear on several activity badges while contributing only
-# once to the complete review.
+# US-504 AC-10, US-505 AC-05 — A shared warning can appear on several activity badges while
+# contributing only once to the complete review.
 def test_q504_shared_warnings_are_counted_once():
     rows = [row(i, local(DAY, start), local(DAY, end))
             for i, (start, end) in enumerate([(9, 12), (11, 14), (15, 17)], 1)]
@@ -49,7 +49,8 @@ def test_q504_shared_warnings_are_counted_once():
     assert not result.for_assignment(2, 1).warnings
 
 
-# US-505 — Keep related work across New Year without importing unrelated warnings into the review.
+# US-505 AC-03 — Keep related work across New Year without importing unrelated warnings into the
+# review.
 def test_cross_year_overlap_includes_context_without_unrelated_warnings():
     previous = date(2026, 12, 31)
     rows = [
@@ -67,7 +68,8 @@ def test_cross_year_overlap_includes_context_without_unrelated_warnings():
     assert snapshot.workload(1).assigned_days(JAN) == 1
 
 
-# US-504, US-505 — Collapse duplicate placements before checking the remaining rules.
+# US-503 AC-03, US-504 AC-03, US-505 AC-04, AC-05 — Collapse duplicate placements before checking
+# the remaining rules.
 def test_duplicate_references_do_not_multiply_conflicts():
     rows = [row(1, local(DAY, 9), local(DAY, 12), pk=i) for i in (1, 2, 3)]
     duplicate = PlanningSnapshot.from_rows(rows, [(1, DAY)], [])
@@ -89,7 +91,8 @@ def test_duplicate_references_do_not_multiply_conflicts():
     assert C.DUPLICATE not in categories(swap.validate())
 
 
-# US-505 — Count each overlapping pair once and treat adjacent intervals as disjoint.
+# US-505 AC-02. Supports US-505 AC-03 — Count each overlapping pair once and treat adjacent
+# intervals as disjoint.
 def test_each_overlapping_pair_once_and_touching_intervals_are_separate():
     rows = [row(i, local(DAY, start), local(DAY, end))
             for i, (start, end) in enumerate([(9, 15), (10, 12), (11, 12), (12, 14)], 1)]
@@ -101,8 +104,8 @@ def test_each_overlapping_pair_once_and_touching_intervals_are_separate():
     assert result.counts[C.MULTIPLE_TASKS] == 0
 
 
-# US-504, US-505 — Compare elapsed instants during the repeated hour while grouping starts by
-# Belgian day.
+# US-504 AC-02, US-505 AC-02 — Compare elapsed instants during the repeated hour while grouping
+# starts by Belgian day.
 def test_repeated_hour_uses_instants_and_belgian_date():
     first = datetime(2027, 10, 31, 2, 10, tzinfo=BRUSSELS)
     second = first.replace(fold=1)
@@ -113,7 +116,8 @@ def test_repeated_hour_uses_instants_and_belgian_date():
         assert categories(result) == {C.SAME_DAY}
 
 
-# US-504 — Check the entire month for each person before restricting displayed activities.
+# US-503 AC-10, US-504 AC-03, AC-04 — Check the entire month for each person before restricting
+# displayed activities.
 def test_scope_uses_entire_month_and_counts_people_independently():
     rows = [row(i, local(day, 9), local(day, 12), person=person, pk=person * 10 + i)
             for person in (1, 2, 3) for i, day in enumerate([JAN, DAY, DAY + timedelta(days=1)], 1)]
@@ -126,8 +130,8 @@ def test_scope_uses_entire_month_and_counts_people_independently():
     assert not scoped.for_assignment(1, 2).counts[C.SAME_DAY]
 
 
-# US-501, US-502 — Compare hypothetical changes against the original workload to catch state
-# leaking between previews.
+# US-501 AC-08, US-502 AC-04, US-504 AC-03, US-505 AC-01 — Compare hypothetical changes against the
+# original workload to catch state leaking between previews.
 def test_preview_tracks_distinct_days_and_independent_changes():
     slot = ScheduledTask(2, 1, local(DAY, 9), local(DAY, 12))
     rows = [row(1, slot.start, slot.end), row(2, slot.start, slot.end, activity=1, person=2)]
@@ -158,8 +162,8 @@ def test_preview_tracks_distinct_days_and_independent_changes():
         original.project(slot, outgoing=1, incoming=3)
 
 
-# US-501, US-502, US-504, US-505 — Verify projected results against saved workloads without
-# persisting the preview.
+# US-501 AC-08, US-502 AC-08, US-504 AC-05, AC-06, US-505 AC-05 — Verify projected results against
+# saved workloads without persisting the preview.
 @pytest.mark.django_db
 def test_saved_snapshot_and_preview_match_without_writes(person, admin, task, django_assert_num_queries):
     for user in (person, admin):
@@ -201,8 +205,8 @@ def test_saved_snapshot_and_preview_match_without_writes(person, admin, task, dj
     assert not PlanningSnapshot.load().validate().warnings
 
 
-# US-505 — Distinguish same-day work from overlapping work and repeated task types from duplicate
-# placements.
+# US-502 AC-04, US-504 AC-01, US-505 AC-02. Supports US-501 AC-08 — Distinguish same-day work from
+# overlapping work and repeated task types from duplicate placements.
 def test_same_day_nonoverlapping_tasks_and_same_task_on_different_dates():
     rows = [row(1, local(DAY, 8), local(DAY, 9)), row(2, local(DAY, 12), local(DAY, 15))]
     original = PlanningSnapshot.from_rows(rows, [(1, DAY)], [])
@@ -216,8 +220,8 @@ def test_same_day_nonoverlapping_tasks_and_same_task_on_different_dates():
     assert added.workload(1).assigned_days(JAN) == 2
 
 
-# US-501, US-502 — A candidate with no saved rows has a known empty workload. An omitted candidate
-# cannot be projected.
+# US-504 AC-01. Supports US-501 AC-08, US-502 AC-08 — A candidate with no saved rows has a known
+# empty workload. An omitted candidate cannot be projected.
 @pytest.mark.django_db
 def test_restricted_preview_distinguishes_empty_from_unloaded(person, admin, task):
     grant(person, "Volunteer")

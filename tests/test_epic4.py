@@ -18,8 +18,8 @@ PERSONAL = "/personal/availability/"
 JSON = {"Accept": "application/json"}
 
 
-# US-401, US-402, US-403 — Use a current volunteer so access checks and saved selections share one
-# identity.
+# US-103, US-110, US-203, US-401–US-403, US-504 — Use a current volunteer so access checks and saved
+# selections share one identity.
 @pytest.fixture
 def volunteer(client, person):
     grant(person, "Volunteer")
@@ -27,14 +27,15 @@ def volunteer(client, person):
     return person.volunteer
 
 
-# US-109, US-110, US-202, US-401–US-403, US-504 — Preserve signed initial values from the
-# personal or assisted route while substituting the desired dates.
+# US-103, US-109–US-111, US-201–US-203, US-401–US-403, US-504 — Preserve signed initial values from
+# the personal or assisted route while substituting the desired dates.
 def draft(client, *days, url=PERSONAL):
     form = client.get(url).context["form"]
     return dict(form.initial, dates=", ".join(day.strftime("%d/%m/%Y") for day in days))
 
 
-# US-401, US-402 — Support retries, repeated dates and explicit withdrawal of the final selection.
+# US-401 AC-01, AC-02, AC-03, AC-07, AC-09, US-402 AC-01, AC-02, AC-06 — Support retries, repeated
+# dates and explicit withdrawal of the final selection.
 def test_us401_402_empty_register_and_withdraw_last(client, volunteer):
     today = timezone.localdate()
     later = today + timedelta(days=40)
@@ -55,7 +56,8 @@ def test_us401_402_empty_register_and_withdraw_last(client, volunteer):
     assert client.get(PERSONAL).context["form"].selection == ""
 
 
-# US-401 — Reject malformed or incomplete submissions without partially changing the calendar.
+# US-401 AC-04, AC-08 — Reject malformed or incomplete submissions without partially changing the
+# calendar.
 @pytest.mark.parametrize("invalid", [None, "31/02/2027", "bad", "01/01/2000", ["", ""]])
 def test_us401_invalid_batch_is_atomic(client, volunteer, invalid):
     today = timezone.localdate()
@@ -72,8 +74,8 @@ def test_us401_invalid_batch_is_atomic(client, volunteer, invalid):
     assert dates.get().date == today
 
 
-# US-401, US-402 — Revalidate editable days at save time when midnight has passed since the
-# preview.
+# US-401 AC-08, AC-09, US-402 AC-07 — Revalidate editable days at save time when midnight has passed
+# since the preview.
 def test_us401_402_midnight_revalidation(client, volunteer, monkeypatch):
     today = timezone.localdate()
     tomorrow = today + timedelta(days=1)
@@ -87,8 +89,9 @@ def test_us401_402_midnight_revalidation(client, volunteer, monkeypatch):
     assert volunteer.availability.dates.get().date == today
 
 
-# US-401, US-402, US-504 — Withdrawing an overnight start preserves its placement and restoring
-# the day resolves the warning.
+# US-203 AC-06, AC-07, US-401 AC-05, US-402 AC-01, AC-02, AC-03, AC-04, AC-05, US-504 AC-01, AC-02,
+# AC-05 — Withdrawing an overnight start preserves its placement and restoring the day resolves the
+# warning.
 def test_us402_overnight_and_restoration(client, volunteer, task):
     year = timezone.localdate().year + 1
     start = datetime(year, 1, 31, 22, tzinfo=ZoneInfo("Europe/Brussels"))
@@ -109,7 +112,8 @@ def test_us402_overnight_and_restoration(client, volunteer, task):
         assert volunteer.availability.limits.get().days == 2
 
 
-# US-402, US-504 — BR-007 groups unavailable assignments by person and Belgian start day.
+# US-401 AC-02, US-402 AC-04, US-504 AC-01 — BR-007 groups unavailable assignments by person and
+# Belgian start day.
 def test_br007_groups_by_belgian_day_and_volunteer(volunteer, task, admin):
     year = timezone.localdate().year + 1
     task.activity.start = datetime(year, 1, 31, 23, 30, tzinfo=ZoneInfo("UTC"))
@@ -129,7 +133,8 @@ def test_br007_groups_by_belgian_day_and_volunteer(volunteer, task, admin):
         assert availability_warnings() == [AvailabilityWarning(volunteer.pk, day, links)]
 
 
-# US-110, US-403 — Retry failed assisted writes only while the actor still has access.
+# US-110 AC-04, US-403 AC-01, AC-03, AC-05, AC-07, AC-09 — Retry failed assisted writes only while
+# the actor still has access.
 def test_us403_failure_retry_and_access(client, volunteer, admin, monkeypatch, mailoutbox):
     today = timezone.localdate()
     later = today + timedelta(days=1)
@@ -163,8 +168,8 @@ def test_us403_failure_retry_and_access(client, volunteer, admin, monkeypatch, m
     assert client.post(url, data).status_code == 403
 
 
-# US-103, US-110, US-403 — Anonymisation must invalidate the assisted target even for previously
-# opened forms.
+# US-103 AC-05, US-110 AC-07, US-403 AC-06 — Anonymisation must invalidate the assisted target even
+# for previously opened forms.
 def test_us403_anonymisation_clears_target(client, volunteer, admin, task):
     volunteer.tasks.add(task.definition)
     Assignment.objects.create(volunteer=volunteer, task=task)
@@ -180,7 +185,7 @@ def test_us403_anonymisation_clears_target(client, volunteer, admin, task):
     assert not volunteer.availability.dates.exists()
 
 
-# US-401 — Prevent a failed read from presenting an empty editable calendar.
+# Supports US-401 AC-09 — Prevent a failed read from presenting an empty editable calendar.
 def test_us401_load_failure_is_not_an_empty_calendar(client, volunteer):
     volunteer.availability.delete()
     response = client.get(PERSONAL)
@@ -189,7 +194,7 @@ def test_us401_load_failure_is_not_an_empty_calendar(client, volunteer):
     assert b"data-availability" not in response.content and b"data-save" not in response.content
 
 
-# US-403 — Escape volunteer names in the combined save receipt.
+# US-403 AC-03 — Escape volunteer names in the combined save receipt.
 def test_us403_confirmation_escapes_display_name(client, volunteer, admin):
     volunteer.user.name = "Jos <test>"
     volunteer.user.save()

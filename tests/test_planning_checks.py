@@ -17,8 +17,9 @@ MONTH = {"month": "2027-01"}
 DAY = date(2027, 1, 15)
 
 
-# US-103, US-202, US-304, US-307, US-308, US-401, US-501–US-505, US-601–US-604 — Vary staffing
-# independently of timing to separate vacancies from volunteer conflicts.
+# US-103, US-107, US-108, US-110, US-202, US-301–US-305, US-307, US-308, US-401, US-402,
+# US-501–US-505, US-601–US-604 — Vary staffing independently of timing to separate vacancies from
+# volunteer conflicts.
 def occurrence(name, hour, duration, required, volunteer=None, day=DAY):
     source, _ = ActivityDefinition.objects.get_or_create(name=name)
     start = datetime(day.year, day.month, day.day, hour, tzinfo=ZoneInfo("Europe/Brussels"))
@@ -35,8 +36,9 @@ def occurrence(name, hour, duration, required, volunteer=None, day=DAY):
     return activity
 
 
-# US-103, US-301–US-308, US-501–US-505, US-601–US-604 — Keep the acting Coordinator separate
-# from the Volunteer whose workload triggers warnings.
+# US-103, US-107, US-108, US-110, US-202, US-301–US-308, US-401, US-402, US-501–US-505,
+# US-601–US-604 — Keep the acting Coordinator separate from the Volunteer whose workload triggers
+# warnings.
 @pytest.fixture
 def volunteer(client, person, admin):
     grant(person, "Volunteer")
@@ -45,8 +47,8 @@ def volunteer(client, person, admin):
     return person.volunteer
 
 
-# US-503, US-504, US-505 — Combine related occurrences so display filters can hide part of a
-# shared issue.
+# US-110, US-202, US-402, US-502–US-505, US-603 — Combine related occurrences so display filters can
+# hide part of a shared issue.
 @pytest.fixture
 def example(volunteer):
     volunteer.availability.limits.create(month=DAY.replace(day=1), days=0)
@@ -55,7 +57,8 @@ def example(volunteer):
             occurrence("Onderhoud", 15, 2, 3, volunteer))
 
 
-# US-504, US-505 — Count shared issues once in totals even when several rows carry badges.
+# US-503 AC-04, AC-07, AC-08, AC-09, AC-10, US-504 AC-09, AC-10, US-505 AC-05, US-603 AC-05, AC-09 —
+# Count shared issues once in totals even when several rows carry badges.
 def test_q504_badges_filter_and_summary(client, example):
     page = client.get("/planning/", MONTH)
     activities = page.context["activities"]
@@ -85,7 +88,8 @@ def test_q504_badges_filter_and_summary(client, example):
     assert "warnings=1#return" in html and "test@example.org" not in html
 
 
-# US-503 — Distinguish a fully filtered list from an empty review scope.
+# US-503 AC-01, AC-04, AC-08, AC-09, US-504 AC-10, US-603 AC-08, AC-10 — Distinguish a fully
+# filtered list from an empty review scope.
 def test_q503_filter_combinations_no_matches_and_empty_scope(client, example):
     empty = occurrence("Onderhoud", 18, 1, 4)
     for vacancies, warnings, expected in [
@@ -107,7 +111,8 @@ def test_q503_filter_combinations_no_matches_and_empty_scope(client, example):
     assert page.content.count(b'class="category empty"') == 6
 
 
-# US-505 — Retain overlap context beyond both single-activity and date-range selections.
+# US-503 AC-06, AC-10, US-504 AC-09, US-505 AC-03 — Retain overlap context beyond both
+# single-activity and date-range selections.
 def test_external_overlap_single_and_range(client, volunteer):
     occurrence("Nacht", 22, 4, 3, volunteer, date(2026, 12, 31))
     morning = occurrence("Vroeg", 1, 2, 1, volunteer, date(2027, 1, 1))
@@ -122,8 +127,8 @@ def test_external_overlap_single_and_range(client, volunteer):
         assert b"01/01/2027" in page.content
 
 
-# US-503, US-504, US-505 — Refresh saved checks after changes and surface read failures
-# separately.
+# US-202 AC-07, US-402 AC-05, US-503 AC-05, US-504 AC-05, AC-07, AC-08, AC-09, US-505 AC-06 —
+# Refresh saved checks after changes and surface read failures separately.
 def test_recheck_changes_and_failure(client, volunteer, example):
     manual = dict(MONTH, check=1)
     volunteer.availability.dates.create(date=DAY)
@@ -145,8 +150,8 @@ def test_recheck_changes_and_failure(client, volunteer, example):
             assert b"Laatst gecontroleerd" not in page.content and b"Geen activiteiten gepland" not in page.content
 
 
-# US-110, US-503, US-504, US-505 — Restrict operational reviews to coordinators outside
-# assistance.
+# US-110 AC-02, US-504 AC-09, US-505 AC-07, US-603 AC-03, AC-11. Supports US-503 AC-08 — Restrict
+# operational reviews to coordinators outside assistance.
 def test_operational_access_only(client, person, volunteer, example, admin):
     assisted = f"/assist/{volunteer.pk}/planning/"
     grant(admin, "Volunteer")
@@ -163,13 +168,14 @@ def test_operational_access_only(client, person, volunteer, example, admin):
             assert client.get(url, dict(MONTH, check=1)).status_code == 403
 
 
-# US-505 — Build a detail request within the selected review so tests can follow links outside
-# its scope.
+# US-502–US-505, US-603 — Build a detail request within the selected review so tests can follow
+# links outside its scope.
 def warning_query(activity, volunteer, **extra):
     return dict(MONTH, check=1, warning_task=activity.tasks.get().pk, who=volunteer.pk, **extra)
 
 
-# US-504, US-505 — Follow hidden placements while preserving the original issue grouping.
+# US-503 AC-10, US-504 AC-01, AC-10, US-505 AC-05, AC-08, AC-09 — Follow hidden placements while
+# preserving the original issue grouping.
 def test_hidden_assignment_review_and_shared_issues(client, example, volunteer):
     first, second, maintenance = example
     query = warning_query(first, volunteer, category="overlap", kind=maintenance.definition_id)
@@ -194,7 +200,7 @@ def test_hidden_assignment_review_and_shared_issues(client, example, volunteer):
     assert Assignment.objects.count() == 3
 
 
-# US-505 — A related placement outside the review can have further conflicts of its own.
+# US-505 AC-08 — A related placement outside the review can have further conflicts of its own.
 def test_outside_assignment_has_own_explanations(client, volunteer):
     night = occurrence("Nacht", 22, 4, 3, volunteer, date(2026, 12, 31))
     morning = occurrence("Vroeg", 1, 2, 1, volunteer, date(2027, 1, 1))
@@ -209,7 +215,8 @@ def test_outside_assignment_has_own_explanations(client, volunteer):
     assert b"Meerdere opdrachten" not in page.content
 
 
-# US-502, US-505 — Recompute the review after correcting an assignment from detail.
+# US-502 AC-07, AC-09, US-505 AC-06, AC-09, AC-10 — Recompute the review after correcting an
+# assignment from detail.
 def test_correction_returns_to_current_results(client, volunteer):
     from urllib.parse import urlencode
 
@@ -241,7 +248,8 @@ def test_correction_returns_to_current_results(client, volunteer):
     assert b"De planning is gewijzigd" in stale.content and b"Verwijderen" not in stale.content
 
 
-# US-504, US-505 — Enforce access on direct detail requests and distinguish failed reads.
+# US-504 AC-10, US-505 AC-07, US-603 AC-11 — Enforce access on direct detail requests and
+# distinguish failed reads.
 def test_detail_permissions_and_failed_read(client, admin, person, volunteer, example):
     from accounts.roles import revoke
 
@@ -257,7 +265,8 @@ def test_detail_permissions_and_failed_read(client, admin, person, volunteer, ex
     assert client.get("/personal/planning/", query).status_code == 403
 
 
-# US-505 — Count duplicate source rows as one placement with a separate duplicate warning.
+# US-503 AC-03, US-504 AC-04, AC-09, US-505 AC-01, AC-02, AC-04, AC-08 — Count duplicate source rows
+# as one placement with a separate duplicate warning.
 @pytest.mark.parametrize("copies,other,expected", [
     (2, None, {Category.DUPLICATE}),
     (3, None, {Category.DUPLICATE}),
@@ -310,7 +319,8 @@ def test_q505_logical_assignment_counts(client, volunteer, copies, other, expect
     assert list(Assignment.objects.values_list("pk", flat=True)) == before
 
 
-# US-502, US-505 — Replacing one occupant must preserve unrelated warning context.
+# US-502 AC-02, AC-08, US-504 AC-07, US-505 AC-10, AC-11 — Replacing one occupant must preserve
+# unrelated warning context.
 def test_replace_from_warning_preserves_other_issues(client, volunteer, example):
     from urllib.parse import urlencode
 

@@ -16,14 +16,14 @@ FULL = "/personal/planning/"
 JAN = date(2027, 1, 1)
 
 
-# US-603, US-604 — Create eligible placements shared by both planning tabs.
+# US-110, US-203, US-603, US-604 — Create eligible placements shared by both planning tabs.
 def assign(user, task):
     user.volunteer.tasks.add(task.definition)
     return Assignment.objects.create(volunteer=user.volunteer, task=task)
 
 
-# US-110, US-603, US-604 — Use a month boundary to distinguish the local start month from the
-# month in which the activity ends.
+# US-110, US-203, US-603, US-604 — Use a month boundary to distinguish the local start month from
+# the month in which the activity ends.
 @pytest.fixture
 def overnight(client, person, task):
     grant(person, "Volunteer")
@@ -36,13 +36,14 @@ def overnight(client, person, task):
     return activity
 
 
-# US-503, US-603, US-604 — Add a second task for grouping and staffing comparisons.
+# US-203, US-503, US-603, US-604 — Add a second task for grouping and staffing comparisons.
 def add_task(activity, name):
     return activity.tasks.create(definition=ActivityTaskDefinition.objects.get(name=name),
                                  name=name, number_of_volunteers=2)
 
 
-# US-203, US-604 — Several overnight tasks share one disclosure and one working day under BR-008.
+# US-203 AC-06, US-603 AC-01, US-604 AC-01, AC-02, AC-08, AC-09, AC-11, AC-17, AC-18 — Several
+# overnight tasks share one disclosure and one working day under BR-008.
 def test_one_disclosure_per_occurrence_and_one_day_across_overnight_tasks(
         client, person, admin, overnight):
     grant(admin, "Volunteer")
@@ -72,7 +73,8 @@ def test_one_disclosure_per_occurrence_and_one_day_across_overnight_tasks(
     assert '/personal/planning/?month=2027-02">Bekijk volledige planning' in feb
 
 
-# US-110, US-604 — Resolve the assisted volunteer's current assignments for the selected month.
+# US-110 AC-03, US-604 AC-03, AC-04, AC-09, AC-12, AC-13, AC-16 — Resolve the assisted volunteer's
+# current assignments for the selected month.
 @pytest.mark.parametrize("days, label", [(0, "0 dagen"), (1, "1 dag"), (4, "4 dagen")])
 def test_assisted_month_uses_target_and_current_data(client, person, admin, overnight, days, label):
     grant(admin, "Coordinator")
@@ -91,7 +93,8 @@ def test_assisted_month_uses_target_and_current_data(client, person, admin, over
     assert f'/assist/{target.pk}/planning/?month=2027-01' in html
 
 
-# US-603, US-604 — Preserve full-view filters across tab switches without narrowing personal work.
+# US-603 AC-08, AC-12, AC-13, US-604 AC-06, AC-07, AC-14 — Preserve full-view filters across tab
+# switches without narrowing personal work.
 def test_full_filters_restored_without_hiding_personal_work(client, overnight):
     full = client.get(FULL, {"month": "2027-01", "kind": overnight.definition_id, "open": 1})
     assert full.context["no_matches"]
@@ -104,7 +107,8 @@ def test_full_filters_restored_without_hiding_personal_work(client, overnight):
     assert client.get(FULL, {"month": "2027-01"}).context["activities"] == [overnight]
 
 
-# US-203, US-604 — A failed monthly read must offer retry without implying zero assigned days.
+# US-203 AC-10. Supports US-604 AC-09 — A failed monthly read must offer retry without implying zero
+# assigned days.
 def test_month_failure_offers_retry_without_false_zero(client, overnight):
     with patch("planning.overview.assigned_days", side_effect=DatabaseError):
         page = client.get(MINE, {"month": "2027-01"})
@@ -112,8 +116,8 @@ def test_month_failure_offers_retry_without_false_zero(client, overnight):
     assert b"0 dagen ingepland" not in page.content
 
 
-# US-603, US-604 — Distinguish a month-specific shortcut from restoring the full tab's previous
-# range.
+# US-603 AC-12, US-604 AC-11 — Distinguish a month-specific shortcut from restoring the full tab's
+# previous range.
 def test_empty_shortcut_opens_month_while_tab_restores_range(client, person, overnight):
     grant(person, "Coordinator")
     scope = "scope=range&start=2027-01-01&end=2027-03-31"

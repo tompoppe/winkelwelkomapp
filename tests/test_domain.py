@@ -11,8 +11,8 @@ from planning.models import Assignment
 pytestmark = pytest.mark.django_db
 
 
-# US-201, US-301, US-305, US-306 — Verify the shared configuration installed by migrations before
-# testing changes to volunteer profiles.
+# Supports US-201 AC-01, US-301 AC-01, US-305 AC-01, US-306 AC-01 — Verify the shared configuration
+# installed by migrations before testing changes to volunteer profiles.
 def test_default_provisioning():
     assert {
         activity.name: dict(activity.tasks.values_list("name", "number_of_volunteers"))
@@ -24,7 +24,8 @@ def test_default_provisioning():
     }
 
 
-# US-103, US-104, US-105 — Regranting a role reuses the profile while assignments protect it from
+# US-104 AC-05, AC-06, US-105 AC-02, AC-03, AC-04, US-201 AC-02, AC-05, US-401 AC-01, US-501 AC-02.
+# Supports US-103 AC-04 — Regranting a role reuses the profile while assignments protect it from
 # deletion.
 def test_us104_105_profile_restoration_and_assignment_protection(person, task):
     grant(person, "Volunteer")
@@ -50,7 +51,7 @@ def test_us104_105_profile_restoration_and_assignment_protection(person, task):
     assert profile.tasks.get() == task.definition
 
 
-# US-105 — Enforce the last-administrator safeguard in the domain service.
+# US-105 AC-05 — Enforce the last-administrator safeguard in the domain service.
 def test_us105_last_administrator(person):
     grant(person, "Administrator")
     grant(person, "Coordinator")
@@ -59,7 +60,7 @@ def test_us105_last_administrator(person):
     assert permissions(person) == {"manage_accounts", "assist", "directory", "schedule"}
 
 
-# US-102, US-104 — Q-004 forbids granting roles before approval.
+# Supports US-102 AC-03, US-104 AC-03 — Q-004 forbids granting roles before approval.
 def test_q004_pending(person):
     person.status = User.Status.PENDING
     person.save()

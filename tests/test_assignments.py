@@ -16,7 +16,8 @@ from volunteers.models import Eligibility
 pytestmark = pytest.mark.django_db
 
 
-# US-501, US-502 — Keep the acting coordinator distinct from both candidates.
+# US-104, US-105, US-109–US-111, US-201, US-501–US-505, US-603 — Keep the acting coordinator
+# distinct from both candidates.
 @pytest.fixture
 def coordinator(client):
     user = User.objects.create_user("coord@example.org", name="Noor", status="approved")
@@ -25,8 +26,8 @@ def coordinator(client):
     return user
 
 
-# US-501, US-502 — Give both people eligibility for the same task so a replacement changes the
-# occupant without changing capacity.
+# US-104, US-105, US-109–US-111, US-201, US-501–US-505, US-603 — Give both people eligibility for
+# the same task so a replacement changes the occupant without changing capacity.
 @pytest.fixture
 def candidates(person, admin, task):
     for user in (person, admin):
@@ -35,15 +36,15 @@ def candidates(person, admin, task):
     return person.volunteer, admin.volunteer
 
 
-# US-109, US-501, US-502, US-504, US-602, US-604 — Scope the route to a task and, for
-# swaps and removals, its outgoing Volunteer.
+# US-104, US-105, US-109–US-111, US-201, US-301–US-305, US-308, US-501–US-505, US-602–US-604 — Scope
+# the route to a task and, for swaps and removals, its outgoing Volunteer.
 def path(task, operation="assign", outgoing=None):
     prefix = f"/planning/{task.activity_id}/tasks/{task.pk}/"
     return prefix + (f"{outgoing.pk}/" if outgoing else "") + operation + "/"
 
 
-# US-109, US-501, US-502, US-504, US-602, US-604 — Submit the genuine preview token so tests
-# can vary saved data between review and confirmation.
+# US-104, US-105, US-109–US-111, US-201, US-301–US-305, US-308, US-501–US-505, US-602–US-604 —
+# Submit the genuine preview token so tests can vary saved data between review and confirmation.
 def choice(client, url, candidate=None, **extra):
     page = client.get(url)
     assert page.status_code == 200
@@ -53,8 +54,8 @@ def choice(client, url, candidate=None, **extra):
     return data | extra
 
 
-# US-501, US-504, US-505 — Projected warnings inform the decision without blocking an eligible
-# placement.
+# US-104 AC-06, US-501 AC-01, AC-04, AC-05, AC-06, AC-08, US-503 AC-04, AC-05, US-504 AC-04,
+# US-505 AC-11 — Projected warnings inform the decision without blocking an eligible placement.
 def test_assign_with_projected_warnings(client, coordinator, task, candidates):
     first, second = candidates
     day = timezone.localdate(task.activity.start)
@@ -82,8 +83,8 @@ def test_assign_with_projected_warnings(client, coordinator, task, candidates):
     assert task.assignments.count() == 1
 
 
-# US-201, US-501 — Match eligibility by retained identity and distinguish unavailable choices from
-# a full task.
+# US-201 AC-06, US-501 AC-02, AC-03, AC-07, AC-09, US-502 AC-03, AC-08 — Match eligibility by
+# retained identity and distinguish unavailable choices from a full task.
 def test_retained_identity_and_empty_states(client, coordinator, task, candidates):
     first, second = candidates
     url = path(task)
@@ -109,7 +110,8 @@ def test_retained_identity_and_empty_states(client, coordinator, task, candidate
     assert task.assignments.get().volunteer == first
 
 
-# US-502 — An interrupted swap must preserve the outgoing placement.
+# US-201 AC-05, US-502 AC-02, AC-08, AC-09, AC-10, AC-11, US-505 AC-11 — An interrupted swap must
+# preserve the outgoing placement.
 def test_replace_atomic_and_preserve_original(client, coordinator, task, candidates):
     first, second = candidates
     original = Assignment.objects.create(task=task, volunteer=first)
@@ -138,7 +140,8 @@ def test_replace_atomic_and_preserve_original(client, coordinator, task, candida
     assert task.assignments.get().volunteer == second
 
 
-# US-502 — Reject a changed candidate or a confirmation issued for a different placement.
+# US-502 AC-10, AC-11 — Reject a changed candidate or a confirmation issued for a different
+# placement.
 def test_replace_stale_candidate_and_mismatched_confirmation(client, coordinator, task, candidates):
     first, second = candidates
     task.number_of_volunteers = 2
@@ -153,8 +156,8 @@ def test_replace_stale_candidate_and_mismatched_confirmation(client, coordinator
     assert client.get(path(task).replace(f"/{task.activity_id}/tasks/", "/99999/tasks/")).status_code == 404
 
 
-# US-502 — Cancellation preserves the placement and successful removal restores the original
-# review scope.
+# US-502 AC-01, AC-03, AC-07, US-504 AC-06 — Cancellation preserves the placement and successful
+# removal restores the original review scope.
 def test_remove_confirm_cancel_and_restore_scope(client, coordinator, task, candidates):
     first, second = candidates
     task.number_of_volunteers = 2
@@ -174,7 +177,8 @@ def test_remove_confirm_cancel_and_restore_scope(client, coordinator, task, cand
     assert b"niet meer in aanmerking" in client.post(path(task), choice(client, path(task), first)).content
 
 
-# US-501, US-502 — Enforce coordinator access even when the actor is also a potential volunteer.
+# US-104 AC-06, US-109 AC-01, US-110 AC-02, US-501 AC-02, AC-06, US-502 AC-06, US-603 AC-03, AC-11 —
+# Enforce coordinator access even when the actor is also a potential volunteer.
 def test_access_and_self_assignment(client, coordinator, candidates, task):
     first, second = candidates
     Assignment.objects.create(task=task, volunteer=first)
@@ -197,8 +201,8 @@ def test_access_and_self_assignment(client, coordinator, candidates, task):
     assert task.assignments.get().volunteer == incoming
 
 
-# US-501, US-505 — Show conflicts within one occurrence and return to the filtered review after
-# saving.
+# US-501 AC-08, US-502 AC-01, AC-04, US-505 AC-01 — Show conflicts within one occurrence and return
+# to the filtered review after saving.
 def test_same_activity_preview_and_filtered_return(client, coordinator, candidates, task):
     first, second = candidates
     definition = task.activity.definition.tasks.exclude(pk=task.definition_id).first()
@@ -221,8 +225,8 @@ def test_same_activity_preview_and_filtered_return(client, coordinator, candidat
     assert first.assignments.get().task == other
 
 
-# US-105, US-501, US-502 — Reject stale times and lost access, and distinguish a failed candidate
-# read from an empty list.
+# US-105 AC-01, US-111 AC-06, AC-07, US-501 AC-07 — Reject stale times and lost access, and
+# distinguish a failed candidate read from an empty list.
 def test_stale_interval_role_loss_and_unavailable_list(client, coordinator, task, candidates):
     first, second = candidates
     url = path(task)
@@ -246,7 +250,8 @@ def test_stale_interval_role_loss_and_unavailable_list(client, coordinator, task
     assert not task.assignments.exists()
 
 
-# US-502, US-505 — Render one set of occupant actions for repeated links to the same person.
+# US-503 AC-03, US-505 AC-04. Supports US-502 AC-02 — Render one set of occupant actions for
+# repeated links to the same person.
 def test_duplicate_occupants_are_displayed_once(client, coordinator, task, candidates):
     first, second = candidates
     link = Assignment.objects.create(task=task, volunteer=first)
@@ -256,7 +261,8 @@ def test_duplicate_occupants_are_displayed_once(client, coordinator, task, candi
     assert task.occupants == [{"volunteer": first, "ids": [link.pk] * 3}]
 
 
-# US-501, US-505 — Include overlapping work from the previous Belgian calendar day in the preview.
+# US-501 AC-08. Supports US-505 AC-03 — Include overlapping work from the previous Belgian calendar
+# day in the preview.
 def test_preview_overlap_across_belgian_midnight(client, coordinator, candidates, task):
     from activities.models import Activity
 

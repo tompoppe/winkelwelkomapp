@@ -9,7 +9,7 @@ from django.utils import formats
 from django.utils.timezone import localtime
 
 
-# US-111 — Check the unauthenticated entry point with the project settings loaded.
+# Supports US-111 AC-01 — Check the unauthenticated entry point with the project settings loaded.
 def test_landing(client):
     response = client.get("/")
     assert response.status_code == 200
@@ -24,8 +24,8 @@ def test_landing(client):
     assert client.get("/admin/").status_code == 404
 
 
-# US-303, US-304, US-603, US-604 — Check Belgian display conventions across the spring clock
-# change.
+# Supports US-303 AC-01, US-304 AC-01, US-603 AC-06, US-604 AC-08 — Check Belgian display
+# conventions across the spring clock change.
 def test_belgian_formats():
     before, after = [localtime(datetime(2026, 3, 29, h, tzinfo=timezone.utc)) for h in (0, 1)]
     assert formats.date_format(before, "DATETIME_FORMAT") == "29/03/2026 01:00"
@@ -34,8 +34,8 @@ def test_belgian_formats():
     assert formats.get_format("FIRST_DAY_OF_WEEK") == 1
 
 
-# US-101, US-111 — Verify SQLite integrity, email validation, password storage and authentication
-# together.
+# US-101 AC-02. Supports US-111 AC-01 — Verify SQLite integrity, email validation, password storage
+# and authentication together.
 @pytest.mark.django_db
 def test_local_accounts(django_user_model):
     with connection.cursor() as cursor:

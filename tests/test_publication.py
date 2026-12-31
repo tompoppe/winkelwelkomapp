@@ -32,8 +32,8 @@ def submit(client, review, period=PERIOD):
     return client.post(REPORT, dict(period, baseline=review.context["baseline"], flow=review.context["flow"]))
 
 
-# US-103, US-304, US-308, US-502, US-504, US-601, US-602, US-604 — Compare the real download
-# with the inline version before using either as evidence of the immutable snapshot.
+# US-103, US-304, US-308, US-502, US-504, US-601–US-604 — Compare the real download with the inline
+# version before using either as evidence of the immutable snapshot.
 def generate(client, period=PERIOD):
     ready = submit(client, client.get(REPORT, period), period)
     report = ready.context["file"]

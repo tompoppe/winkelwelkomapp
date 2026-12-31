@@ -55,8 +55,8 @@ def choose_volunteer(page, target, days):
     expect(page.locator("[data-save]")).to_be_disabled()
 
 
-# US-110 AC-06 — Switching loads a different saved profile. Stopping returns to the
-# directory without changing the coordinator's account or retaining assisted navigation.
+# US-110 AC-06 — Switching loads a different saved profile. Stopping returns to the directory
+# without changing the coordinator's account or retaining assisted navigation.
 def test_switch_volunteer_and_stop(live_server, client, admin, targets):
     first, second = targets
     with coordinator_page(live_server, client, admin) as page:
@@ -72,8 +72,8 @@ def test_switch_volunteer_and_stop(live_server, client, admin, targets):
         expect(page.locator(".account summary")).to_have_text(admin.name)
 
 
-# US-403 AC-04, US-110 AC-06 — Dismissing the prompt keeps the draft on its original
-# profile. Accepting discards both dates and limits before another target loads.
+# US-110 AC-06, US-403 AC-04 — Dismissing the prompt keeps the draft on its original profile.
+# Accepting discards both dates and limits before another target loads.
 def test_switch_discards_only_after_confirmation(live_server, client, admin, targets):
     first, second = targets
     with coordinator_page(live_server, client, admin) as page:
@@ -106,7 +106,7 @@ def test_switch_discards_only_after_confirmation(live_server, client, admin, tar
         assert target.availability.limits.get().days == days
 
 
-# US-403 AC-08, US-110 AC-06 — Stop abandons the current draft and clears the target.
+# US-110 AC-06, US-403 AC-08 — Stop abandons the current draft and clears the target.
 def test_stop_without_saving(live_server, client, admin, targets):
     first, _ = targets
     with coordinator_page(live_server, client, admin) as page:
@@ -125,8 +125,8 @@ def test_stop_without_saving(live_server, client, admin, targets):
     assert first.availability.limits.get().days == 2
 
 
-# US-602 AC-15 — Fail only the first download request. Compare the browser's saved file
-# with the original render, including its timestamp, and reject any second generation.
+# US-602 AC-15 — Fail only the first download request. Compare the browser's saved file with the
+# original render, including its timestamp, and reject any second generation.
 def test_retry_download_keeps_original_pdf(live_server, client, person, task):
     day = timezone.localdate(task.activity.start).isoformat()
     originals = []

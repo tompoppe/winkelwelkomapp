@@ -10,8 +10,9 @@ from planning.models import Assignment
 pytestmark = pytest.mark.django_db
 
 
-# US-106, US-107, US-108 — Distinguish personal data, another user's profile and private account
-# details.
+# US-105 AC-08, US-106 AC-01, AC-02, AC-03, AC-04, AC-05, US-107 AC-01, AC-05, AC-07, US-108 AC-01,
+# US-110 AC-07, US-111 AC-01, US-201 AC-02 — Distinguish personal data, another user's profile and
+# private account details.
 def test_us106_107_108(client, person, admin):
     grant(person, "Volunteer")
     client.force_login(person)
@@ -44,8 +45,9 @@ def test_us106_107_108(client, person, admin):
     assert client.get(f"/assist/{profile.pk}/tasks/").status_code == 404
 
 
-# US-110, US-201, US-202, US-403 — Check coordinator-only delegation across profile sections while
-# preserving the actor.
+# US-108 AC-01, AC-02, US-110 AC-01, AC-02, AC-03, AC-04, AC-05, US-201 AC-03, AC-04, AC-05, AC-07,
+# US-202 AC-05, US-403 AC-01, US-502 AC-03, US-604 AC-04 — Check coordinator-only delegation across
+# profile sections while preserving the actor.
 def test_us110(client, person, admin, task, mailoutbox):
     grant(person, "Volunteer")
     profile = person.volunteer
@@ -80,7 +82,8 @@ def test_us110(client, person, admin, task, mailoutbox):
     assert not profile.tasks.exists()
 
 
-# US-110, US-401 — A posted profile ID cannot redirect a personal save to another volunteer.
+# US-110 AC-02, US-401 AC-06, US-403 AC-07 — A posted profile ID cannot redirect a personal save to
+# another volunteer.
 def test_personal_isolation(client, person):
     grant(person, "Volunteer")
     client.force_login(person)
@@ -94,7 +97,8 @@ def test_personal_isolation(client, person):
     assert not other.volunteer.availability.dates.exists()
 
 
-# US-107, US-203 — Leave independent profile values readable when one query fails.
+# US-107 AC-06, AC-07. Supports US-203 AC-10 — Leave independent profile values readable when one
+# query fails.
 def test_us107_independent_fields(client, person, admin, monkeypatch):
     from django.db import DatabaseError
 
@@ -116,7 +120,8 @@ def test_us107_independent_fields(client, person, admin, monkeypatch):
     assert "Taken · Niet beschikbaar" in tasks and "Nog geen taken ingesteld" not in tasks
 
 
-# US-107 — Search names only and present each account once across current roles.
+# US-105 AC-08, US-107 AC-03, AC-04, US-111 AC-05, AC-09 — Search names only and present each
+# account once across current roles.
 def test_us107_search_all_accounts(client, person, admin):
     assert client.get("/volunteers/").url == "/"
     grant(person, "Volunteer")
@@ -151,8 +156,8 @@ def test_us107_search_all_accounts(client, person, admin):
     assert f'/volunteers/{person.volunteer.pk}/?q=oS' in results("oS")
 
 
-# US-107 — Return keyboard focus to the selected role link and keep private fields out of staff
-# profiles.
+# US-107 AC-01, AC-05, US-111 AC-09 — Return keyboard focus to the selected role link and keep
+# private fields out of staff profiles.
 @pytest.mark.parametrize("role", ["Volunteer", "Coordinator", "Administrator"])
 def test_us107_profile_links(client, person, admin, role):
     grant(person, role)
@@ -173,8 +178,8 @@ def test_us107_profile_links(client, person, admin, role):
         assert listing.count("autofocus") == 1 and f'autofocus href="{path}"' in listing
 
 
-# US-103, US-107, US-110 — Remove anonymised profiles from search and reject previously valid
-# direct links.
+# US-103 AC-05, US-104 AC-07, US-107 AC-02, AC-08, US-110 AC-07, US-111 AC-09, US-201 AC-07,
+# US-203 AC-09 — Remove anonymised profiles from search and reject previously valid direct links.
 def test_us107_anonymised_profiles(client, person, admin, task):
     grant(person, "Volunteer")
     grant(person, "Coordinator")
@@ -199,8 +204,8 @@ def test_us107_anonymised_profiles(client, person, admin, task):
     assert profile.tasks.get() == task.definition
 
 
-# US-110, US-401, US-402, US-403 — Obtain the baseline from the target route to test personal and
-# delegated changes with the correct volunteer identity.
+# US-108, US-110, US-201, US-202, US-401–US-403, US-502, US-604 — Obtain the baseline from the
+# target route to test personal and delegated changes with the correct volunteer identity.
 def calendar_data(client, url, *days):
     form = client.get(url).context["form"]
     return {
@@ -209,8 +214,8 @@ def calendar_data(client, url, *days):
     }
 
 
-# US-110, US-401, US-402, US-403 — Reject cross-profile and stale baselines while preserving
-# assignments after withdrawal.
+# US-110 AC-04, AC-07, US-401 AC-03, US-402 AC-01, US-403 AC-02, AC-03, AC-05, AC-06, AC-09, AC-10 —
+# Reject cross-profile and stale baselines while preserving assignments after withdrawal.
 def test_assisted_calendar(client, person, admin, task):
     grant(person, "Volunteer")
     grant(admin, "Coordinator")
@@ -250,7 +255,8 @@ def test_assisted_calendar(client, person, admin, task):
     assert client.post(url, data, headers=headers).status_code == 404
 
 
-# US-110, US-603, US-604 — Highlight the assisted volunteer and keep both planning tabs read-only.
+# US-110 AC-03, US-603 AC-03, US-604 AC-04, AC-05, AC-10, AC-12, AC-16 — Highlight the assisted
+# volunteer and keep both planning tabs read-only.
 def test_assisted_planning(client, admin, person, task):
     grant(admin, "Coordinator")
     grant(person, "Volunteer")
@@ -273,7 +279,8 @@ def test_assisted_planning(client, admin, person, task):
         assert client.post(url).status_code == 405
 
 
-# US-105, US-107 — Q-019 hides revoked membership while preserving the former profile's limits.
+# US-105 AC-08, US-107 AC-03, US-110 AC-07 — Q-019 hides revoked membership while preserving the
+# former profile's limits.
 def test_directory_does_not_present_removed_volunteer_role_as_current(client, person, admin):
     grant(person, "Volunteer")
     grant(person, "Coordinator")
@@ -290,7 +297,7 @@ def test_directory_does_not_present_removed_volunteer_role_as_current(client, pe
     assert retained.availability.limits.get().days == 2
 
 
-# US-105, US-107 — Recheck current staff membership when following an old profile URL.
+# US-105 AC-08, US-107 AC-03 — Recheck current staff membership when following an old profile URL.
 @pytest.mark.parametrize("role", ["Coordinator", "Administrator"])
 def test_removed_staff_profile_links(client, person, admin, role):
     grant(person, role)
@@ -302,8 +309,8 @@ def test_removed_staff_profile_links(client, person, admin, role):
     assert client.get(path).status_code == 404
 
 
-# US-107, US-110, US-203 — Q-020 exposes only the displayed month and keeps editing controls out
-# of directory profiles.
+# US-107 AC-01, AC-07, US-110 AC-02, US-111 AC-09, US-201 AC-01, AC-04, US-202 AC-08, US-203 AC-09 —
+# Q-020 exposes only the displayed month and keeps editing controls out of directory profiles.
 @pytest.mark.parametrize("role", ["Volunteer", "Coordinator", "Administrator"])
 def test_readonly_volunteer_tabs(client, person, task, role):
     from datetime import date

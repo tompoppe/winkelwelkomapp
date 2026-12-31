@@ -36,7 +36,7 @@ def visit(live_server, client, user):
         yield page
 
 
-# US-111, US-403, US-602 — Perform an external change outside the browser event loop.
+# US-111, US-401–US-403, US-601, US-602 — Perform an external change outside the browser event loop.
 def elsewhere(operation, *args, **kwargs):
     with ThreadPoolExecutor(max_workers=1) as pool:
         try:

@@ -62,7 +62,7 @@ def test_rejection_boundary(client, person, admin, mailoutbox):
         assert applicant.post("/register/", DETAILS | {field: fresh}).url == "/"
 
 
-# US-103, US-104, US-105, US-111 — Exercise the signed administrator preview for every change.
+# US-103–US-105, US-108, US-111 — Exercise the signed administrator preview for every change.
 def change(client, target, operation, role):
     path = f"/users/{target.pk}/{operation}/{role}/"
     preview = client.get(path).context["preview"]

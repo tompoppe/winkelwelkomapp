@@ -24,7 +24,7 @@ from test_planning_checks import DAY, MONTH, occurrence, volunteer
 pytestmark = pytest.mark.django_db
 
 
-# US-301–US-306, US-308, US-501, US-502 — Include linked rows to catch partial writes.
+# US-301–US-306, US-308, US-501, US-502, US-504 — Include linked rows to catch partial writes.
 def records():
     return [list(model.objects.order_by("pk").values())
             for model in (Activity, MannedActivityTask, Assignment)]
