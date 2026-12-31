@@ -9,6 +9,14 @@ Implement the project specifications and technical architecture incrementally. T
 - Implement a feature only when explicitly instructed to implement a user story. Make fixes and changes only when explicitly requested. A new or updated specification alone never starts implementation.
 - Keep changes within the requested scope. Do not invent stories, acceptance criteria, screen layouts, interactions or technical decisions.
 
+## Document code
+
+- Document all new and changed project code in English, including tests, templates and browser scripts. Assume readers know the languages, frameworks and database. Explain the purpose, domain rules, side effects and non-obvious decisions or edge cases. Skip explanations of routine syntax.
+- Place a concise comment immediately above each function or method, before any decorators. List every user story that depends on its behavior, including stories that use it through shared code. Follow the existing format, for example `# US-501, US-502 — Recheck eligibility and capacity before saving an assignment.` Use the appropriate comment syntax for each file.
+- For code outside functions, place the comment above the relevant class or block. Add inline comments where a particular step needs explanation. Cite applicable business rules or recorded decisions by ID when they explain the behavior.
+- Verify story IDs against `docs/specs/05 User stories/` and check callers for dependencies. If no user story applies, explain the technical purpose without inventing a reference.
+- Before delivery, check that comments and story lists still match the code. Update shared functions' references whenever a story starts or stops depending on them, even if their implementation stays the same.
+
 ## Questions and remarks
 
 When information is missing, ambiguous or contradictory, check the project files and existing decisions first. Record unresolved items in [the question log](docs/questions.md). Include the source, the question or observation, and what depends on it. Reuse an existing entry when appropriate.

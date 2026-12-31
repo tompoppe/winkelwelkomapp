@@ -1,1 +1,1 @@
-{{ activity.start|date:"DATETIME_FORMAT" }} – {{ activity.end|date:"DATETIME_FORMAT" }}
+{# US-302, US-304, US-306, US-307, US-308, US-501, US-502, US-505, US-601, US-603 — Include both local dates so overnight occurrences are unambiguous. #}{{ activity.start|date:"DATETIME_FORMAT" }} – {{ activity.end|date:"DATETIME_FORMAT" }}

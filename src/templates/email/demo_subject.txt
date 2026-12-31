@@ -1,1 +1,1 @@
-Winkel Welkom – Testmail
+{# US-112 — Keep transport diagnostics distinct from actual password reset messages. #}Winkel Welkom – Testmail

@@ -21,6 +21,8 @@ LABELS = {
 }
 
 
+# US-503, US-504, US-505, US-601 — Keep the original selection and vacancy total alongside the
+# warnings so narrower views can still explain their scope.
 @dataclass(frozen=True)
 class PlanningCheck:
     validation: Validation
@@ -28,10 +30,14 @@ class PlanningCheck:
     vacancies: int
     completed: datetime
 
+    # US-504, US-505, US-601 — One warning can contribute to several row badges. Count the
+    # underlying issues once.
     @property
     def total(self):
         return len(self.validation.warnings)
 
+    # US-504, US-505, US-601 — Distinguish a related occurrence outside the review from one
+    # hidden by a display filter.
     def location(self, activity_id, visible_ids):
         if activity_id not in self.activity_ids:
             return "Buiten de geselecteerde periode"
@@ -39,6 +45,8 @@ class PlanningCheck:
             return "Buiten huidige filters"
         return ""
 
+    # US-504, US-505, US-601 — Provide links to contributing assignments, optionally omitting the
+    # one already open.
     def items(self, warning, names, visible_ids, exclude=None):
         for assignment in warning.assignments:
             slot = assignment.task
@@ -48,6 +56,8 @@ class PlanningCheck:
             yield {"activity": activity, "task": task, "slot": slot,
                    "who": warning.volunteer_id, "location": self.location(slot.activity_id, visible_ids)}
 
+    # US-504, US-505, US-601 — Initialise every category so the review shows zero counts
+    # alongside populated groups.
     def categories(self, visible_ids, validation):
         """Show each issue once with all its assignments, even outside the review."""
         warnings = validation.warnings
@@ -64,6 +74,8 @@ class PlanningCheck:
             })
         return [(key.value, LABELS[key], rows) for key, rows in groups.items()]
 
+    # US-504, US-505, US-601 — Resolve the current occupant before following a warning link that
+    # may predate a replacement.
     def detail(self, visible_ids, task_id, who):
         task = MannedActivityTask.objects.select_related("activity").prefetch_related(
             "assignments__volunteer__user"
@@ -98,6 +110,8 @@ HEADINGS = {
 }
 
 
+# US-503, US-504, US-505, US-601 — Build the return URL incrementally so leaving a detail
+# restores the focused activity and expanded category.
 def show_results(query, context, activities, visible):
     check = context["check"]
     validation = check.validation
@@ -126,6 +140,8 @@ def show_results(query, context, activities, visible):
     context["categories"] = check.categories(visible, validation)
 
 
+# US-503, US-504, US-505, US-601 — Annotate the prefetched objects used by the templates and
+# report capture. Vacancies are independent of warning counts.
 def check_activities(activities):
     """Read entire workloads for participants, then restrict by occurrence identity."""
     ids = {activity.pk for activity in activities}

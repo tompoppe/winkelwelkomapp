@@ -1,4 +1,4 @@
-{# US-111 AC-04: render form-wide errors once, separately from field errors. #}
+{# US-101, US-111, US-112, US-201, US-202, US-306 — Render form-wide errors once and preserve hidden validation fields. #}
 {% if form.non_field_errors %}
   <div role="alert">{{ form.non_field_errors }}</div>
 {% elif form.errors %}

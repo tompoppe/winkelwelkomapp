@@ -5,15 +5,21 @@ from activities.models import MannedActivityTask
 from volunteers.models import Eligibility, Volunteer
 
 
+# US-103, US-308, US-501, US-502 — Removing a task cascades to its assignments. Removing a
+# referenced volunteer would erase planning history, so that direction is protected.
 class Assignment(models.Model):
     """US-103 protects linked profiles even after US-105 role removal."""
 
     task = models.ForeignKey(MannedActivityTask, related_name="assignments", on_delete=models.CASCADE)
     volunteer = models.ForeignKey(Volunteer, related_name="assignments", on_delete=models.PROTECT)
 
+    # US-501, US-502, US-505 — Enforce unique placements on writes while validation still handles
+    # imported duplicates.
     class Meta:
         unique_together = ("task", "volunteer")
 
+    # US-201, US-306, US-501, US-502 — Recheck changed links even for callers outside the editor.
+    # Exclude the current row so a replacement can use its existing place.
     @transaction.atomic
     def save(self, *args, **kwargs):
         # US-104 AC-06 / BR-005: only new or changed links need current eligibility.

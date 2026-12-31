@@ -1,3 +1,5 @@
+# US-101, US-102, US-103, US-104, US-105, US-108, US-111, US-112 — Shared Dutch labels and
+# outcomes for public forms, account details and administrative decisions.
 """Dutch (Belgium) form and feedback copy shared by Epic 1 screens."""
 ROLES = {"Volunteer": "Vrijwilliger", "Coordinator": "Coördinator", "Administrator": "Beheerder"}
 INVALID = "E-mailadres of wachtwoord is onjuist."

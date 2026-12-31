@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{# US-301, US-302, US-304, US-306, US-308 — Distinguish a rolled-back deletion from a failed read and preserve the review link. #}
 {% block content %}
 <h1>Planning</h1>
 <p role="alert">{% if deleting %}Verwijderen mislukt. Er is niets gewijzigd.{% else %}Activiteit laden lukt niet.{% endif %}</p>

@@ -20,6 +20,8 @@ from .pdf import render_pdf
 from .review import capture, compare, previous_review, review_salt
 
 
+# US-601, US-602 — The shared calendar and ready page accept ISO dates independently of local
+# display conventions.
 def endpoint(label):
     return forms.DateField(
         label=label, input_formats=["%Y-%m-%d"],
@@ -29,10 +31,12 @@ def endpoint(label):
     )
 
 
+# US-601, US-602 — Both endpoints are inclusive, so equal dates select a single day.
 class ReportPeriod(forms.Form):
     start = endpoint("Begindatum")
     end = endpoint("Einddatum")
 
+    # US-601, US-602 — Allow a single-day period and attach reversed-range errors to the end date.
     def clean(self):
         dates = super().clean()
         if dates.get("start") and dates.get("end") and dates["end"] < dates["start"]:
@@ -40,6 +44,8 @@ class ReportPeriod(forms.Form):
         return dates
 
 
+# US-504, US-505, US-601 — Read the schedule, validate and capture the baseline in one
+# transaction. Following a warning opens detail without generating a new comparison.
 @transaction.atomic
 def review_period(request, start, end, previous):
     activities = list(schedule().filter(start__date__range=(start, end)))
@@ -61,6 +67,8 @@ def review_period(request, start, end, previous):
     return context
 
 
+# US-601, US-602 — GET reviews the period. POST repeats the review against a signed baseline and
+# renders only when comparison releases a checked schedule.
 @coordinator(write=True)
 def report(request):
     final = request.method == "POST"
@@ -101,6 +109,8 @@ def report(request):
     return render(request, "reporting/report.html", context)
 
 
+# US-602 — Preserve dates for a fresh review even when the file is unavailable. The ready URL
+# contains navigation state only.
 def ready_page(request, period, file=None, context=None):
     params = {"review": request.review_url}
     if period:
@@ -117,6 +127,8 @@ def ready_page(request, period, file=None, context=None):
     })
 
 
+# US-602 — A direct GET supplies the page shell. A reload must separately present the tab's
+# resume credential.
 @coordinator()
 def ready(request):
     form = ReportPeriod(request.GET)
@@ -124,12 +136,16 @@ def ready(request):
     return ready_page(request, period)
 
 
+# US-602 — Send the current token pair and display values together so the browser can replace
+# stale credentials on resume.
 def metadata(file):
     start, end = (date.fromisoformat(d) for d in file.period)
     return {"token": file.access, "resume": file.resume, "filename": file.filename,
             "stamp": f"{start:%d/%m/%Y} – {end:%d/%m/%Y} · {file.generated:%d/%m/%Y om %H:%M}"}
 
 
+# US-602 — Check ownership and expiry for every action. A missing file returns 410 so the browser
+# can stop retrying that credential.
 @coordinator(write=True)
 def file_action(request, action):
     if request.method != "POST" or action not in {"resume", "status", "preview", "download", "suspend", "leave"}:

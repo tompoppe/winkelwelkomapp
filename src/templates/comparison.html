@@ -1,4 +1,4 @@
-{% if comparison %}
+{# US-106, US-107, US-203 — Display the BR-008 balance only when both the count and maximum are known. #}{% if comparison %}
 <p role="status"{% if comparison.exceeded %} class="exceeded"{% endif %}>
 {% if comparison.exceeded %}Maandlimiet overschreden met {{ comparison.difference }} werkdag{{ comparison.difference|pluralize:"en" }}.
 {% elif comparison.difference %}Nog {{ comparison.difference }} werkdag{{ comparison.difference|pluralize:"en" }} tot de maandlimiet.

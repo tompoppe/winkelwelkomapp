@@ -8,9 +8,13 @@ from django.core.mail.backends.smtp import EmailBackend
 from django.utils.functional import cached_property
 
 
+# US-112 — Allow local recovery tests to inspect the full reset link without contacting an SMTP
+# server.
 class LocalOutbox(BaseEmailBackend):
     """Keep local messages outside the repository, one private file per email."""
 
+    # US-112 — Write each addressed message to a private file. The delivery count tells recovery
+    # whether to retain the link.
     def send_messages(self, email_messages):
         directory = Path(settings.EMAIL_FILE_PATH)
         directory.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -26,9 +30,13 @@ class LocalOutbox(BaseEmailBackend):
         return count
 
 
+# US-112 — Track the connection stage for mail_demo diagnostics while recovery callers can
+# request silent delivery failures.
 class GmailBackend(EmailBackend):
     stage = "connection"
 
+    # US-112 — Require an encrypted connection before authentication and close partially
+    # established connections on failure.
     def open(self):
         if self.connection is not None:
             return False
@@ -63,6 +71,8 @@ class GmailBackend(EmailBackend):
             if client is not None and self.connection is None:
                 client.close()
 
+    # US-112 — Keep Django's configured trust store when populated and fall back to the system
+    # bundle only when empty.
     @cached_property
     def ssl_context(self):
         context = super().ssl_context

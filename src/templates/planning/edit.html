@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{# US-501, US-502 — Warnings inform the choice. The confirmation ties the operation to the reviewed placement. #}
 {% load static %}
 {% block content %}
 <a href="{{ back|default:request.review_url|default:'/planning/' }}">‹ Terug naar {% if from_warning %}waarschuwingen{% else %}planning{% endif %}</a>

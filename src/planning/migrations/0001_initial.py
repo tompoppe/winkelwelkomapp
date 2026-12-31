@@ -4,6 +4,8 @@ import django.db.models.deletion
 from django.db import migrations, models
 
 
+# US-308, US-501, US-502 — Create the task side of each assignment before the volunteer dependency
+# is available.
 class Migration(migrations.Migration):
 
     initial = True

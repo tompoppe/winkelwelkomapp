@@ -8,16 +8,22 @@ from django.utils import timezone
 from activities.models import ActivityTaskDefinition
 
 
+# US-110, US-202, US-403 — Bind each month's original value to the edited volunteer, including
+# during assistance.
 def limit_signer(volunteer):
     return Signer(salt=f"limits-{volunteer.pk}")
 
 
+# US-110, US-202, US-401, US-402, US-403 — Dates arrive as a complete selection across months.
+# Limits arrive as edits to individual months. Validate both before applying either.
 class AvailabilityForm(forms.Form):
     dates = forms.CharField(required=False, widget=forms.HiddenInput)
     baseline = forms.CharField(widget=forms.HiddenInput)
     month = forms.DateField(input_formats=["%Y-%m"], widget=forms.HiddenInput)
     changes = forms.JSONField(required=False, widget=forms.HiddenInput)
 
+    # US-401, US-402, US-403 — Rebuild the current selection on each request. The posted
+    # signature separately identifies what the editor originally displayed.
     def __init__(self, *args, volunteer, **kwargs):
         super().__init__(*args, **kwargs)
         self.volunteer = volunteer
@@ -26,6 +32,8 @@ class AvailabilityForm(forms.Form):
         self.selection = ", ".join(day.strftime("%d/%m/%Y") for day in sorted(self.saved))
         self.initial.update(dates=self.selection, baseline=self.signer.sign(self.selection))
 
+    # US-202, US-403 — Verify the month as well as the volunteer before accepting a limit or
+    # removal.
     def clean_changes(self):
         # Only touched months participate. A retry may already have reached
         # the requested value, but must never overwrite a third value.
@@ -67,12 +75,16 @@ class AvailabilityForm(forms.Form):
                 raise forms.ValidationError("Maandlimiet gewijzigd. Laad de kalender opnieuw.")
         return {month: days for month, (previous, days) in result.items() if days != previous}
 
+    # US-401, US-402, US-403 — Compare calendar selections independently of click order and
+    # repeated dates.
     @staticmethod
     def parse_dates(value):
         if not value:
             return set()
         return {datetime.strptime(item.strip(), "%d/%m/%Y").date() for item in value.split(",")}
 
+    # US-401, US-402, US-403 — Check the symmetric difference so unchanged historical
+    # availability can remain in the submitted selection.
     def clean(self):
         data = super().clean()
         if self.errors:
@@ -103,6 +115,8 @@ class AvailabilityForm(forms.Form):
         return data
 
 
+# US-110, US-201 — Only active definitions are editable. A submitted configuration signature
+# detects changes to the offered choices.
 class TasksForm(forms.Form):
     configuration = forms.CharField(widget=forms.HiddenInput, required=False)
     stale = "De beschikbare taken zijn gewijzigd of de keuze is ongeldig."
@@ -115,12 +129,16 @@ class TasksForm(forms.Form):
         widget=forms.CheckboxSelectMultiple,
     )
 
+    # US-110, US-201 — Bind the offered task IDs to this volunteer so a stale catalogue can be
+    # detected on submission.
     def __init__(self, *args, volunteer, **kwargs):
         super().__init__(*args, **kwargs)
         # Bind the rendered set to this profile, independent of display names.
         ids = self.fields["tasks"].queryset.order_by("pk").values_list("pk", flat=True)
         self.initial["configuration"] = Signer().signature(f"{volunteer.pk}:{list(ids)}")
 
+    # US-110, US-201 — Reject a supplied signature if the volunteer or active task set has
+    # changed.
     def clean(self):
         data = super().clean()
         if data.get("configuration") and data["configuration"] != self.initial["configuration"]:
@@ -132,6 +150,8 @@ MONTH_ERROR = "Kies een geldige maand en jaar."
 DAYS_ERROR = "Vul een geheel getal van 0 of meer in."
 
 
+# US-107, US-202, US-203, US-603, US-604 — Normalise month navigation to the first day used by
+# stored limits and planning queries.
 class PeriodForm(forms.Form):
     month = forms.DateField(
         label="Maand en jaar", input_formats=["%Y-%m"],
@@ -140,6 +160,7 @@ class PeriodForm(forms.Form):
     )
 
 
+# US-202, US-403 — Zero is an explicit maximum. Removing a limit is a separate operation.
 class LimitForm(forms.Form):
     days = forms.IntegerField(
         label="Maximum per maand", min_value=0,
@@ -147,6 +168,8 @@ class LimitForm(forms.Form):
         error_messages=dict.fromkeys(("required", "invalid", "min_value"), DAYS_ERROR),
     )
 
+    # US-202, US-403 — Use the configured database's upper bound while allowing zero as an
+    # explicit commitment.
     def clean_days(self):
         # IntegerField also accepts decimal spellings such as 1.0.
         _, maximum = connection.ops.integer_field_range("PositiveIntegerField")

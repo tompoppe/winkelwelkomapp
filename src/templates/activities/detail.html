@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{# US-302, US-304, US-305, US-306, US-308 — Keep date, staffing and deletion actions tied to the same scheduled copy. #}
 {% block content %}
 <p class="context">Activiteit beheren</p>
 <h1 tabindex="-1" {% if messages %}autofocus{% endif %}>{{ activity.name }}</h1>

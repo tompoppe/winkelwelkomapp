@@ -1,4 +1,4 @@
-<form method="get" data-period novalidate>
+{# US-107, US-202, US-203 — Retain directory search context when changing the comparison month. #}<form method="get" data-period novalidate>
   {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
   {{ period.month.as_field_group }}
   <button>Maand tonen</button>

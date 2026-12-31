@@ -26,18 +26,25 @@ SAVED = {
 }
 
 
+# US-303, US-304 — Collect wall times separately from dates so each occurrence can be checked
+# against Belgian clock changes.
 def clock(label):
     return forms.TimeField(label=label, input_formats=["%H:%M"],
                            widget=forms.TimeInput(format="%H:%M", attrs={"placeholder": "uu:mm"}),
                            error_messages={"required": MISSING, "invalid": "Vul een geldige tijd in (uu:mm)."})
 
 
+# US-304 — Show local dates on both ends of a move, including overnight activities.
 def day(label):
     return forms.DateField(label=label, widget=forms.DateInput(format="%d/%m/%Y",
                            attrs={"placeholder": "dd/mm/jjjj"}), error_messages={"required": MISSING})
 
 
+# US-301, US-302, US-303, US-304, US-305, US-306 — Each operation accepts only its own scalar
+# fields. Copied configuration remains under server control.
 class ActivityForm(forms.Form):
+    # US-301, US-302, US-303, US-304, US-305, US-306 — Reject repeated or unexpected fields before
+    # accepting an operation on a scheduled copy.
     def clean(self):
         data = super().clean()
         # US-302/305: reject attempts to replace copied data or submit task lists.
@@ -48,6 +55,8 @@ class ActivityForm(forms.Form):
         return data
 
 
+# US-301, US-303, US-305 — Keep the selected definition and any conflicting calendar days
+# alongside the posted preview.
 class CreateForm(ActivityForm):
     dates = forms.CharField(label="Startdatums", help_text="Kies datums of typ ze als dd/mm/jjjj, gescheiden door komma’s.")
     start_time = clock("Starttijd")
@@ -55,11 +64,15 @@ class CreateForm(ActivityForm):
     overnight = forms.BooleanField(label="Eindigt de volgende dag", required=False)
     preview = forms.CharField(widget=forms.HiddenInput, required=False)
 
+    # US-301, US-303, US-305 — Keep the selected source separate from posted values and collect
+    # conflicts for calendar highlighting.
     def __init__(self, *args, source, **kwargs):
         self.source = source
         self.conflicts = []
         super().__init__(*args, **kwargs)
 
+    # US-303 — Repeated clicks or typed duplicates produce a single occurrence per start day in
+    # chronological order.
     def clean_dates(self):
         dates = set()
         for raw in self.cleaned_data["dates"].split(","):
@@ -69,6 +82,8 @@ class CreateForm(ActivityForm):
                 raise ValidationError("Ongeldige datum: %(date)s", params={"date": raw})
         return sorted(dates)
 
+    # US-301, US-303 — Check the shared times on every date because a clock transition or
+    # collision can affect just one occurrence.
     def clean(self):
         data = super().clean()
         if self.errors or self.source is None:
@@ -89,16 +104,22 @@ class CreateForm(ActivityForm):
         return data
 
 
+# US-302, US-304 — Exclude the edited occurrence from duplicate detection while keeping its
+# original definition ID.
 class MoveForm(ActivityForm):
     start_date = day("Startdatum")
     start_time = clock("Starttijd")
     end_date = day("Einddatum")
     end_time = clock("Eindtijd")
 
+    # US-302, US-304 — Retain the saved occurrence for identity and duplicate checks during a
+    # move.
     def __init__(self, *args, activity, **kwargs):
         self.activity = activity
         super().__init__(*args, **kwargs)
 
+    # US-302, US-304 — Validate both local endpoints against the original type, even if its
+    # definition was removed.
     def clean(self):
         data = super().clean()
         if not self.errors:
@@ -114,17 +135,23 @@ class MoveForm(ActivityForm):
         return data
 
 
+# US-302, US-306 — Validate the spelling and storage range here. Only the service knows the
+# current number of occupants.
 class StaffingForm(ActivityForm):
     required = forms.IntegerField(
         label="Vereiste bezetting", min_value=1, max_value=9223372036854775807,
         error_messages=dict.fromkeys(("invalid", "required", "min_value", "max_value"), ERRORS["positive"]),
     )
 
+    # US-306 — Require decimal digits even when Django could coerce the submitted value to an
+    # integer.
     def clean_required(self):
         if not self.data["required"].strip().isdecimal():
             raise ValidationError(ERRORS["positive"])
         return self.cleaned_data["required"]
 
+    # US-306 — Return the live minimum to the field so the coordinator can correct a stale
+    # proposal.
     def below_actual(self, filled):
         people = "is al 1 vrijwilliger" if filled == 1 else f"zijn al {filled} vrijwilligers"
         self.add_error("required", f"Er {people} ingepland. Vul minstens {filled} in.")

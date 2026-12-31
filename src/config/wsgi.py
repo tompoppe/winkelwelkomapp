@@ -13,4 +13,5 @@ from django.core.wsgi import get_wsgi_application
 
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'config.settings')
 
+# Initialise the WSGI server with the same project settings as the management commands.
 application = get_wsgi_application()

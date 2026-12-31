@@ -15,6 +15,8 @@ from django.template.loader import render_to_string
 from config.mail import GmailBackend, LocalOutbox
 
 
+# US-112 — Use the SMTP stage to distinguish configuration problems from rejected credentials in
+# the diagnostic command.
 def gmail_error(error, stage, port):
     """Keep SMTP diagnostics useful without printing addresses or server payloads."""
     if isinstance(error, smtplib.SMTPRecipientsRefused):
@@ -46,14 +48,19 @@ def gmail_error(error, stage, port):
     return f"{detail} SMTP {status}"
 
 
+# US-112 — Exercise the recovery mail transport independently. Actual delivery requires an
+# explicit Gmail option.
 class Command(BaseCommand):
     help = "Preview a Dutch test email locally or send one via Gmail."
 
+    # US-112 — Keep delivery opt-in and allow testing either supported Gmail transport.
     def add_arguments(self, parser):
         parser.add_argument("--gmail", action="store_true", help="Send via Gmail.")
         parser.add_argument("--to", help="Single recipient. Defaults to the Gmail sender.")
         parser.add_argument("--port", type=int, choices=(465, 587), help="Gmail SMTP port.")
 
+    # US-112 — Exercise delivery independently of reset tokens. Local previews never use
+    # configured Gmail credentials.
     def handle(self, *args, **options):
         recipient = options["to"]
         if recipient is not None:
@@ -105,6 +112,8 @@ class Command(BaseCommand):
                         raise CommandError("Gmail did not accept the test message.")
                     stage = "disconnect"
             except OSError as error:
+                # US-112 — Once SMTP accepts a message, a failed disconnect should not prompt a
+                # duplicate send.
                 if stage == "disconnect":
                     self.stderr.write("Gmail accepted the message but disconnect failed.")
                 else:

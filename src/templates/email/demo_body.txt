@@ -1,4 +1,4 @@
-Dag!
+{# US-112 — Exercise mail delivery without embedding a live recovery link. #}Dag!
 
 Dit is een testbericht van Winkel Welkom. Hiermee controleer je de e-mailinstellingen van de planner.
 

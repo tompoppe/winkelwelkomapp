@@ -18,6 +18,8 @@ DAY = {"start": "2027-01-31", "end": "2027-01-31", "check": "1"}
 BRUSSELS = ZoneInfo("Europe/Brussels")
 
 
+# US-601, US-602 — Start report requests with explicit coordinator access so revocation can be
+# exercised mid-flow.
 @pytest.fixture
 def coordinator(person, client):
     grant(person, "Coordinator")
@@ -25,6 +27,8 @@ def coordinator(person, client):
     return person
 
 
+# US-601, US-602 — An activity crossing into February still belongs in a January report by its
+# Belgian start date.
 @pytest.fixture
 def overnight(task):
     activity = task.activity
@@ -34,6 +38,7 @@ def overnight(task):
     return activity
 
 
+# US-601 — Create comparable occurrences with independent intervals and staffing for scope tests.
 def occurrence(source, start, hours=2):
     item = Activity.objects.create(
         definition=source.definition, name=source.name, start=start,
@@ -42,6 +47,7 @@ def occurrence(source, start, hours=2):
     return item.tasks.create(definition=task.definition, name=task.name, number_of_volunteers=2)
 
 
+# US-105, US-601, US-602 — Recheck coordinator access when opening or continuing a report.
 def test_coordinator_only_access_and_revocation(client, admin, person):
     client.force_login(admin)
     assert client.get(REPORT, DAY).status_code == 403
@@ -57,6 +63,7 @@ def test_coordinator_only_access_and_revocation(client, admin, person):
     assert client.get(REPORT, DAY).status_code == 403
 
 
+# US-307, US-601 — Initialise dates from planning and preserve the return path.
 @pytest.mark.parametrize("scope, first, last", [
     ("month", "2028-02-01", "2028-02-29"),
     ("range", "2026-12-31", "2027-01-01"),
@@ -75,6 +82,7 @@ def test_preselection_and_origin(client, coordinator, overnight, scope, first, l
     assert b"Rapport aanmaken" not in initial.content
 
 
+# US-601 — Reject invalid endpoints before querying the schedule.
 @pytest.mark.parametrize("start,end,field,message", [
     ("", "2027-01-01", "start", "Selecteer een begindatum."),
     ("2027-01-01", "", "end", "Selecteer een einddatum."),
@@ -89,6 +97,7 @@ def test_field_errors_before_check(client, coordinator, start, end, field, messa
     assert b'aria-invalid="true"' in page.content
 
 
+# US-601 — Include unstaffed work and both local start-date boundaries.
 def test_inclusive_belgian_starts_and_unstaffed_activities(client, coordinator, overnight):
     first = occurrence(overnight, datetime(2026, 12, 31, 0, 5, tzinfo=BRUSSELS))
     occurrence(overnight, first.activity.start - timedelta(minutes=10))
@@ -104,6 +113,7 @@ def test_inclusive_belgian_starts_and_unstaffed_activities(client, coordinator, 
     assert b"Er zijn geen activiteiten gepland voor de geselecteerde periode. Kies een andere periode." in empty.content
 
 
+# US-504, US-505, US-601 — Retain external warning context while counting shared issues only once.
 def test_fresh_check_shared_warning_and_external_context(client, coordinator, overnight, admin):
     grant(admin, "Volunteer")
     volunteer = admin.volunteer
@@ -126,6 +136,7 @@ def test_fresh_check_shared_warning_and_external_context(client, coordinator, ov
     assert b"Vervangen" not in detail.content
 
 
+# US-601 — A failed check must preserve the selected dates for another attempt.
 def test_failed_check_retains_period_and_retry(client, coordinator, overnight):
     with patch("reporting.views.check_activities", side_effect=DatabaseError):
         page = client.get(REPORT, DAY)
@@ -135,17 +146,22 @@ def test_failed_check_retains_period_and_retry(client, coordinator, overnight):
     assert client.get(REPORT, DAY).context["check"].activity_ids == {overnight.pk}
 
 
+# US-601 — Submit the baseline returned by the previous review so intervening edits are
+# observable.
 def final_check(client, page, **changes):
     data = {"start": DAY["start"], "end": DAY["end"], "baseline": page.context["baseline"]}
     return client.post(REPORT, {**data, **changes})
 
 
+# US-601 — Create a real placement so review comparisons include the volunteer's identity.
 def staff(user, task):
     grant(user, "Volunteer")
     user.volunteer.tasks.add(task.definition)
     return Assignment.objects.create(volunteer=user.volunteer, task=task)
 
 
+# US-601 — Detect substitutions despite equal totals and compare the next attempt against the
+# updated review.
 def test_equal_count_replacement_and_repeated_checks(client, coordinator, overnight, admin):
     task = overnight.tasks.get()
     link = staff(admin, task)
@@ -179,6 +195,8 @@ def test_equal_count_replacement_and_repeated_checks(client, coordinator, overni
     assert empty.context["empty"] and "baseline" not in empty.context
 
 
+# US-505, US-601 — Distinguish external edits affecting a reviewed warning from unrelated schedule
+# changes.
 def test_relevant_external_changes_and_irrelevant_edits(client, coordinator, overnight, admin):
     task = overnight.tasks.get()
     staff(admin, task)
@@ -203,6 +221,7 @@ def test_relevant_external_changes_and_irrelevant_edits(client, coordinator, ove
     assert b"Waarschuwing vervallen" in resolved.content and b"(-1)" in resolved.content
 
 
+# US-103, US-601 — Q-022 masks the prior name when showing changes after anonymisation.
 def test_anonymised_identity_is_masked_in_former_review(client, coordinator, overnight, admin):
     from accounts.management_views import anonymise
 
@@ -217,6 +236,7 @@ def test_anonymised_identity_is_masked_in_former_review(client, coordinator, ove
     assert final_check(client, page).context["checked_schedule"]
 
 
+# US-601 — Retry a failed final read against the last successful baseline.
 def test_final_failure_retries_against_last_success(client, coordinator, overnight):
     first = client.get(REPORT, DAY)
     with patch("reporting.views.check_activities", side_effect=DatabaseError):
@@ -231,6 +251,7 @@ def test_final_failure_retries_against_last_success(client, coordinator, overnig
     assert page.context["previous_time"] == first.context["check"].completed
 
 
+# US-601 — Require a fresh check when the period, session or signed review no longer matches.
 def test_period_session_and_invalid_baselines_require_fresh_review(client, coordinator, overnight):
     first = client.get(REPORT, DAY)
     for page in [final_check(client, first, start="2027-01-01"),
@@ -245,10 +266,12 @@ def test_period_session_and_invalid_baselines_require_fresh_review(client, coord
     assert final_check(client, first).status_code == 403
 
 
+# US-602 — Exercise the same POST endpoint for active access and reload credentials.
 def file_request(client, action, token):
     return client.post(f"/planning/report/file/{action}/", {"token": token})
 
 
+# US-601, US-602 — Verify printable PDF content and byte identity across preview and download.
 def test_download_exact_snapshot_and_printable_content(client, coordinator, overnight, admin):
     from io import BytesIO
     from pypdf import PdfReader
@@ -285,6 +308,7 @@ def test_download_exact_snapshot_and_printable_content(client, coordinator, over
     assert b"Nieuw rapport aanmaken" in client.get(new.context["ready_url"]).content
 
 
+# US-602 — Q-023 rotates reload credentials and limits file release to the originating tab.
 def test_reload_rotates_credentials_and_leave_only_ends_one_tab(client, coordinator, overnight):
     review = client.get(REPORT, DAY)
     first, second = [final_check(client, review).context["file"] for _ in range(2)]
@@ -302,6 +326,8 @@ def test_reload_rotates_credentials_and_leave_only_ends_one_tab(client, coordina
     assert file_request(client, "download", second.access).content == second.data
 
 
+# US-103, US-105, US-111, US-602 — Invalidate access when the owner loses authority or a printed
+# identity is anonymised.
 def test_access_ends_on_role_loss_logout_or_anonymisation(client, coordinator, overnight, admin):
     from accounts.management_views import anonymise
     from django.test import Client
@@ -331,6 +357,8 @@ def test_access_ends_on_role_loss_logout_or_anonymisation(client, coordinator, o
     assert file_request(client, "download", another.access).status_code == 410
 
 
+# US-601, US-602 — Require another check after PDF rendering fails so retry cannot serve stale
+# data.
 def test_render_failure_rechecks_before_retry(client, coordinator, overnight):
     review = client.get(REPORT, DAY)
     with patch("reporting.views.render_pdf", side_effect=OSError):
@@ -344,6 +372,7 @@ def test_render_failure_rechecks_before_retry(client, coordinator, overnight):
         renderer.assert_not_called()
 
 
+# US-602 — Verify pagination keeps an occurrence together when it fits on a fresh page.
 def test_long_schedule_uses_whole_activity_page_breaks(client, coordinator, overnight):
     from io import BytesIO
     from pypdf import PdfReader
@@ -364,6 +393,7 @@ def test_long_schedule_uses_whole_activity_page_breaks(client, coordinator, over
             assert (f"Blok-{index:02}" in content) == (f"Taak-{index:02}" in content)
 
 
+# US-601, US-602 — Q-023 replaces only the file belonging to the generating flow.
 def test_replacement_is_local_to_originating_flow(client, coordinator, overnight):
     first = client.get(REPORT, DAY)
     second = client.get(REPORT, DAY)

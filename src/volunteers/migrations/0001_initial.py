@@ -5,6 +5,8 @@ from django.conf import settings
 from django.db import migrations, models
 
 
+# US-104, US-105, US-201, US-202, US-401, US-402, US-403 — Keep eligibility, available dates and
+# monthly limits attached to the persistent volunteer profile.
 class Migration(migrations.Migration):
 
     initial = True

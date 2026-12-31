@@ -3,6 +3,7 @@
 from django.db import migrations, models
 
 
+# US-101, US-111 — Establish the custom account table used for email authentication.
 class Migration(migrations.Migration):
 
     initial = True

@@ -13,6 +13,8 @@ JAN = date(2027, 1, 1)
 FEB = date(2027, 2, 1)
 
 
+# US-201, US-202, US-203 — Start each personal editor with an approved volunteer and an empty
+# availability list.
 @pytest.fixture
 def volunteer(client, person):
     grant(person, "Volunteer")
@@ -20,6 +22,8 @@ def volunteer(client, person):
     return person.volunteer
 
 
+# US-201 — Detect catalogue changes while retaining links to retired and missing definitions under
+# Q-009.
 def test_us201_configuration_changes(client, volunteer, task, admin):
     path = "/personal/tasks/"
     retired = task.definition
@@ -56,6 +60,7 @@ def test_us201_configuration_changes(client, volunteer, task, admin):
     assert b"Geen taken beschikbaar" in client.get(f"/assist/{volunteer.pk}/tasks/").content
 
 
+# US-202 — Keep a zero maximum distinct from removal and isolate edits by month.
 def test_us202_period_and_removal(client, volunteer, admin):
     path = "/personal/limits/"
     limits = volunteer.availability.limits
@@ -84,6 +89,7 @@ def test_us202_period_and_removal(client, volunteer, admin):
     assert int(client.session["_auth_user_id"]) == admin.pk
 
 
+# US-202 — Reject invalid periods and nonintegral or out-of-range maxima before writing.
 def test_us202_invalid_input(client, volunteer):
     path = "/personal/limits/"
     limit = volunteer.availability.limits.create(month=JAN, days=3)
@@ -97,6 +103,8 @@ def test_us202_invalid_input(client, volunteer):
     assert limit.days == 3
 
 
+# US-203 — Control the occurrence start independently of the test clock to exercise monthly
+# working-day counts.
 def assign(volunteer, task, start):
     activity = Activity.objects.create(
         definition=task.activity.definition, name="Winkel", start=start, end=start + timedelta(hours=4),
@@ -107,6 +115,7 @@ def assign(volunteer, task, start):
     return Assignment.objects.create(task=work, volunteer=volunteer)
 
 
+# US-203 — BR-008 derives distinct local working days from the current assignments.
 def test_us203_live_comparison(client, volunteer, task):
     volunteer.tasks.add(task.definition)
     path = "/profile/?month=2027-01"
@@ -136,6 +145,8 @@ def test_us203_live_comparison(client, volunteer, task):
     assert response.context["assigned"] == 1 and "comparison" not in response.context
 
 
+# US-105, US-107, US-203 — Retained limits reappear after reinstatement. Viewing comparisons also
+# requires schedule access.
 def test_us203_retained_profile(client, volunteer, admin):
     volunteer.availability.limits.create(month=JAN, days=1)
     revoke(volunteer.user, "Volunteer")
@@ -153,10 +164,13 @@ def test_us203_retained_profile(client, volunteer, admin):
     assert b"Geen maandlimiet" in client.get("/profile/?month=2027-01").content
 
 
+# US-201, US-202, US-203 — Simulate a database outage to distinguish failed reads from missing
+# values and verify rollback on writes.
 def fail(*args, **kwargs):
     raise DatabaseError("unavailable")
 
 
+# US-203 — A failed count or limit query must leave the independently loaded value visible.
 def test_us203_partial_failure(client, volunteer, monkeypatch):
     volunteer.availability.limits.create(month=JAN, days=4)
     path = "/profile/?month=2027-01"
@@ -171,6 +185,8 @@ def test_us203_partial_failure(client, volunteer, monkeypatch):
     assert b"Geen maandlimiet" not in page and b"Probeer opnieuw" in page
 
 
+# US-201, US-202 — Preserve the saved limit after a failed write and disable editing when task
+# retrieval fails.
 def test_failed_writes(client, volunteer, monkeypatch):
     limit = volunteer.availability.limits.create(month=JAN, days=4)
     monkeypatch.setattr(MonthLimit, "save", fail)
@@ -184,6 +200,8 @@ def test_failed_writes(client, volunteer, monkeypatch):
     assert b"Probeer opnieuw" in page.content and b"Opslaan" not in page.content
 
 
+# US-105, US-110, US-202 — Recheck target membership both during access polling and on an assisted
+# save.
 def test_assistance_access_ends_on_role_loss(client, volunteer, admin):
     grant(admin, "Coordinator")
     client.force_login(admin)
@@ -196,6 +214,7 @@ def test_assistance_access_ends_on_role_loss(client, volunteer, admin):
     assert not volunteer.availability.limits.exists()
 
 
+# US-201 — Roll back deselections if adding a newly selected task fails.
 def test_us201_atomic_replacement(client, volunteer, monkeypatch):
     original, replacement = ActivityTaskDefinition.objects.all()[:2]
     volunteer.tasks.add(original)
@@ -205,6 +224,7 @@ def test_us201_atomic_replacement(client, volunteer, monkeypatch):
     assert volunteer.tasks.get() == original
 
 
+# US-110, US-202, US-203 — Carry the assisted identity and selected month through period changes.
 def test_assisted_period_navigation(client, volunteer, admin):
     grant(admin, "Coordinator")
     client.force_login(admin)
@@ -219,6 +239,7 @@ def test_assisted_period_navigation(client, volunteer, admin):
     assert b"Opslaan voor Jos" in response.content
 
 
+# US-203, US-604 — Keep the comparison month when following the shortcut to personal assignments.
 def test_ux203_profile_to_personal_planning(client, volunteer, task):
     from django.utils import timezone
 
@@ -246,6 +267,8 @@ def test_ux203_profile_to_personal_planning(client, volunteer, task):
     assert client.post(url).status_code == 405
 
 
+# US-107, US-110, US-203, US-604 — Viewing another person's count grants no access to their
+# personal schedule.
 def test_ux203_comparison_does_not_grant_personal_access(client, volunteer, admin, task):
     grant(admin, "Volunteer")
     target = admin.volunteer
@@ -262,6 +285,7 @@ def test_ux203_comparison_does_not_grant_personal_access(client, volunteer, admi
     assert client.get("/personal/assignments/").status_code == 403
 
 
+# US-603, US-604 — Keep navigation consistent between both planning tabs.
 def test_planning_tabs_share_month_picker_and_styles(client, volunteer):
     styles = set()
     for path in ("/planning/", "/personal/assignments/", "/personal/planning/"):

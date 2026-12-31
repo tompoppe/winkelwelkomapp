@@ -1,4 +1,4 @@
-<strong>{% if incoming and outgoing %}{{ outgoing.user.name }} vervangen door {{ incoming.user.name }}{% elif incoming %}{{ incoming.user.name }} toegewezen{% else %}{{ outgoing.user.name }} verwijderd{% endif %} · {{ task.name }}</strong>
+{# US-501, US-502, US-504, US-505 — Report the updated workload for each affected volunteer after the change. #}<strong>{% if incoming and outgoing %}{{ outgoing.user.name }} vervangen door {{ incoming.user.name }}{% elif incoming %}{{ incoming.user.name }} toegewezen{% else %}{{ outgoing.user.name }} verwijderd{% endif %} · {{ task.name }}</strong>
 <div>{{ task.activity.name }} · {{ task.activity.start|date:"DATETIME_FORMAT" }} · {{ task.filled }}/{{ task.number_of_volunteers }} ingepland · {{ task.unfilled }} open</div>
 {% for change in changes %}
 <div>{{ change.name }} · {{ month|date:"F Y" }} · {{ change.days }} werkdag{{ change.days|pluralize:"en" }} ingepland · {% if change.maximum == None %}Geen maandlimiet{% else %}Maandlimiet {{ change.maximum }}{% endif %}</div>

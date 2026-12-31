@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{# US-103 — The submitted action must still match the server's deletion or anonymisation decision. #}
 {% block content %}
 <p class="context">Gebruikers</p>
 <h1>{% if action == 'anonymise' %}Profiel anonimiseren{% else %}Account verwijderen{% endif %}</h1>

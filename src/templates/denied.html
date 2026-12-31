@@ -1,2 +1,3 @@
 {% extends "base.html" %}
+{# US-105, US-110, US-111 — Return an assisted user to the directory without exposing details about the target. #}
 {% block content %}<h1>Geen toegang</h1>{% if return_directory %}<a href="/volunteers/">Terug naar Gebruikers</a>{% else %}<a href="/overview/">Naar overzicht</a>{% endif %}{% endblock %}

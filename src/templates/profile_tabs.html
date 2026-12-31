@@ -1,4 +1,4 @@
-<nav class="actions planning-tabs profile-tabs" data-sections aria-label="{% if readonly %}Vrijwilligersprofiel{% else %}Mijn profiel{% endif %}">
+{# US-106, US-107, US-110, US-201, US-202, US-403 — Keep directory navigation read-only and preserve the month across editor tabs. #}<nav class="actions planning-tabs profile-tabs" data-sections aria-label="{% if readonly %}Vrijwilligersprofiel{% else %}Mijn profiel{% endif %}">
   {% if readonly %}
   <a {% if section == "availability" %}aria-current="page" {% endif %}href="{% querystring tab=None month=month|date:'Y-m' %}">Beschikbaarheid</a>
   <a {% if section == "tasks" %}aria-current="page" {% endif %}href="{% querystring tab='tasks' month=month|date:'Y-m' %}">Taken</a>

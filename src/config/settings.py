@@ -10,6 +10,8 @@ project = BASE_DIR.parent
 DATABASE_DIR = Path(data_override) if data_override else project.with_name(project.name + "db")
 SECRET_DIR.mkdir(mode=0o700, parents=True, exist_ok=True)
 DATABASE_DIR.mkdir(mode=0o700, parents=True, exist_ok=True)
+# US-101, US-103, US-111 — Persist the signing secret across restarts. Anonymised identity
+# reservations and session checks depend on this key.
 key_file = SECRET_DIR / "secret.key"
 if not key_file.exists():
     with key_file.open("x") as stream:
@@ -20,6 +22,7 @@ SECRET_KEY = key_file.read_text().strip()
 DEBUG = True
 ALLOWED_HOSTS = ["localhost", "127.0.0.1", "192.168.0.230"]
 """[::1]"""
+# US-101, US-111, US-112 — Use the email-based account model for sign-in and password recovery.
 AUTH_USER_MODEL = "accounts.User"
 PASSWORD_HASHERS = [
     "django.contrib.auth.hashers.Argon2PasswordHasher",
@@ -73,6 +76,8 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
+# US-103, US-105, US-301, US-304, US-306, US-501, US-502 — Begin SQLite write transactions before
+# reading the state that authorises a change.
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
@@ -86,6 +91,7 @@ DATABASES = {
 # Password validation
 # https://docs.djangoproject.com/en/5.2/ref/settings/#auth-password-validators
 
+# US-101, US-112 — Apply one password policy to registration and recovery.
 AUTH_PASSWORD_VALIDATORS = [
     {
         'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
@@ -109,6 +115,8 @@ LANGUAGE_CODE = 'nl-be'
 LANGUAGES = [('nl-be', 'Nederlands (België)')]
 FORMAT_MODULE_PATH = 'config.formats'
 
+# US-303, US-401, US-504, US-601, US-603, US-604 — The local start date determines the working
+# day and report period, even when the UTC date differs.
 TIME_ZONE = 'Europe/Brussels'
 
 USE_I18N = True
@@ -128,7 +136,7 @@ STATICFILES_DIRS = [BASE_DIR / 'static']
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 
-# Offline by default. Both environment variables opt this process into Gmail.
+# US-112 — Offline by default. Both environment variables opt this process into Gmail.
 EMAIL_FILE_PATH = SECRET_DIR / "outbox"
 EMAIL_HOST = "smtp.gmail.com"
 EMAIL_PORT = 587

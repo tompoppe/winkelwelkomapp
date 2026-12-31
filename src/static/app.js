@@ -7,6 +7,7 @@ if (exchange) {
 }
 
 const menu = document.querySelector("#menu");
+// US-111 — Keep the compact navigation's expanded state in sync with its toggle.
 menu?.addEventListener("click", () => {
   menu.setAttribute("aria-expanded", menu.getAttribute("aria-expanded") !== "true");
 });
@@ -17,21 +18,34 @@ document.querySelector(path === "planning" ? "#tabs [data-planning]" :
   ?.setAttribute("aria-current", "page");
 document.querySelector('[aria-invalid="true"], form [role="alert"]:has(.nonfield) + div input')?.focus();
 
+// US-107, US-202, US-203 — Hide comparison values as soon as the displayed month differs from
+// the server response.
 const period = document.querySelector("[data-period]");
 const month = period?.elements.month;
 const values = document.querySelector("[data-month-values]");
+// US-107, US-202, US-203 — Load saved values for the newly selected month.
 month?.addEventListener("change", () => period.requestSubmit());
+// US-107, US-202, US-203 — Hide the old figures while the browser is still editing the month.
 month?.addEventListener("input", () => {
   if (values) values.hidden = month.value !== month.defaultValue;
 });
+// US-201, US-202, US-401, US-402, US-403 — Ordinary forms track input. The calendar computes its
+// own dirty state because toggling a date twice can undo an edit.
 let dirty = !!document.querySelector("[data-edit] [role=alert]");
+// US-201, US-202, US-301, US-303, US-304, US-306 — Track unsaved edits for ordinary forms that do
+// not compute their own change set.
 document.querySelector("[data-edit]:not([data-availability])")?.addEventListener("input", () => { dirty = true; });
+// US-201, US-202, US-301, US-303, US-304, US-306, US-401, US-402, US-403 — Warn before abandoning
+// an unsaved draft through browser navigation.
 window.addEventListener("beforeunload", event => {
   if (dirty) {
     event.preventDefault();
     event.returnValue = true;
   }
 });
+// US-101, US-102, US-103, US-104, US-105, US-107, US-111, US-112, US-201, US-202, US-301, US-303,
+// US-304, US-306, US-308, US-503, US-601 — Guard ordinary form submissions against duplicate
+// requests and cancelled confirmations.
 document.addEventListener("submit", event => {
   const form = event.target;
   if (form.ariaBusy === "true" || !navigator.onLine) {
@@ -59,6 +73,7 @@ document.addEventListener("submit", event => {
   if (form.hasAttribute("data-generate")) busy.textContent = "Rapport aanmaken…";
   busy.hidden = false;
 });
+// US-107 — Clearing the search field restores the full directory.
 document.querySelector("#q")?.addEventListener("search", event => {
   if (!event.target.value) event.target.form.requestSubmit();
 });
@@ -67,6 +82,8 @@ document.querySelector("#q")?.addEventListener("search", event => {
 const version = document.body.dataset.access;
 const assisted = document.querySelector("[data-assist]")?.dataset.assist;
 const accessUrl = assisted ? "/access/?assist=" + assisted : "/access/";
+// US-105, US-110, US-111 — Discard stale private content when access changes. A temporary outage
+// leaves the draft in place and shows an offline notice.
 async function checkAccess() {
   if (!version) return;
   try {
@@ -87,6 +104,8 @@ if (version) {
   setInterval(checkAccess, 2000);
   window.addEventListener("focus", checkAccess);
 }
+// US-105, US-107, US-110, US-111, US-202, US-203, US-307, US-503, US-504, US-505, US-603, US-604
+// — Revalidate private state after browser history restores a cached document.
 window.addEventListener("pageshow", event => {
   if (event.persisted) {
     if (period || document.querySelector("[data-availability], [data-readonly-profile], .check-results, [data-review]")) {
@@ -94,6 +113,8 @@ window.addEventListener("pageshow", event => {
       location.reload();
       return;
     }
+    // US-111 — Release stale submission indicators before checking whether the session still
+    // applies.
     document.querySelectorAll("form").forEach(form => form.ariaBusy = "false");
     document.querySelector("#busy").hidden = true;
     checkAccess();
@@ -104,6 +125,8 @@ window.addEventListener("pageshow", event => {
 const remaining = document.querySelector("#remaining");
 if (remaining) {
   const required = document.querySelector("#id_required");
+  // US-306 — Show the projected vacancy count only for a valid requirement that covers existing
+  // placements.
   const showRemaining = () => {
     const count = required.valueAsNumber;
     remaining.value = Number.isInteger(count) && count > 0 && count >= Number(remaining.dataset.filled)

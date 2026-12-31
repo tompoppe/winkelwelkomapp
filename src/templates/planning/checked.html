@@ -1,1 +1,1 @@
-<small>Laatst gecontroleerd op <time datetime="{{ check.completed|date:'c' }}">{{ check.completed|date:"DATE_FORMAT" }} om {{ check.completed|date:"TIME_FORMAT" }}</time></small>
+{# US-503, US-504, US-505, US-601 — Show the time of the completed check even if the schedule changes afterwards. #}<small>Laatst gecontroleerd op <time datetime="{{ check.completed|date:'c' }}">{{ check.completed|date:"DATE_FORMAT" }} om {{ check.completed|date:"TIME_FORMAT" }}</time></small>

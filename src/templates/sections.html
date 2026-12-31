@@ -1,4 +1,4 @@
-<div class="actions{% if personal_tab %} planning-tabs{% endif %}" data-sections>
+{# US-110, US-603, US-604 — Keep the assisted profile links available from both planning tabs. #}<div class="actions{% if personal_tab %} planning-tabs{% endif %}" data-sections>
 {% if not personal_tab or assisting %}
 {% include "section_link.html" with key="availability" label="Beschikbaarheid" %}
 {% include "section_link.html" with key="tasks" label="Taken" %}

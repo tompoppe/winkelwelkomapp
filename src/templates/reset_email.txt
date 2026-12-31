@@ -1,4 +1,4 @@
-Wachtwoord opnieuw instellen
+{# US-112 — The URL includes a fragment token for exchange on the reset page. #}Wachtwoord opnieuw instellen
 
 Gebruik deze link binnen 24 uur om je wachtwoord opnieuw in te stellen.
 {{ url|safe }}

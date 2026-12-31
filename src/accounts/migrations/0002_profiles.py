@@ -5,6 +5,8 @@ from django.conf import settings
 from django.db import migrations, models
 
 
+# US-102, US-104, US-105, US-111 — Separate approval state, session invalidation and staff
+# profiles from group membership.
 class Migration(migrations.Migration):
 
     dependencies = [

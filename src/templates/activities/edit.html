@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{# US-302, US-304, US-306 — The presence of a task selects staffing edits. Otherwise the form moves the entire occurrence. #}
 {% block content %}
 <p class="context">Planning · {{ activity.name }}</p>
 <h1>{% if task %}Bezetting wijzigen · {{ task.name }}{% else %}Datum en tijd wijzigen{% endif %}</h1>

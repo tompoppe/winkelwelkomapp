@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{# US-504, US-505, US-601 — Reports share the warning details with planning while keeping their own return path. #}
 {% block content %}
 <a href="{{ origin }}{% if expanded %}#category-{{ expanded }}{% endif %}">‹ Terug naar {% if focus_activity %}activiteitswaarschuwingen{% else %}controleresultaten{% endif %}</a>
 <h1>Waarschuwingen bij toewijzing</h1>

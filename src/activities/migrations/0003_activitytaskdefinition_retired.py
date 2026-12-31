@@ -3,6 +3,8 @@
 from django.db import migrations, models
 
 
+# US-201, US-301, US-305 — Q-009 allows task definitions to leave active choices without losing
+# historical references.
 class Migration(migrations.Migration):
 
     dependencies = [

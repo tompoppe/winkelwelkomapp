@@ -23,11 +23,14 @@ from .forms import FORMS, SAVED, PeriodForm, limit_signer
 from .models import Volunteer, VolunteerAvailabilityList
 
 
+# US-107 — Return keyboard focus to the specific profile link in a multi-role directory entry.
 def focus_key(role, pk):
     # Preserve existing Volunteer return links. Profile tables can share a PK.
     return str(pk) if role == "Volunteer" else f"{role.lower()}-{pk}"
 
 
+# US-107, US-110 — List each account once and use current memberships to decide which profile
+# links to expose.
 @protected("directory")
 def directory(request):
     query = request.GET.get("q", "")
@@ -54,6 +57,9 @@ def directory(request):
     })
 
 
+# US-107, US-110, US-202, US-203, US-307, US-503, US-504, US-505, US-603, US-604 — Prefer
+# submitted values so validation errors stay on the selected month. Default to the local month on
+# initial navigation.
 def select_period(request, context):
     if request.method == "POST":
         data = request.POST
@@ -67,6 +73,8 @@ def select_period(request, context):
         return context["month"]
 
 
+# US-106, US-107, US-110, US-202, US-203, US-403 — Load counts and maxima independently so one
+# failed read leaves the other value visible.
 def load_month(person, context):
     month = context["month"]
     try:
@@ -86,6 +94,8 @@ def load_month(person, context):
                 context["comparison"] = MonthlyComparison(count, limit.days)
 
 
+# US-107, US-110, US-203 — Resolve another user's current profile. Assistance starts through a
+# separate route and comparison data requires scheduling access.
 @protected("directory")
 def profile(request, pk, role="Volunteer"):
     """US-106/107: an unavailable field is different from an empty value."""
@@ -138,6 +148,8 @@ def profile(request, pk, role="Volunteer"):
     return render(request, "profile.html", context)
 
 
+# US-110, US-201, US-202, US-401, US-402, US-403 — Apply validated changes within the caller's
+# transaction. Calendar saves reuse the single-month operations and return one combined receipt.
 def update(person, section, data):
     # US-110 AC-04/05: update current values only. Keep unresolved task identities.
     if section == "tasks":
@@ -175,6 +187,9 @@ def update(person, section, data):
     )
 
 
+# US-106, US-110, US-201, US-202, US-203, US-401, US-402, US-403 — A month fragment refreshes the
+# comparison and signed limit without replacing the cross-month draft. JSON saves return the
+# destination for a fresh read.
 def edit(request, context):
     person, section = context["person"], context["section"]
     post = request.POST if request.method == "POST" else None
@@ -233,6 +248,8 @@ def edit(request, context):
     return render(request, "work.html", context)
 
 
+# US-106, US-110, US-201, US-202, US-203, US-401, US-402, US-403, US-603, US-604 — Choose the
+# required grant from the route before resolving a profile. Only editor sections accept writes.
 @protected(write=True)
 def work(request, section, pk=None):
     # US-110: the target lives in the URL, never in the actor's session.
@@ -267,6 +284,8 @@ def work(request, section, pk=None):
     return planning_page(request, context)
 
 
+# US-203, US-307, US-503, US-504, US-505, US-603, US-604 — Dual-role users start on their own
+# assignments. Coordinators without a volunteer profile start on the full schedule.
 @protected("schedule")
 def planning(request):
     if "personal" in request.grants:
@@ -274,6 +293,8 @@ def planning(request):
     return planning_page(request, {"section": "planning"})
 
 
+# US-110, US-203, US-307, US-503, US-504, US-505, US-601, US-603, US-604 — Assistance permits
+# consultation only. Review actions require the coordinator's own full planning view.
 def planning_page(request, context):
     checking = "check" in request.GET
     if checking and (context["section"] != "planning" or context.get("assisting")

@@ -1,4 +1,4 @@
-<span class="ratio"><span class="visually-hidden">Ingepland / vereist </span>{{ counts.filled }}/{{ counts.required }}</span>
+{# US-307, US-503, US-504, US-505, US-603 — Only occurrence badges open a focused review. The total counts shared warnings once. #}<span class="ratio"><span class="visually-hidden">Ingepland / vereist </span>{{ counts.filled }}/{{ counts.required }}</span>
 <span class="staffing {% if not counts.vacancies %}full{% elif counts.filled %}partial{% else %}vacant{% endif %}">{{ counts.vacancies }} open</span>
 {% if check %}
 {% if activity and warnings %}

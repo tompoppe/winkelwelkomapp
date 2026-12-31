@@ -11,15 +11,21 @@ from .checks import check_activities, show_results
 from .monthly import assigned_days
 
 
+# US-107, US-307, US-603, US-604 — Use the month input's ISO value for links across profile and
+# planning tabs.
 def month_key(day):
     return day.isoformat()[:7]
 
 
+# US-107, US-307, US-603, US-604 — Carry navigation across year boundaries and omit links beyond
+# the supported calendar.
 def adjacent(month, step):
     year, index = divmod(month.year * 12 + month.month - 1 + step, 12)
     return month_key(date(year, index + 1, 1)) if 1 <= year <= 9999 else None
 
 
+# US-307, US-603, US-604 — In the current month start at today's first occurrence or the next
+# available one. Fall back to the last row after the final start.
 def initial_position(starts, month):
     today = timezone.localdate()
     if month != today.replace(day=1) or not starts:
@@ -28,6 +34,8 @@ def initial_position(starts, month):
                 len(starts) - 1)
 
 
+# US-110, US-203, US-604 — A join can match several tasks for one person. Deduplicate occurrences
+# before extracting their personal task rows.
 def personal_schedule(context, activities):
     """UX-604: one disclosure per scheduled occurrence, regardless of task count."""
     person, month = context["person"], context["month"]
@@ -48,6 +56,9 @@ def personal_schedule(context, activities):
     )
 
 
+# US-110, US-203, US-307, US-503, US-504, US-505, US-601, US-603, US-604 — Check the selected
+# scope before applying display filters. Only visible rows contribute to displayed staffing
+# totals.
 @transaction.atomic
 def review(request, context, activities):
     month = context["month"]

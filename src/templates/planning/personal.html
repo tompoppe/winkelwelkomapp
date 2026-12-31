@@ -1,4 +1,4 @@
-<div class="personal-month">
+{# US-110, US-203, US-604 — Group personal tasks by occurrence and reveal the whole team on expansion. #}<div class="personal-month">
   <h2>
     <span class="visually-hidden">{{ month|date:"F Y" }} · </span>{{ assigned }} {{ assigned|pluralize:"dag,dagen" }} ingepland ·
     {% if limit %}Maandmaximum {{ limit.days }} {{ limit.days|pluralize:"dag,dagen" }}{% else %}Geen maandmaximum{% endif %}

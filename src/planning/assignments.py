@@ -15,12 +15,16 @@ DUPLICATE = "Deze vrijwilliger is al aan deze taak toegewezen."
 STALE = "De planning is gewijzigd. Controleer de huidige toewijzingen."
 
 
+# US-201, US-501, US-502 — Intersect current volunteers with the eligibility links for the copied
+# task's original definition.
 def eligible(task):
     # Query retained foreign keys directly. The original definition may be gone.
     matches = Eligibility.objects.filter(task_id=task.definition_id).values("volunteer_id")
     return Volunteer.current().filter(pk__in=matches).order_by("user__name_key", "pk")
 
 
+# US-501, US-502, US-504, US-505 — Compare each candidate against the same saved schedule. Show
+# only projected warnings involving the proposed task.
 def candidate_list(task, occupants):
     people = list(eligible(task).exclude(pk__in=occupants))
     if not people:
@@ -47,12 +51,16 @@ def candidate_list(task, occupants):
     return candidates
 
 
+# US-501, US-502, US-504, US-505, US-601 — Resolve copied labels in bulk, including tasks outside
+# the visible period.
 def related_names(warnings):
     ids = {a.task.task_id for w in warnings for a in w.assignments}
     return {pk: (activity, task) for pk, activity, task in
             MannedActivityTask.objects.filter(pk__in=ids).values_list("pk", "activity__name", "name")}
 
 
+# US-501, US-502, US-504, US-505, US-601 — Candidate cards need inline context. Detail pages link
+# related assignments separately and can show the precise overlap.
 def explain(warning, names, current_task=None, *, linked=False):
     first = warning.assignments[0].task
     if warning.category == Category.UNAVAILABLE:
@@ -90,6 +98,8 @@ def explain(warning, names, current_task=None, *, linked=False):
     return label + ": " + ", ".join(related) + "."
 
 
+# US-501, US-502 — Missing outgoing means addition and missing incoming means removal. Only
+# eligibility, occupancy and capacity block the change here.
 @transaction.atomic
 def apply_change(task, outgoing, incoming):
     """Called under the Coordinator write transaction with a freshly read task."""

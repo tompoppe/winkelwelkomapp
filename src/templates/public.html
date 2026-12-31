@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{# US-101, US-111, US-112 — The exchange screen posts the fragment token before the reset form asks for credentials. #}
 {% block content %}
 <p class="context">{% if screen == 'register' %}Registratie{% else %}Toegang{% endif %}</p>
 <h1>{% if screen == 'login' %}Inloggen{% elif screen == 'register' %}Account aanmaken{% elif screen == 'request' %}Wachtwoord vergeten?{% elif screen == 'sent' %}Controleer je mailbox{% elif screen == 'reset' %}Nieuw wachtwoord kiezen{% elif screen == 'expired' %}Deze link is ongeldig of verlopen.{% elif screen == 'changed' %}Wachtwoord gewijzigd{% else %}Wachtwoord opnieuw instellen{% endif %}</h1>

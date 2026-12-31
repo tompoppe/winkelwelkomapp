@@ -1,4 +1,4 @@
-{% load static %}
+{% load static %}{# US-307, US-503, US-603, US-604 — The personal tab carries full-view filters through navigation without applying them to assignments. #}
 <script defer src="{% static 'planning.js' %}?v=6d"></script>
 <form method="get" class="review" data-review novalidate{% if section == "assignments" and review.scope %} data-previous-scope="{{ clear_query }}"{% endif %}>
   {% if manage %}

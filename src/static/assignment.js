@@ -1,6 +1,8 @@
 // UX-501/502: keep the original assignment until the Coordinator confirms.
 const assignmentForm = document.querySelector("[data-assignment]");
 const swap = assignmentForm.querySelector(".swap");
+// US-502 — Echo the proposed incoming volunteer in the confirmation while the outgoing placement
+// remains visible.
 function showReplacement() {
   const selected = assignmentForm.querySelector("input:checked");
   swap.hidden = !selected;
@@ -14,6 +16,8 @@ if (swap) {
 
 // An interrupted response may follow a committed change. Require a fresh
 // read before offering another submission.
+// US-501, US-502 — The form stays inert until navigation. Include the operation explicitly
+// because FormData(form) omits the submit button.
 assignmentForm.addEventListener("submit", async event => {
   event.preventDefault();
   event.stopPropagation();
@@ -47,6 +51,7 @@ assignmentForm.addEventListener("submit", async event => {
   failure.hidden = false;
   failure.querySelector("a").focus();
 });
+// US-501, US-502 — A restored confirmation may describe a placement that has already changed.
 window.addEventListener("pageshow", event => {
   if (event.persisted) location.reload();
 });

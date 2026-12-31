@@ -1,4 +1,4 @@
-  {% for key, label, issues in categories %}
+{# US-504, US-505, US-601 — Group related placements beneath one issue and retain zero-count categories. #}  {% for key, label, issues in categories %}
     {% if issues %}
     <details class="category"{% if expanded == key or focus_activity %} open{% endif %}>
       <summary id="category-{{ key }}">{{ label }} <strong class="warning-count has-warnings">{{ issues|length }}</strong></summary>

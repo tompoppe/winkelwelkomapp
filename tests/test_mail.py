@@ -15,10 +15,12 @@ from django.core.management import call_command
 from django.core.management.base import CommandError
 
 
+# US-112 — Exercise SMTP delivery and failure handling without contacting a real mail server.
 def mock_gmail(protocol="SMTP"):
     return patch(f"smtplib.{protocol}", **{"return_value.esmtp_features": {"auth": "PLAIN LOGIN"}})
 
 
+# US-112 — Verify that preview stays local even when Gmail credentials are configured.
 def test_preview_stays_local_with_gmail_configured(settings, tmp_path):
     settings.EMAIL_FILE_PATH = tmp_path
     settings.EMAIL_HOST_USER = "sender@example.org"
@@ -36,6 +38,7 @@ def test_preview_stays_local_with_gmail_configured(settings, tmp_path):
     assert settings.EMAIL_HOST_PASSWORD not in message.as_string()
 
 
+# US-112 — Explicit Gmail delivery defaults to the configured sender as recipient.
 def test_gmail_self_send(settings):
     settings.EMAIL_HOST_USER = ""
     settings.EMAIL_HOST_PASSWORD = ""
@@ -61,6 +64,7 @@ def test_gmail_self_send(settings):
     assert "abcdefghijklmnop" not in output.getvalue()
 
 
+# US-112 — Surface SMTP rejection without treating it as successful submission.
 def test_gmail_rejection(settings):
     settings.EMAIL_HOST_USER = "sender@example.org"
     settings.EMAIL_HOST_PASSWORD = "abcdefghijklmnop"
@@ -74,6 +78,7 @@ def test_gmail_rejection(settings):
         smtp.return_value.sendmail.assert_not_called()
 
 
+# US-112 — Distinguish mail failures by connection stage for troubleshooting.
 @pytest.mark.parametrize(
     "method, error, expected",
     [
@@ -98,6 +103,7 @@ def test_gmail_diagnostics(settings, method, error, expected):
     assert settings.EMAIL_HOST_PASSWORD not in result
 
 
+# US-112 — Identify a name resolution failure before authentication.
 def test_dns_failure(settings):
     settings.EMAIL_HOST_USER = "sender@example.org"
     settings.EMAIL_HOST_PASSWORD = "abcdefghijklmnop"
@@ -106,6 +112,7 @@ def test_dns_failure(settings):
             call_command("mail_demo", "--gmail")
 
 
+# US-112 — Separate local outbox errors from SMTP delivery errors.
 def test_local_error_is_separate(settings, tmp_path):
     settings.EMAIL_FILE_PATH = tmp_path / "file"
     settings.EMAIL_FILE_PATH.touch()
@@ -113,6 +120,7 @@ def test_local_error_is_separate(settings, tmp_path):
         call_command("mail_demo")
 
 
+# US-112 — A failed disconnect after acceptance must not encourage duplicate delivery.
 def test_quit_failure_after_acceptance(settings):
     settings.EMAIL_HOST_USER = "sender@example.org"
     settings.EMAIL_HOST_PASSWORD = "abcdefghijklmnop"
@@ -124,6 +132,7 @@ def test_quit_failure_after_acceptance(settings):
     assert "accepted" in output.getvalue()
 
 
+# US-112 — Check encrypted connection setup for the implicit TLS port.
 def test_implicit_tls(settings):
     settings.EMAIL_HOST_USER = "sender@example.org"
     settings.EMAIL_HOST_PASSWORD = "abcdefghijklmnop"
@@ -136,6 +145,7 @@ def test_implicit_tls(settings):
     smtp.return_value.sendmail.assert_called_once()
 
 
+# US-112 — Refuse to submit credentials before encryption is established.
 def test_no_credentials_without_tls(settings):
     settings.EMAIL_HOST_USER = "sender@example.org"
     settings.EMAIL_HOST_PASSWORD = "abcdefghijklmnop"
@@ -147,6 +157,7 @@ def test_no_credentials_without_tls(settings):
         smtp.return_value.sendmail.assert_not_called()
 
 
+# US-112 — Honour a single explicitly requested test recipient.
 def test_external_recipient(settings):
     settings.EMAIL_HOST_USER = "sender@example.org"
     settings.EMAIL_HOST_PASSWORD = "abcdefghijklmnop"
@@ -162,6 +173,7 @@ def test_external_recipient(settings):
     assert message["From"] == sender
 
 
+# US-112 — Reject malformed destinations before opening an SMTP connection.
 @pytest.mark.parametrize("recipient", ["", "invalid", "a@example.org,b@example.org",
                                        "a@example.org\r\nBcc: other@example.org"])
 def test_invalid_recipient_rejected_before_connection(recipient):
@@ -170,6 +182,7 @@ def test_invalid_recipient_rejected_before_connection(recipient):
     smtp.assert_not_called()
 
 
+# US-112 — A recipient alone must never opt the command into network delivery.
 def test_recipient_requires_explicit_send():
     with pytest.raises(CommandError, match="requires --gmail"):
         call_command("mail_demo", "--to", "test@example.net")

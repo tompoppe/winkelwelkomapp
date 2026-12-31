@@ -4,6 +4,8 @@ import django.db.models.deletion
 from django.db import migrations, models
 
 
+# US-301, US-302, US-303, US-304, US-305, US-306, US-308 — Store reusable definitions separately
+# from scheduled copies and their staffing constraints.
 class Migration(migrations.Migration):
 
     initial = True

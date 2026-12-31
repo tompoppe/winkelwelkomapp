@@ -17,9 +17,17 @@ from .models import Activity, ActivityDefinition
 from .services import change_staffing, configuration, create_batch, schedule
 
 
+# US-301, US-302, US-303, US-304, US-305, US-306, US-307, US-308, US-501, US-502, US-601, US-602 —
+# Restrict activity, assignment and report management to coordinators even on direct requests.
 def coordinator(*, write=False, deleting=False):
     """US-301–308: check the acting role even on direct requests to Planning."""
+    # US-301, US-302, US-303, US-304, US-305, US-306, US-307, US-308, US-501, US-502, US-601,
+    # US-602 — Apply the scheduling grant first, then restrict management operations to
+    # coordinators.
     def decorate(view):
+        # US-301, US-302, US-303, US-304, US-305, US-306, US-307, US-308, US-501, US-502, US-601,
+        # US-602 — Validate the return path and isolate failed writes before rendering recovery
+        # options.
         @protected("schedule", write=write)
         @wraps(view)
         def checked(request, **kwargs):
@@ -48,12 +56,16 @@ def coordinator(*, write=False, deleting=False):
     return decorate
 
 
+# US-301, US-307, US-308 — Prefer the saved review so the browser can restore expanded rows.
+# Direct visits fall back to an anchor.
 def back_to_planning(request, anchor="planning"):
     if request.review_url:
         return redirect(request.review_url + "#return")
     return redirect(reverse("planning") + "#" + anchor)
 
 
+# US-301, US-303, US-305, US-306 — Preview the selected type before accepting dates. A single
+# result opens its detail page while a batch returns to planning.
 @coordinator(write=True)
 def create(request):
     sources = list(ActivityDefinition.objects.filter(retired=False).order_by("name"))
@@ -88,11 +100,15 @@ def create(request):
     return render(request, template, context)
 
 
+# US-302, US-305, US-306 — Display the occurrence's own tasks and current occupancy even if its
+# template has changed.
 @coordinator()
 def detail(request, pk):
     return render(request, "activities/detail.html", {"activity": schedule().get(pk=pk)})
 
 
+# US-302, US-304 — Convert stored instants back to local form values before editing either
+# endpoint.
 @coordinator(write=True)
 def move(request, pk):
     activity = Activity.objects.get(pk=pk)
@@ -111,6 +127,8 @@ def move(request, pk):
     return render(request, "activities/edit.html", {"activity": activity, "form": form})
 
 
+# US-302, US-306 — Resolve the task within the requested occurrence so a mismatched URL cannot
+# edit another activity.
 @coordinator(write=True)
 def staff(request, pk, task_id):
     activity = schedule().get(pk=pk)
@@ -130,6 +148,8 @@ def staff(request, pk, task_id):
     return render(request, "activities/edit.html", {"activity": activity, "form": form, "task": task})
 
 
+# US-308 — Only an explicit confirmation for this occurrence triggers deletion. Use start time
+# and ID to locate the next row.
 @coordinator(write=True, deleting=True)
 def remove(request, pk):
     activity = Activity.objects.get(pk=pk)

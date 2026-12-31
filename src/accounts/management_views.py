@@ -14,15 +14,21 @@ from .models import Reservation, User, reservation
 from .roles import PROFILES, grant, last_admin, revoke, roles
 
 
+# US-102, US-103, US-104, US-105 — Include pending and rejected registrations in management but
+# hide inactive anonymised records.
 def accounts():
     return User.objects.filter(is_active=True).order_by("name_key")
 
 
+# US-103, US-104, US-105 — Account management starts from the full list, including the acting
+# administrator.
 @protected("manage_accounts")
 def users(request):
     return render(request, "users.html", {"people": accounts()})
 
 
+# US-102 — Resolve the selection against the pending queue again on POST so a second reviewer
+# cannot reverse a completed decision.
 @protected("manage_accounts", write=True)
 def registrations(request, pk=None):
     pending = accounts().filter(status=User.Status.PENDING)
@@ -42,6 +48,8 @@ def registrations(request, pk=None):
     return render(request, "review.html", {"target": target})
 
 
+# US-103, US-601, US-602 — Discard reports owned by the account or containing its former name
+# before replacing identifiers.
 def anonymise(target):
     # US-103: reserve both values, keep all assignment and profile identities.
     Reservation.objects.create(name=reservation(target.name), email=reservation(target.email))
@@ -59,6 +67,8 @@ def anonymise(target):
     target.save()
 
 
+# US-103, US-601, US-602 — A new assignment can change deletion to anonymisation. Require fresh
+# confirmation before invalidating reports and replacing identifiers.
 @protected("manage_accounts", write=True)
 def remove(request, pk):
     target = get_object_or_404(accounts(), pk=pk)
@@ -87,6 +97,8 @@ def remove(request, pk):
     })
 
 
+# US-104, US-105 — Preview one membership change at a time. An administrator removing their own
+# role may lose access to this page immediately.
 @protected("manage_accounts", write=True)
 def manage(request, pk, operation=None, role=None):
     target = get_object_or_404(accounts(), pk=pk)

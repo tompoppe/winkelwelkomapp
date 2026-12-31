@@ -13,6 +13,8 @@ from volunteers.models import MonthLimit
 pytestmark = pytest.mark.django_db
 
 
+# US-106, US-201, US-202, US-401 — Open the personal editor using the same profile that owns the
+# saved draft.
 @pytest.fixture
 def volunteer(client, person):
     grant(person, "Volunteer")
@@ -20,6 +22,7 @@ def volunteer(client, person):
     return person.volunteer
 
 
+# US-106, US-201 — Preserve the selected month when switching tabs and saving eligibility.
 def test_tasks_tab(client, volunteer, task):
     path = "/personal/tasks/?month=2027-02"
     page = client.get(path)
@@ -37,6 +40,8 @@ def test_tasks_tab(client, volunteer, task):
     assert list(map(int, saved.context["form"]["tasks"].value())) == [task.definition_id]
 
 
+# US-110, US-202, US-401, US-403 — Reproduce the browser's combined submission using a separate
+# signed fragment for each edited month.
 def draft(client, path, changes):
     page = client.get(path, {"month": "2027-01"})
     data = page.context["form"].initial.copy()
@@ -49,6 +54,7 @@ def draft(client, path, changes):
     return data | {"changes": json.dumps(pending)}
 
 
+# US-202, US-401 — Q-016 saves dates and multiple monthly maxima in one request.
 def test_combined_months(client, volunteer):
     path = "/profile/"
     limits = volunteer.availability.limits
@@ -69,6 +75,7 @@ def test_combined_months(client, volunteer):
         assert dict(limits.values_list("month", "days")) == {date(2027, 1, 1): 0, date(2027, 2, 1): 4}
 
 
+# US-202, US-401 — Reject the entire draft when even one month has an invalid maximum.
 @pytest.mark.parametrize("bad", ["", "-1", "3.5", "1e2", "abc", 99999999999999999999999])
 def test_bad_limit_rejects_all_edits(client, volunteer, bad):
     data = draft(client, "/profile/", {"2027-01": 1, "2027-02": bad})
@@ -77,6 +84,8 @@ def test_bad_limit_rejects_all_edits(client, volunteer, bad):
     assert not volunteer.availability.limits.exists() and not volunteer.availability.dates.exists()
 
 
+# US-202, US-401 — Preserve committed data after a concurrent limit change or a failed batch
+# write.
 def test_stale_month_and_failed_write(client, volunteer):
     data = draft(client, "/profile/", {"2027-01": 2, "2027-02": 0})
     with patch.object(MonthLimit, "save", side_effect=DatabaseError):
@@ -88,6 +97,7 @@ def test_stale_month_and_failed_write(client, volunteer):
     assert volunteer.availability.limits.get().days == 4 and not volunteer.availability.dates.exists()
 
 
+# US-110, US-202, US-403 — Apply combined changes only to the assisted profile.
 def test_assisted_combined_draft(client, volunteer, admin):
     grant(admin, "Coordinator")
     grant(admin, "Volunteer")

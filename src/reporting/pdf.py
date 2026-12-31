@@ -24,12 +24,16 @@ pdfmetrics.registerFont(TTFont("Vera", str(FONTS / "Vera.ttf")))
 pdfmetrics.registerFont(TTFont("VeraBold", str(FONTS / "VeraBd.ttf")))
 
 
+# US-601, US-602 — ReportLab interprets paragraph markup. Escape names and task labels before
+# layout.
 def text(value, size=10, bold=False):
     style = ParagraphStyle("cell", fontName="VeraBold" if bold else "Vera",
                            fontSize=size, leading=size + 4, textColor=NAVY if bold else INK)
     return Paragraph(escape(value), style)
 
 
+# US-601, US-602 — Group by local start day and repeat the occurrence and column headings if a
+# long table must split.
 def activity_table(activity, new_day, width):
     start, end = (datetime.fromisoformat(activity[key]) for key in ("start", "end"))
     finish = end.strftime("%H:%M" if end.date() == start.date() else "%d/%m/%Y %H:%M")
@@ -55,6 +59,8 @@ def activity_table(activity, new_day, width):
                  repeatRows=header + 1, splitInRow=1, spaceAfter=12)
 
 
+# US-601, US-602 — Render the final checked values once. Preview and download share these bytes
+# even after later schedule edits.
 def render_pdf(snapshot, generated):
     output = BytesIO()
     doc = SimpleDocTemplate(output, pagesize=A4, leftMargin=34, rightMargin=34,
@@ -65,6 +71,8 @@ def render_pdf(snapshot, generated):
         image.thumbnail((180, 180))
         logo = ImageReader(image.copy())
 
+    # US-601, US-602 — Repeat the period and generation time so individual printed pages identify
+    # their snapshot.
     def page(canvas, document):
         canvas.saveState()
         canvas.drawImage(logo, WIDTH - 100, HEIGHT - 90, 60, 60, mask="auto", preserveAspectRatio=True)

@@ -1,4 +1,4 @@
-<div id="calendar">
+{# US-107 — Q-020 limits read-only disclosure to one month and provides no editable baseline. #}<div id="calendar">
   <div class="month-nav">
     {% if previous %}<a class="secondary" aria-label="Vorige maand" href="{% querystring month=previous %}">‹</a>{% else %}<span></span>{% endif %}
     <strong>{{ month|date:"F Y" }}</strong>

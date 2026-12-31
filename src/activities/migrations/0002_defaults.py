@@ -2,6 +2,8 @@
 from django.db import migrations
 
 
+# US-201, US-301, US-305, US-306 — Seed shared task identities for eligibility and activity
+# templates. Staffing defaults are copied when scheduling.
 def provision(apps, schema_editor):
     activities = apps.get_model("activities", "ActivityDefinition").objects
     tasks = apps.get_model("activities", "ActivityTaskDefinition").objects
@@ -28,6 +30,8 @@ def provision(apps, schema_editor):
             activity.tasks.add(task)
 
 
+# US-201, US-301, US-305, US-306 — Provision the initial catalogue once so future edits survive
+# subsequent migrations.
 class Migration(migrations.Migration):
     dependencies = [("activities", "0001_initial")]
     operations = [migrations.RunPython(provision, migrations.RunPython.noop)]

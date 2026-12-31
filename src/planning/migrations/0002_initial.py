@@ -4,6 +4,8 @@ import django.db.models.deletion
 from django.db import migrations, models
 
 
+# US-103, US-501, US-502, US-505 — Protect assigned profiles and enforce one placement per
+# volunteer and scheduled task.
 class Migration(migrations.Migration):
 
     initial = True

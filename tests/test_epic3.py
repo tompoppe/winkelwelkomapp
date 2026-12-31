@@ -20,6 +20,8 @@ JAN, FEB = date(2027, 1, 1), date(2027, 2, 1)
 MOVE = dict(start_date="31/01/2027", start_time="22:00", end_date="01/02/2027", end_time="01:00")
 
 
+# US-301, US-302, US-303, US-304, US-305, US-306, US-307, US-308 — Use application grants for all
+# management requests so tests exercise the coordinator guard.
 @pytest.fixture
 def coordinator(client, person):
     grant(person, "Coordinator")
@@ -27,35 +29,49 @@ def coordinator(client, person):
     return person
 
 
+# US-301, US-303, US-305, US-306 — Use the provisioned shop opening and its mixed staffing
+# defaults.
 @pytest.fixture
 def source():
     return ActivityDefinition.objects.get(name="Winkelopening")
 
 
+# US-301, US-303, US-305 — Select the reusable type separately from the submitted occurrence
+# dates.
 def create_url(source):
     return f"/planning/add/?type={source.pk}"
 
 
+# US-301, US-303, US-305, US-306 — Start from the server's preview so tests can isolate changes
+# to configuration or individual date fields.
 def payload(client, source, dates="31/01/2027", **changes):
     response = client.get(create_url(source))
     return dict({"dates": dates, "start_time": "22:00", "end_time": "01:00", "overnight": "on",
                  "preview": response.context["preview"]}, **changes)
 
 
+# US-301, US-303, US-305, US-306 — Submit a reviewed batch with optional changes to individual
+# scheduling fields.
 def create(client, source, dates="31/01/2027", **changes):
     return client.post(create_url(source), payload(client, source, dates, **changes))
 
 
+# US-302, US-304, US-306, US-308 — Keep all management operations scoped to the selected
+# occurrence.
 def url(activity):
     return f"/planning/{activity.pk}/"
 
 
+# US-304, US-306, US-307, US-308 — Create a real placement so moves, staffing edits and deletion
+# exercise the assignment relationship.
 def assign(user, task):
     grant(user, "Volunteer")
     user.volunteer.tasks.add(task.definition)
     return Assignment.objects.create(task=task, volunteer=user.volunteer)
 
 
+# US-301, US-303, US-305, US-306 — Verify each selected date receives independent copies of the
+# reviewed tasks and staffing.
 def test_us301_303_305_batch_preview_and_snapshots(client, coordinator, source):
     assert b"Activiteit toevoegen" in client.get("/planning/").content
     preview = client.get(create_url(source)).content.decode()
@@ -79,6 +95,8 @@ def test_us301_303_305_batch_preview_and_snapshots(client, coordinator, source):
     assert Activity.objects.last().tasks.count() == 2 and first.tasks.count() == 3
 
 
+# US-301, US-305 — Reject configurations that become unusable between preview and save under
+# Q-010.
 @pytest.mark.parametrize("problem", ["empty", "retired", "retired_task", "missing", "broken_link"])
 def test_us301_q010_configuration_blocked_at_save(client, coordinator, source, problem):
     path, data = create_url(source), payload(client, source)
@@ -102,6 +120,7 @@ def test_us301_q010_configuration_blocked_at_save(client, coordinator, source, p
             source.tasks.remove(999999)
 
 
+# US-301, US-305, US-306 — Q-011 requires another preview after any copied value changes.
 def test_us301_q011_review_again(client, coordinator, source):
     data = payload(client, source)
     source.tasks.update(number_of_volunteers=4)
@@ -113,11 +132,15 @@ def test_us301_q011_review_again(client, coordinator, source):
     assert Activity.objects.get().tasks.filter(number_of_volunteers=4).count() == 3
 
 
+# US-301, US-303, US-305 — Prevent task injection and roll back the entire batch after a partial
+# insert.
 def test_us305_tampering_and_batch_rollback(client, coordinator, source, monkeypatch):
     assert create(client, source, tasks=[1, 1]).status_code == 200
     assert not Activity.objects.exists()
     original = MannedActivityTask.objects.bulk_create
 
+    # US-301, US-303, US-305 — Fail after the first occurrence to expose writes that escape the
+    # transaction.
     def fail_second(tasks):
         if Activity.objects.count() == 2:
             raise DatabaseError
@@ -128,6 +151,7 @@ def test_us305_tampering_and_batch_rollback(client, coordinator, source, monkeyp
     assert not Activity.objects.exists() and not MannedActivityTask.objects.exists()
 
 
+# US-303 — Reject missing and ambiguous Belgian wall times at daylight-saving transitions.
 @pytest.mark.parametrize("day", [date(2027, 3, 28), date(2027, 10, 31)])
 def test_us303_clock_changes(day, client, coordinator, source):
     with pytest.raises(ValidationError, match="clock"):
@@ -140,6 +164,7 @@ def test_us303_clock_changes(day, client, coordinator, source):
     assert [a.start.hour for a in Activity.objects.all()] == [21, 20]
 
 
+# US-303 — BR-002 rejects identical type and interval combinations while allowing other overlaps.
 def test_us303_exact_duplicate_only(client, coordinator, source):
     for end in ("21:59", "22:00"):
         assert create(client, source, overnight="", end_time=end).context["form"].errors
@@ -154,6 +179,8 @@ def test_us303_exact_duplicate_only(client, coordinator, source):
     assert create(client, ActivityDefinition.objects.exclude(pk=source.pk).first()).status_code == 302
 
 
+# US-203, US-302, US-304 — Moving a copy with a missing source must move its working-day
+# contribution too.
 def test_us302_304_removed_sources_and_monthly_counts(client, coordinator, source):
     create(client, source, "30/01/2027,31/01/2027")
     first, second = Activity.objects.all()
@@ -182,6 +209,8 @@ def test_us302_304_removed_sources_and_monthly_counts(client, coordinator, sourc
     assert b"Winkelopening" in client.get("/personal/planning/?month=2027-01").content
 
 
+# US-306, US-307 — Derive coverage from occupied places and the occurrence's own staffing
+# requirement.
 def test_us306_307_coverage(client, coordinator, source, admin):
     create(client, source)
     activity = Activity.objects.get()
@@ -205,6 +234,7 @@ def test_us306_307_coverage(client, coordinator, source, admin):
     assert b"Beheren" not in client.get(f"/assist/{coordinator.volunteer.pk}/planning/").content
 
 
+# US-306, US-307, US-505 — Legacy duplicate references must not inflate headcount.
 def test_us306_duplicate_references():
     # The unique constraint prevents creating this legacy input via the ORM.
     task = MannedActivityTask(pk=1, number_of_volunteers=3)
@@ -212,6 +242,7 @@ def test_us306_duplicate_references():
     assert (task.filled, task.unfilled, task.repeated) == (1, 2, True)
 
 
+# US-306 — Recheck the live minimum after a new assignment makes a staffing preview stale.
 def test_us306_stale_assignment(coordinator, source, client, admin):
     create(client, source)
     task = MannedActivityTask.objects.get(name="Groenten")
@@ -221,6 +252,7 @@ def test_us306_stale_assignment(coordinator, source, client, admin):
         assign(admin, task)
 
 
+# US-308 — Verify deletion rollback before checking the successful cascade required by BR-014.
 def test_us308_rollback_then_delete(client, coordinator, source, admin):
     create(client, source, "30/01/2027,31/01/2027")
     first, second = Activity.objects.all()
@@ -249,6 +281,7 @@ def test_us308_rollback_then_delete(client, coordinator, source, admin):
     assert create(client, source, "30/01/2027").status_code == 302
 
 
+# US-203, US-308 — Another assignment on the same day keeps that day in the volunteer's count.
 def test_us308_same_day(client, coordinator, source, admin):
     create(client, source)
     create(client, source, start_time="23:00")
@@ -263,6 +296,8 @@ def test_us308_same_day(client, coordinator, source, admin):
     assert b"Er zijn geen activiteiten gepland voor deze maand." in client.get("/personal/planning/?month=2027-01").content
 
 
+# US-301, US-302, US-303, US-304, US-305, US-306, US-307, US-308 — Exercise direct management
+# requests without coordinator authority.
 @pytest.mark.parametrize("role", ["Administrator", "Volunteer"])
 def test_epic3_unauthorized_requests(client, coordinator, source, role):
     data = payload(client, source)
@@ -282,6 +317,7 @@ def test_epic3_unauthorized_requests(client, coordinator, source, role):
     assert activity.tasks.get(pk=task.pk).number_of_volunteers == task.number_of_volunteers
 
 
+# US-301, US-303 — A configuration failure must preserve the proposed dates for retry.
 def test_us301_broken_configuration_retry_keeps_batch(client, coordinator, source):
     data = payload(client, source, "01/05/2027,02/05/2027")
     task = source.tasks.first()
@@ -300,6 +336,7 @@ def test_us301_broken_configuration_retry_keeps_batch(client, coordinator, sourc
     assert Activity.objects.count() == 2
 
 
+# US-307 — Distinguish an unavailable schedule from an empty selection.
 def test_us307_read_failure_is_not_empty(client, coordinator, monkeypatch):
     monkeypatch.setattr("volunteers.views.schedule", Mock(side_effect=DatabaseError))
     response = client.get("/planning/")
@@ -308,6 +345,8 @@ def test_us307_read_failure_is_not_empty(client, coordinator, monkeypatch):
     assert b"Er zijn geen activiteiten gepland voor deze maand." not in response.content
 
 
+# US-302, US-306, US-308 — Reject tasks belonging to another occurrence and handle stale
+# management links.
 def test_us302_306_308_identity_and_stale_routes(client, coordinator, source):
     create(client, source, "01/01/2027,02/01/2027")
     first, second = Activity.objects.all()
@@ -325,6 +364,7 @@ def test_us302_306_308_identity_and_stale_routes(client, coordinator, source):
     assert Activity.objects.get() == second
 
 
+# US-307 — Keep per-occurrence staffing visible when rows are collapsed.
 def test_us307_folded_summary_per_occurrence(client, coordinator, source, admin):
     empty = client.get("/planning/").content
     assert b"data-fold-all" not in empty
@@ -358,12 +398,14 @@ def test_us307_folded_summary_per_occurrence(client, coordinator, source, admin)
             assert ("Beheren" in body) == (path == managed)
 
 
+# US-307 — Verify the collapsed summary distinguishes fully staffed work from shortages.
 def test_us307_folded_fully_staffed(client, coordinator, task):
     assign(coordinator, task)
     assert task.activity.total_unfilled == 0
     assert b"0 open" in client.get("/personal/planning/").content
 
 
+# US-307, US-503, US-603 — Apply scope and filters before computing the visible staffing totals.
 def test_ux307_scope_filters_and_totals(client, coordinator, source, admin):
     create(client, source, "31/01/2027,01/02/2027")
     first, second = Activity.objects.all()
@@ -390,6 +432,7 @@ def test_ux307_scope_filters_and_totals(client, coordinator, source, admin):
     assert b"data-fold-all" not in client.get(path, {"month": "2026-03"}).content
 
 
+# US-307, US-603 — Limit management controls by role while keeping coverage visible.
 def test_ux307_roles_and_full_coverage(client, coordinator, task, admin):
     assign(coordinator, task)
     assert client.get("/planning/").context["section"] == "assignments"
@@ -409,6 +452,7 @@ def test_ux307_roles_and_full_coverage(client, coordinator, task, admin):
     assert client.get("/planning/").status_code == 403
 
 
+# US-302, US-307 — Preserve the reviewed scope through a management round trip.
 def test_ux307_return_after_management(client, coordinator, source):
     create(client, source)
     item = Activity.objects.get()
@@ -424,6 +468,8 @@ def test_ux307_return_after_management(client, coordinator, source):
     assert response.url == review + "#return"
 
 
+# US-307, US-603, US-604 — Position the list by Belgian day with a fallback after the last
+# occurrence.
 def test_ux307_initial_position(monkeypatch):
     from datetime import datetime
     from zoneinfo import ZoneInfo

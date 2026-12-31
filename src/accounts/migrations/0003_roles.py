@@ -2,6 +2,8 @@
 from django.db import migrations
 
 
+# US-104, US-105, US-110, US-111 — Seed role permissions against the historical user model.
+# Administrator directory access is added separately in migration 0006.
 def provision(apps, schema_editor):
     User = apps.get_model("accounts", "User")
     Group = apps.get_model("auth", "Group")
@@ -24,6 +26,8 @@ def provision(apps, schema_editor):
                 group.permissions.add(permission)
 
 
+# US-104, US-105, US-110, US-111 — Install application groups once the historical model declares
+# its permissions.
 class Migration(migrations.Migration):
     dependencies = [("accounts", "0002_profiles")]
     operations = [migrations.RunPython(provision, migrations.RunPython.noop)]

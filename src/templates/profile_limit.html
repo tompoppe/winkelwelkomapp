@@ -1,4 +1,4 @@
-<div data-month="{{ month|date:'Y-m' }}">
+{# US-106, US-107, US-110, US-202, US-203, US-403 — Only editable fragments carry a signed baseline. Comparisons use saved values. #}<div data-month="{{ month|date:'Y-m' }}">
   <h2>Maandlimiet · {{ month|date:"F Y" }}</h2>
   {% if limit_failed %}
     <p>Maximum per maand · Niet beschikbaar</p>

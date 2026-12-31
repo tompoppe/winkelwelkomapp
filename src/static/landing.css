@@ -1,3 +1,4 @@
+/* Serve the shared interface font locally so the application works offline. */
 @font-face {
   font-family: "Nunito Sans";
   src: url("vendor/nunito-sans-5.3.1/nunito-sans-latin-wght-normal.woff2") format("woff2");
@@ -35,6 +36,7 @@ header {
   margin-bottom: 32px;
 }
 .brand { color: white; font-size: 1.25rem; text-decoration: none; font-weight: 800; }
+/* US-108, US-111 — Anchor account actions to the signed-in identity in the header. */
 .account { position: relative; max-width: 100%; }
 summary { min-height: 44px; padding: 10px; font-weight: 700; }
 .panel { position: absolute; right: 0; width: 200px; z-index: 1; }
@@ -93,7 +95,7 @@ button:disabled, [aria-busy=true] button { opacity: .6; }
 .exceeded { color: #794600; background: #fff0cb; padding: 12px; border-radius: 8px; }
 button.secondary { background: white; color: var(--navy); border: 1px solid; }
 
-/* UX-301/303: keep the calendar usable with keyboard focus and at 200% zoom. */
+/* US-301, US-303, US-401, US-402, US-403, US-503, US-601 — Keep calendar focus visible at 200% zoom. */
 #calendar { max-width: 24rem; margin-block: 8px; }
 .month-nav { display: flex; align-items: center; justify-content: space-between; }
 .month-nav button { width: 44px; padding: 0; font-size: 1.4rem; }
@@ -107,8 +109,8 @@ button.secondary { background: white; color: var(--navy); border: 1px solid; }
 .date-row legend { grid-column: 1/-1; }
 .date-row > div { min-width: 0; }
 .type-choice select { text-overflow: ellipsis; }
-/* UX-305/307: retain table headers on desktop and visible labels on mobile. */
-/* UX-307: the same grid aligns headings, activity summaries and totals. */
+/* US-305, US-307, US-503, US-603, US-604 — Retain coverage labels when task rows stack. */
+/* US-307, US-603 — the same grid aligns headings, activity summaries and totals. */
 .planning-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
 .planning-title h1 { margin: 0; }
 .planning-tabs { gap: 6px; margin-bottom: 12px; }
@@ -201,7 +203,7 @@ button.secondary { background: white; color: var(--navy); border: 1px solid; }
   [data-availability] button[type=submit] { width: 100%; }
 }
 
-/* US-401–403: availability shares the grid, not the activity conflict styling. */
+/* US-401, US-402, US-403 — availability shares the grid, not the activity conflict styling. */
 .calendar-key { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-block: 16px; }
 .calendar-key li { display: flex; align-items: center; gap: 6px; border: 0; font-size: .92rem; }
 .calendar-key li::before {
@@ -225,7 +227,7 @@ button.secondary { background: white; color: var(--navy); border: 1px solid; }
   [data-availability] .actions button { width: 100%; }
 }
 
-/* UX-501/502 */
+/* US-501, US-502 — Keep the candidate and proposed placement readable at narrow widths. */
 .assignment-context { margin-bottom: 16px; }
 .coverage th > a[data-manage] { display: block; font-size: .9rem; }
 [data-assignment-result] { margin-block: 12px; }
@@ -249,7 +251,8 @@ button.secondary { background: white; color: var(--navy); border: 1px solid; }
   .assignment-actions { gap: 0 12px; }
 }
 
-/* UX-503/504: filtered staffing and full-scope validation are separate. */
+/* US-503, US-504 — filtered staffing and full-scope validation are separate. */
+/* US-503, US-504, US-505 — planning.js marks an unfinished scope before a new review is available. */
 .review[data-pending] .check-link, .review[data-pending] ~ * { display: none; }
 .filter-options { display: grid; gap: 8px; }
 .check-link, .category summary, .category.empty, .check-total {
@@ -294,7 +297,7 @@ button.secondary { background: white; color: var(--navy); border: 1px solid; }
   .review button[data-check] { width: 100%; }
 }
 
-/* UX-505: shared issues and individual assignment review. */
+/* US-505 — shared issues and individual assignment review. */
 a.warning-count, a.assignment-warnings, .related-assignment {
   display: block; min-height: 44px; align-content: center;
 }
@@ -308,7 +311,7 @@ a.warning-count, a.assignment-warnings, .related-assignment {
 .check-results { overflow-wrap: anywhere; }
 .warning-review .secondary { border: 1px solid; border-radius: 10px; background: white; padding: 10px 20px; text-decoration: none; }
 
-/* UX-106 · personal and assisted profile */
+/* US-106, US-110, US-202, US-203, US-403 — Share monthly controls across personal and assisted profiles. */
 .profile-panel { container-type: inline-size; }
 .profile-tabs { border-bottom: 1px solid var(--line); padding-bottom: 12px; margin: 0 0 20px; }
 .profile-month { display: grid; grid-template-columns: minmax(0, 24rem) minmax(0, 1fr); gap: 24px; }
@@ -326,7 +329,7 @@ a.warning-count, a.assignment-warnings, .related-assignment {
   .profile-panel #calendar { margin-inline: auto; }
 }
 
-/* UX-107: the month stays navigable while dates and tasks are read-only. */
+/* US-107 — the month stays navigable while dates and tasks are read-only. */
 [data-readonly-profile] .month-nav a {
   width: 44px; text-align: center; padding: 4px 0; font-size: 1.4rem;
   border-radius: 10px; border: 1px solid; text-decoration: none;
@@ -348,7 +351,7 @@ a.warning-count, a.assignment-warnings, .related-assignment {
   [data-readonly-profile] input[type=checkbox]:disabled { appearance: auto; }
 }
 
-/* UX-604: each occurrence keeps all personal rows in its disclosure summary. */
+/* US-604 — each occurrence keeps all personal rows in its disclosure summary. */
 .personal-month { padding: 16px; background: white; border: 1px solid var(--line); border-radius: 10px; }
 .personal-month h2 { font-size: 1.15rem; margin-bottom: 16px; }
 .personal-group { border-bottom: 1px solid var(--line); }
@@ -377,7 +380,7 @@ a.warning-count, a.assignment-warnings, .related-assignment {
   .team { padding: 10px; }
 }
 
-/* UX-601: keep the two values together below each label on narrow screens. */
+/* US-601 — keep the two values together below each label on narrow screens. */
 .report-comparison { container-type: inline-size; }
 .comparison-row {
   display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 6px 12px;
@@ -395,7 +398,7 @@ a.warning-count, a.assignment-warnings, .related-assignment {
   .comparison-head { font-size: .9rem; }
 }
 
-/* UX-602 keeps download available while the preview is open. */
+/* US-602 — Keep download available while the preview is open. */
 [data-available] .actions > div { flex: 1 1 18rem; }
 [data-ready] #preview iframe { width: 100%; height: 80vh; border: 0; }
 @media (max-width: 560px) {

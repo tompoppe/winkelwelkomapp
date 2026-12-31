@@ -1,4 +1,4 @@
-{% if planning_failed %}
+{# US-110, US-307, US-503, US-504, US-505, US-603 — Keep the filtered totals independent of which occurrences are expanded. #}{% if planning_failed %}
 <p role="alert">Planning laden lukt niet.{% if manage or checking %} De controle is niet voltooid.{% endif %}</p><a href="">Opnieuw proberen</a>
 {% elif activities %}
 <div class="actions folds">

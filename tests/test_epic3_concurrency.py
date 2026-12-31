@@ -5,6 +5,8 @@ import subprocess
 import sys
 
 
+# US-301, US-304, US-501, US-502 — Use a file-backed SQLite database to reproduce competing
+# coordinator writes.
 def test_competing_coordinators(tmp_path):
     # An in-memory shared-cache test DB has different writer locking semantics.
     # Run an isolated Django process against a disposable migrated file.
@@ -17,6 +19,8 @@ def test_competing_coordinators(tmp_path):
     )
 
 
+# US-301, US-304, US-501, US-502 — Synchronise two independent clients before each POST. Only one
+# conflicting operation may redirect after saving.
 def exercise_writes():
     from concurrent.futures import ThreadPoolExecutor
     from threading import Barrier
@@ -39,9 +43,13 @@ def exercise_writes():
         client.force_login(user)
         clients.append(client)
 
+    # US-301, US-304, US-501, US-502 — Require one successful save and one conflict response for
+    # each race.
     def compete(paths, data, expected=b"dezelfde start- en eindtijd"):
         barrier = Barrier(2, timeout=5)
 
+        # US-301, US-304, US-501, US-502 — Release both clients together and close each worker's
+        # database connections.
         def post(client, path):
             try:
                 barrier.wait()
@@ -78,6 +86,8 @@ def exercise_writes():
         candidates.append(user.volunteer)
     root = f"/planning/{task.activity_id}/tasks/{task.pk}/"
 
+    # US-501, US-502 — Obtain the signed assignment confirmation before either competing write
+    # begins.
     def submission(client, path, operation, volunteer):
         from re import search
         html = client.get(path).content.decode()

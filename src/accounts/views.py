@@ -24,6 +24,7 @@ from .models import User, ResetLink, identity
 from .roles import permissions, roles
 
 
+# US-111 — Authenticate before revealing whether the account has any usable grants.
 @never_cache
 @sensitive_post_parameters()
 @require_http_methods(["GET", "POST"])
@@ -44,17 +45,18 @@ def sign_in(request):
     return render(request, "public.html", {"form": form, "screen": "login"})
 
 
+# US-111, US-602 — Django's logout signal also releases the session's temporary reports.
 @require_POST
 def sign_out(request):
     logout(request)
     return redirect("login")
 
 
+# US-101 — Register a pending account without replacing an existing signed-in session.
 @never_cache
 @sensitive_post_parameters()
 @require_http_methods(["GET", "POST"])
 def register(request):
-    # US-101: same form for a Coordinator, never switch the signed-in identity.
     form = RegistrationForm(request.POST if request.method == "POST" else None)
     if request.method == "POST":
         with transaction.atomic():
@@ -70,10 +72,13 @@ def register(request):
     return render(request, "public.html", {"form": form, "screen": "register"})
 
 
+# US-112 — Store a lookup digest so only the emailed link carries the original token.
 def digest(token):
     return hashlib.sha256(token.encode()).hexdigest()
 
 
+# US-112 — Q-003 and Q-004 restrict delivery to active approved accounts and keep the public
+# response independent of delivery success.
 @never_cache
 @require_http_methods(["GET", "POST"])
 def recovery(request):
@@ -100,6 +105,8 @@ def recovery(request):
     return render(request, "public.html", {"screen": "request", "form": form})
 
 
+# US-112 — The first POST exchanges the URL fragment for the form. Only the save POST can change
+# the password and consume the links.
 @never_cache
 @sensitive_post_parameters()
 @require_http_methods(["GET", "POST"])
@@ -126,17 +133,20 @@ def reset(request):
     return render(request, "public.html", {"screen": "reset", "token": token, "form": form})
 
 
+# US-111 — Use the grants resolved by protected to render the shared landing page.
 @protected()
 def overview(request):
     return render(request, "overview.html")
 
 
+# US-108 — BR-013 limits account details to the actor even while assisting someone else.
 @protected()
 def account(request):
-    # US-108 / BR-013: no target parameter, even during assistance.
     return render(request, "account.html", {"roles": labels(roles(request.user))})
 
 
+# US-105, US-110, US-111, US-201, US-202, US-403, US-603, US-604 — An assisted page can lose its
+# target even when the actor's own role version is unchanged.
 @protected()
 def access_state(request):
     if "assist" in request.GET:

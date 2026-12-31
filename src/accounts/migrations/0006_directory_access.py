@@ -3,6 +3,8 @@
 from django.db import migrations
 
 
+# US-107 — Reuse the directory permission so existing memberships continue to work when the
+# directory expands to all profiles.
 def directory_access(apps, schema_editor, enabled=True):
     permission = apps.get_model("auth", "Permission").objects.get(
         content_type__app_label="accounts", content_type__model="user", codename="directory",
@@ -16,10 +18,12 @@ def directory_access(apps, schema_editor, enabled=True):
         administrators.permissions.remove(permission)
 
 
+# US-107 — Reverse the administrator grant and label while preserving the other groups' access.
 def restore_access(apps, schema_editor):
     directory_access(apps, schema_editor, enabled=False)
 
 
+# US-107 — Extend profile lookup to administrators without granting scheduling rights.
 class Migration(migrations.Migration):
 
     dependencies = [

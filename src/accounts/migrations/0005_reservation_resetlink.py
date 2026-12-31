@@ -5,6 +5,8 @@ from django.conf import settings
 from django.db import migrations, models
 
 
+# US-101, US-103, US-112 — Store identity reservations separately from the reset links tied to a
+# live account.
 class Migration(migrations.Migration):
 
     dependencies = [

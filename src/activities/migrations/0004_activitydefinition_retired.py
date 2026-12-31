@@ -3,6 +3,8 @@
 from django.db import migrations, models
 
 
+# US-301, US-302, US-305 — Q-010 closes retired activity types to new scheduling while retaining
+# existing copies.
 class Migration(migrations.Migration):
 
     dependencies = [

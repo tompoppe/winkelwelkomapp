@@ -19,6 +19,8 @@ TITLES = {"assign": "Vrijwilliger toewijzen", "remove": "Toewijzing verwijderen"
           "replace": "Vrijwilliger vervangen"}
 
 
+# US-501, US-502 — Bind the reviewed operation to the coordinator and every outgoing row. The
+# incoming choice is validated at submission.
 def confirmation(request, task, operation, outgoing, occupant):
     # Reject a confirmation for a different task, interval or outgoing link.
     return Signer(salt="assignment").sign_object([
@@ -28,12 +30,16 @@ def confirmation(request, task, operation, outgoing, occupant):
     ])
 
 
+# US-501, US-502 — Return the same navigation target to the asynchronous editor and a normal form
+# submission.
 def finish(request, url):
     if request.headers.get("Accept") == "application/json":
         return JsonResponse({"location": url})
     return redirect(url)
 
 
+# US-501, US-502, US-504, US-505 — Reload affected workloads after the write so the receipt
+# covers both sides of a swap and any remaining warnings.
 def saved_summary(task, incoming, outgoing):
     ids = {pk for pk in (incoming, outgoing) if pk is not None}
     people = Volunteer.objects.select_related("user").in_bulk(ids)
@@ -57,6 +63,8 @@ def saved_summary(task, incoming, outgoing):
     })
 
 
+# US-501, US-502 — Catch database failures outside the savepoint so a failed summary also rolls
+# back the change.
 @coordinator(write=True)
 def edit(request, pk, task_id, operation, outgoing=None):
     try:
@@ -73,6 +81,8 @@ def edit(request, pk, task_id, operation, outgoing=None):
         return render(request, "planning/edit.html", {"failure": failure}, status=503)
 
 
+# US-501, US-502, US-505 — Rebuild the confirmation from current rows. Cancellation can return to
+# a warning, while a successful edit returns to a fresh review.
 def assignment_page(request, pk, task_id, operation, outgoing):
     task = MannedActivityTask.objects.select_related("activity").prefetch_related(
         "assignments__volunteer__user"

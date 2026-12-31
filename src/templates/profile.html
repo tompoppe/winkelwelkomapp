@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{# US-107, US-110 — This directory view stays read-only even when the viewer may enter assistance. #}
 {% block content %}
 {% if person and volunteer %}
 <h1>{{ person.user.name }}</h1>

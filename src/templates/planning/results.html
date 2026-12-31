@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{# US-503, US-504, US-505 — Related assignments can lie outside the selection without expanding the review period. #}
 {% block content %}
 <a href="{{ review_url }}#return">‹ Terug naar planning</a>
 {% if changed %}<p role="status" class="notice">De planning is gewijzigd. Hieronder staan de huidige resultaten.</p>{% endif %}
