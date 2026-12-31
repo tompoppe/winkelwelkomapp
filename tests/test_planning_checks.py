@@ -17,8 +17,8 @@ MONTH = {"month": "2027-01"}
 DAY = date(2027, 1, 15)
 
 
-# US-503, US-504, US-505 — Vary staffing independently of timing to separate vacancies from
-# volunteer conflicts.
+# US-103, US-202, US-304, US-307, US-308, US-401, US-501–US-505, US-601–US-604 — Vary staffing
+# independently of timing to separate vacancies from volunteer conflicts.
 def occurrence(name, hour, duration, required, volunteer=None, day=DAY):
     source, _ = ActivityDefinition.objects.get_or_create(name=name)
     start = datetime(day.year, day.month, day.day, hour, tzinfo=ZoneInfo("Europe/Brussels"))
@@ -35,8 +35,8 @@ def occurrence(name, hour, duration, required, volunteer=None, day=DAY):
     return activity
 
 
-# US-503, US-504, US-505 — Separate the acting coordinator from the person whose workload triggers
-# warnings.
+# US-103, US-301–US-308, US-501–US-505, US-601–US-604 — Keep the acting Coordinator separate
+# from the Volunteer whose workload triggers warnings.
 @pytest.fixture
 def volunteer(client, person, admin):
     grant(person, "Volunteer")

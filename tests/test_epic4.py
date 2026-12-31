@@ -27,8 +27,8 @@ def volunteer(client, person):
     return person.volunteer
 
 
-# US-401, US-402, US-403 — Keep the signed original values from the requested personal or
-# assisted route while substituting the desired dates.
+# US-109, US-110, US-202, US-401–US-403, US-504 — Preserve signed initial values from the
+# personal or assisted route while substituting the desired dates.
 def draft(client, *days, url=PERSONAL):
     form = client.get(url).context["form"]
     return dict(form.initial, dates=", ".join(day.strftime("%d/%m/%Y") for day in days))

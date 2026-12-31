@@ -36,7 +36,7 @@ def overnight(client, person, task):
     return activity
 
 
-# US-604 — Add a second task to the same occurrence to exercise grouping by activity.
+# US-503, US-603, US-604 — Add a second task for grouping and staffing comparisons.
 def add_task(activity, name):
     return activity.tasks.create(definition=ActivityTaskDefinition.objects.get(name=name),
                                  name=name, number_of_volunteers=2)

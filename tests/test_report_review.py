@@ -266,7 +266,7 @@ def test_period_session_and_invalid_baselines_require_fresh_review(client, coord
     assert final_check(client, first).status_code == 403
 
 
-# US-302, US-306, US-308, US-502, US-602, US-603 — Use the protected file endpoint.
+# US-103, US-302, US-304, US-306, US-308, US-502, US-504, US-601–US-604 — Request a file action.
 def file_request(client, action, token):
     return client.post(f"/planning/report/file/{action}/", {"token": token})
 

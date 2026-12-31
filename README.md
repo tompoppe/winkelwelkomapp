@@ -11,11 +11,11 @@ python3.13 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 python -m pip check
-python -m playwright install --only-shell chromium
+python -m playwright install chromium
 python src/manage.py migrate
 ```
 
-Only the browser tests need Chromium. Playwright runs it headlessly against Django’s temporary local test server.
+Only the browser tests need Chromium. Install both the headless shell and full Chromium with the command above. Playwright runs both headlessly against Django’s temporary local test server. PDF preview tests use the full browser’s built-in viewer.
 
 The pinned requirements include Django 5.2 LTS, Argon2, timezone data and the test runner. No separate build, Node, Docker or database service is needed. The npm distributions of Bootstrap 5.3.9, HTMX 2.0.11 and Nunito Sans Variable 5.3.1 are bundled with licenses under `src/static/vendor/`. Installation and live Gmail delivery need internet access. Local previews work offline.
 
@@ -138,4 +138,4 @@ python src/manage.py migrate --check
 python -m pytest -q
 ```
 
-Pytest uses an isolated SQLite test database. Tests cover Epic 1 account flows, provisioning, permissions, session invalidation, recovery, volunteer data, local assets, Belgian formatting and mail delivery behaviour.
+Pytest uses an isolated SQLite test database. Tests cover account and volunteer workflows, activity scheduling, staffing, planning checks, reports and personal assignments. The browser tests run as part of the same suite.

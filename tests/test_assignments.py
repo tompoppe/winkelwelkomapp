@@ -35,15 +35,15 @@ def candidates(person, admin, task):
     return person.volunteer, admin.volunteer
 
 
-# US-501, US-502 — Address the placement by its activity and task, adding the outgoing volunteer
-# for swaps and removals.
+# US-109, US-501, US-502, US-504, US-602, US-604 — Scope the route to a task and, for
+# swaps and removals, its outgoing Volunteer.
 def path(task, operation="assign", outgoing=None):
     prefix = f"/planning/{task.activity_id}/tasks/{task.pk}/"
     return prefix + (f"{outgoing.pk}/" if outgoing else "") + operation + "/"
 
 
-# US-501, US-502 — Use the real preview token. Tests can then change saved data between review
-# and confirmation.
+# US-109, US-501, US-502, US-504, US-602, US-604 — Submit the genuine preview token so tests
+# can vary saved data between review and confirmation.
 def choice(client, url, candidate=None, **extra):
     page = client.get(url)
     assert page.status_code == 200

@@ -8,16 +8,16 @@ from accounts.roles import grant
 from activities.models import ActivityDefinition, Activity, MannedActivityTask
 
 
-# US-102, US-104, US-111 — Start approved but without grants so tests must explicitly choose the
-# actor's roles.
+# US-101–US-112, US-201–US-203, US-301–US-308, US-401–US-403, US-501–US-505, US-601–US-604 —
+# Start approved without grants so each scenario chooses the actor’s roles.
 @pytest.fixture
 def person():
     return User.objects.create_user("test@example.org", "test-access-42!", name="Jos",
                                     status=User.Status.APPROVED)
 
 
-# US-103, US-104, US-105 — Create an application administrator through the production grant path
-# to exercise last-administrator checks.
+# US-101–US-112, US-201–US-203, US-301–US-308, US-401–US-403, US-501–US-505, US-601–US-604 —
+# Use the production grant path to exercise last-administrator checks.
 @pytest.fixture
 def admin():
     user = User.objects.create_user("admin@example.org", name="Anna", status=User.Status.APPROVED)
@@ -25,8 +25,8 @@ def admin():
     return user
 
 
-# US-305, US-306, US-501, US-502 — Copy just the cashier task from the provisioned type to
-# isolate a single staffing requirement.
+# US-103–US-107, US-109, US-110, US-201–US-203, US-305–US-307, US-401–US-403, US-501–US-505,
+# US-601–US-604 — Copy the cashier task to isolate one staffing requirement.
 @pytest.fixture
 def task():
     source = ActivityDefinition.objects.get(name="Winkelopening")
