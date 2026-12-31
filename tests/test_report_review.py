@@ -1,4 +1,4 @@
-"""Increment 6B – US-601 period selection and pre-generation check."""
+"""US-601–US-603 — Report review, downloadable snapshots and current planning."""
 from datetime import datetime, timedelta
 from unittest.mock import patch
 from urllib.parse import parse_qs
@@ -18,8 +18,8 @@ DAY = {"start": "2027-01-31", "end": "2027-01-31", "check": "1"}
 BRUSSELS = ZoneInfo("Europe/Brussels")
 
 
-# US-601, US-602 — Start report requests with explicit coordinator access so revocation can be
-# exercised mid-flow.
+# US-302, US-306, US-308, US-502, US-601–US-603 — Start report requests with explicit coordinator
+# access so revocation can be exercised mid-flow.
 @pytest.fixture
 def coordinator(person, client):
     grant(person, "Coordinator")
@@ -27,8 +27,8 @@ def coordinator(person, client):
     return person
 
 
-# US-601, US-602 — An activity crossing into February still belongs in a January report by its
-# Belgian start date.
+# US-302, US-306, US-308, US-502, US-601–US-603 — An activity crossing into February still belongs
+# in a January report by its Belgian start date.
 @pytest.fixture
 def overnight(task):
     activity = task.activity
@@ -38,7 +38,7 @@ def overnight(task):
     return activity
 
 
-# US-601 — Create comparable occurrences with independent intervals and staffing for scope tests.
+# US-302, US-306, US-308, US-502, US-601–US-603 — Copy a separately staffed occurrence.
 def occurrence(source, start, hours=2):
     item = Activity.objects.create(
         definition=source.definition, name=source.name, start=start,
@@ -146,14 +146,14 @@ def test_failed_check_retains_period_and_retry(client, coordinator, overnight):
     assert client.get(REPORT, DAY).context["check"].activity_ids == {overnight.pk}
 
 
-# US-601 — Submit the baseline returned by the previous review so intervening edits are
-# observable.
+# US-302, US-306, US-308, US-502, US-601–US-603 — Submit the baseline returned by the previous
+# review so intervening edits are observable.
 def final_check(client, page, **changes):
     data = {"start": DAY["start"], "end": DAY["end"], "baseline": page.context["baseline"]}
     return client.post(REPORT, {**data, **changes})
 
 
-# US-601 — Create a real placement so review comparisons include the volunteer's identity.
+# US-302, US-306, US-308, US-502, US-601–US-603 — Include an eligible occupant in the PDF.
 def staff(user, task):
     grant(user, "Volunteer")
     user.volunteer.tasks.add(task.definition)
@@ -266,7 +266,7 @@ def test_period_session_and_invalid_baselines_require_fresh_review(client, coord
     assert final_check(client, first).status_code == 403
 
 
-# US-602 — Exercise the same POST endpoint for active access and reload credentials.
+# US-302, US-306, US-308, US-502, US-602, US-603 — Use the protected file endpoint.
 def file_request(client, action, token):
     return client.post(f"/planning/report/file/{action}/", {"token": token})
 
@@ -404,3 +404,87 @@ def test_replacement_is_local_to_originating_flow(client, coordinator, overnight
     assert file_request(client, "resume", old.resume).status_code == 410
     for report in (replacement, other):
         assert file_request(client, "download", report.access).content == report.data
+
+
+# US-302, US-306, US-308, US-502, US-601–US-603 — Read the actual downloadable snapshot so the
+# comparison includes what the recipient sees, even after the underlying schedule has changed.
+def published_text(client, token):
+    from io import BytesIO
+    from pypdf import PdfReader
+
+    response = file_request(client, "download", token)
+    assert response.status_code == 200 and response["Content-Type"] == "application/pdf"
+    pdf = PdfReader(BytesIO(response.content))
+    return " ".join(word for page in pdf.pages for word in page.extract_text().split())
+
+
+# US-602 AC-03 — Scheduled copies retain their names, source IDs and assignments
+# when the catalogue changes before generation.
+@pytest.mark.parametrize("change", ["rename", "delete"])
+def test_pdf_uses_scheduled_copies(client, coordinator, overnight, admin, change):
+    task = overnight.tasks.get()
+    staff(admin, task)
+    original_ids = overnight.definition_id, task.definition_id
+    for source, name in ((overnight.definition, "Nieuwe opening"), (task.definition, "Nieuwe kassa")):
+        if change == "delete":
+            source.delete()
+        else:
+            source.name = name
+            source.save()
+    overnight.refresh_from_db()
+    task.refresh_from_db()
+    assert (overnight.definition_id, task.definition_id) == original_ids
+    ready = final_check(client, client.get(REPORT, DAY))
+    text = published_text(client, ready.context["file"].access)
+    assert "Winkelopening" in text and "Kassa Anna 0" in text
+    assert "Nieuwe opening" not in text and "Nieuwe kassa" not in text
+
+
+# US-302 AC-03, US-306 AC-01, US-308, US-502, US-602, US-603 AC-02 — Compare three edits
+# with the earlier PDF. A separate viewer keeps account-menu names out of the result.
+def test_full_planning_after_publication(client, coordinator, overnight, admin):
+    from django.test import Client
+    from accounts.models import User
+
+    task = overnight.tasks.get()
+    # US-306 AC-01, US-603 AC-02 — Start both occurrences at the same staffing default.
+    task.definition.number_of_volunteers = 2
+    task.definition.save()
+    task.number_of_volunteers = 2
+    task.save()
+    staff(admin, task)
+    extra = occurrence(overnight, overnight.start - timedelta(hours=5)).activity
+    extra.name = "Vroege opening"
+    extra.save()
+    replacement = User.objects.create_user("eva@example.org", name="Eva", status=User.Status.APPROVED)
+    grant(replacement, "Volunteer")
+    replacement.volunteer.tasks.add(task.definition)
+    viewer = User.objects.create_user("jan@example.org", name="Jan", status=User.Status.APPROVED)
+    grant(viewer, "Volunteer")
+    reader = Client()
+    reader.force_login(viewer)
+    planning = "/personal/planning/?month=2027-01"
+    initial = reader.get(planning).content.decode()
+    assert "Anna" in initial and "1/2" in initial and extra.name in initial
+    token = final_check(client, client.get(REPORT, DAY)).context["file"].access
+    original_bytes = file_request(client, "download", token).content
+    original = published_text(client, token)
+    assert "Kassa Anna 1" in original and extra.name in original
+
+    base = f"/planning/{overnight.pk}/tasks/{task.pk}/"
+    assert client.post(base, {"required": 3}).status_code == 302
+    task.definition.refresh_from_db()
+    assert task.definition.number_of_volunteers == extra.tasks.get().number_of_volunteers == 2
+    swap = base + f"{admin.volunteer.pk}/replace/"
+    confirmation = client.get(swap).context["confirmation"]
+    assert client.post(swap, {
+        "confirmation": confirmation, "confirm": "replace", "volunteer": replacement.volunteer.pk,
+    }).status_code == 302
+    assert client.post(f"/planning/{extra.pk}/delete/", {"confirm": extra.pk}).status_code == 302
+
+    current = reader.get(planning)
+    assert current.context["activities"] == [overnight]
+    body = current.content.decode()
+    assert "Kassa" in body and "Eva" in body and "1/3" in body
+    assert "Anna" not in body and extra.name not in body
+    assert file_request(client, "download", token).content == original_bytes

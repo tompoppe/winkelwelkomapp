@@ -342,3 +342,28 @@ def test_readonly_volunteer_tabs(client, person, task, role):
     assert target.tasks.get() == task.definition
     revoke(person, "Volunteer")
     assert client.get(path, params | {"tab": "tasks"}).status_code == 404
+
+
+# US-106 AC-06 — Fail the owner lookup before either section loads. Retrying the
+# same URL must reveal the stored data only after the lookup recovers.
+@pytest.mark.parametrize("path, restored", [
+    ("/profile/", 'value="6" data-baseline'),
+    ("/personal/tasks/", "Kassa"),
+])
+def test_owner_profile_unavailable(client, person, task, path, restored):
+    from unittest.mock import patch
+    from django.db import DatabaseError
+
+    grant(person, "Volunteer")
+    person.volunteer.tasks.add(task.definition)
+    person.volunteer.availability.limits.create(month=timezone.localdate().replace(day=1), days=6)
+    client.force_login(person)
+    with patch("volunteers.views.Volunteer.current", side_effect=DatabaseError):
+        response = client.get(path)
+    body = response.content.decode()
+    assert response.status_code == 503
+    assert "Profiel niet beschikbaar" in body and '<a href="">Probeer opnieuw</a>' in body
+    for field in ("Inzetbaar voor", "Kassa", "Maandlimiet", "profile-days", "Maximum per maand"):
+        assert field not in body
+    retry = client.get(path)
+    assert retry.status_code == 200 and restored in retry.content.decode()

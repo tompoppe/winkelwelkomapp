@@ -4,7 +4,7 @@ Use the story ID to jump to the implementation and tests. Each story links to it
 
 ## Acceptance coverage
 
-**285 criteria across 35 stories** · 120 covered · 153 partially covered · 12 missing. [Jump to the missing criteria](#missing-criteria).
+**285 criteria across 35 stories** · 134 covered · 151 partially covered · 0 missing.
 
 The audit compares each numbered criterion with assertions in the automated tests. It includes the three retained scenarios from retired US-109. The [decision log](questions.md) resolves differences in the copied specifications. Q-019 governs removed profiles and Q-021 governs same-day conflicts.
 
@@ -16,58 +16,45 @@ Each story’s coverage table links directly to the test definitions. T1, T2 and
 
 | Story | User story | First place to look | Covered | Partial | Missing |
 | --- | --- | --- | ---: | ---: | ---: |
-| [US-101](#us-101) | Create my account | [`accounts.views.register`](../src/accounts/views.py) | 1 | 2 | 1 |
-| [US-102](#us-102) | Approve or reject a registration | [`accounts.management_views.registrations`](../src/accounts/management_views.py) | 2 | 3 | 1 |
+| [US-101](#us-101) | Create my account | [`accounts.views.register`](../src/accounts/views.py) | 2 | 2 | 0 |
+| [US-102](#us-102) | Approve or reject a registration | [`accounts.management_views.registrations`](../src/accounts/management_views.py) | 3 | 3 | 0 |
 | [US-103](#us-103) | Delete or anonymise a user account | [`accounts.management_views.remove`](../src/accounts/management_views.py) | 1 | 7 | 0 |
-| [US-104](#us-104) | Assign a role | [`accounts.management_views.manage`](../src/accounts/management_views.py) | 2 | 3 | 2 |
-| [US-105](#us-105) | Remove a role | [`accounts.management_views.manage`](../src/accounts/management_views.py) | 4 | 3 | 1 |
-| [US-106](#us-106) | View my Volunteer profile | [`volunteers.views.work`](../src/volunteers/views.py) | 4 | 1 | 1 |
+| [US-104](#us-104) | Assign a role | [`accounts.management_views.manage`](../src/accounts/management_views.py) | 4 | 3 | 0 |
+| [US-105](#us-105) | Remove a role | [`accounts.management_views.manage`](../src/accounts/management_views.py) | 5 | 3 | 0 |
+| [US-106](#us-106) | View my Volunteer profile | [`volunteers.views.work`](../src/volunteers/views.py) | 5 | 1 | 0 |
 | [US-107](#us-107) | Find users and view their profiles | [`volunteers.views.directory`](../src/volunteers/views.py) | 2 | 6 | 0 |
 | [US-108](#us-108) | View my account details | [`accounts.views.account`](../src/accounts/views.py) | 0 | 3 | 0 |
 | [US-109](#us-109) | Apply permissions across roles (retired) | [`accounts.roles.permissions`](../src/accounts/roles.py) | 1 | 2 | 0 |
-| [US-110](#us-110) | Act on behalf of a Volunteer | [`volunteers.views.work`](../src/volunteers/views.py) | 1 | 5 | 1 |
+| [US-110](#us-110) | Act on behalf of a Volunteer | [`volunteers.views.work`](../src/volunteers/views.py) | 2 | 5 | 0 |
 | [US-111](#us-111) | Log in to the shared landing page | [`accounts.views.sign_in`](../src/accounts/views.py) | 2 | 7 | 0 |
 | [US-112](#us-112) | Reset my forgotten password | [`accounts.views.recovery`](../src/accounts/views.py) | 1 | 7 | 0 |
 | [US-201](#us-201) | Maintain task eligibility | [`volunteers.forms.TasksForm`](../src/volunteers/forms.py) | 4 | 3 | 0 |
 | [US-202](#us-202) | Maintain monthly commitment | [`volunteers.forms.AvailabilityForm.clean_changes`](../src/volunteers/forms.py) | 7 | 2 | 0 |
 | [US-203](#us-203) | View monthly assignment comparison | [`volunteers.views.load_month`](../src/volunteers/views.py) | 10 | 0 | 0 |
 | [US-301](#us-301) | Create an activity | [`activities.views.create`](../src/activities/views.py) | 3 | 1 | 0 |
-| [US-302](#us-302) | Maintain an activity | [`activities.views.detail`](../src/activities/views.py) | 1 | 3 | 0 |
+| [US-302](#us-302) | Maintain an activity | [`activities.views.detail`](../src/activities/views.py) | 2 | 2 | 0 |
 | [US-303](#us-303) | Schedule activity dates | [`activities.services.create_batch`](../src/activities/services.py) | 3 | 2 | 0 |
 | [US-304](#us-304) | Maintain scheduled dates | [`activities.views.move`](../src/activities/views.py) | 2 | 2 | 0 |
 | [US-305](#us-305) | Define required tasks | [`activities.services.configuration`](../src/activities/services.py) | 2 | 2 | 0 |
-| [US-306](#us-306) | Define staffing requirements | [`activities.services.change_staffing`](../src/activities/services.py) | 3 | 2 | 0 |
+| [US-306](#us-306) | Define staffing requirements | [`activities.services.change_staffing`](../src/activities/services.py) | 4 | 1 | 0 |
 | [US-307](#us-307) | View activity overview | [`planning.overview.review`](../src/planning/overview.py) | 2 | 2 | 0 |
 | [US-308](#us-308) | Delete an activity | [`activities.views.remove`](../src/activities/views.py) | 4 | 3 | 0 |
 | [US-401](#us-401) | Register available dates | [`volunteers.forms.AvailabilityForm.clean`](../src/volunteers/forms.py) | 5 | 4 | 0 |
 | [US-402](#us-402) | Withdraw available dates | [`volunteers.views.update`](../src/volunteers/views.py) | 6 | 1 | 0 |
-| [US-403](#us-403) | Maintain availability for a Volunteer | [`volunteers.views.work`](../src/volunteers/views.py) | 1 | 7 | 2 |
+| [US-403](#us-403) | Maintain availability for a Volunteer | [`volunteers.views.work`](../src/volunteers/views.py) | 3 | 7 | 0 |
 | [US-501](#us-501) | Assign a Volunteer to a task | [`planning.views.assignment_page`](../src/planning/views.py) | 6 | 3 | 0 |
 | [US-502](#us-502) | Remove or replace a Volunteer | [`planning.assignments.apply_change`](../src/planning/assignments.py) | 3 | 8 | 0 |
 | [US-503](#us-503) | Check task coverage and identify shortages | [`planning.checks.check_activities`](../src/planning/checks.py) | 4 | 6 | 0 |
 | [US-504](#us-504) | Check availability and monthly commitments | [`validation.planning.Workload.warnings`](../src/validation/planning.py) | 6 | 5 | 0 |
 | [US-505](#us-505) | Review assignment conflicts | [`planning.checks.PlanningCheck.detail`](../src/planning/checks.py) | 8 | 3 | 0 |
 | [US-601](#us-601) | Generate a planning report | [`reporting.views.report`](../src/reporting/views.py) | 7 | 11 | 0 |
-| [US-602](#us-602) | Download a planning report | [`reporting.views.file_action`](../src/reporting/views.py) | 2 | 13 | 2 |
-| [US-603](#us-603) | Consult the full current planning | [`planning.overview.review`](../src/planning/overview.py) | 2 | 11 | 1 |
+| [US-602](#us-602) | Download a planning report | [`reporting.views.file_action`](../src/reporting/views.py) | 4 | 13 | 0 |
+| [US-603](#us-603) | Consult the full current planning | [`planning.overview.review`](../src/planning/overview.py) | 3 | 11 | 0 |
 | [US-604](#us-604) | Consult my current assignments | [`planning.overview.personal_schedule`](../src/planning/overview.py) | 8 | 10 | 0 |
 
 ## Missing criteria
 
-| Story | Criterion | Scenario |
-| --- | --- | --- |
-| [US-101](#us-101-acceptance-coverage) | AC-04 | Register a volunteer who never uses the application |
-| [US-102](#us-102-acceptance-coverage) | AC-05 | Reapply after rejection |
-| [US-104](#us-104-acceptance-coverage) | AC-02 | Independent roles |
-| [US-104](#us-104-acceptance-coverage) | AC-04 | Add a role to my own account |
-| [US-105](#us-105-acceptance-coverage) | AC-07 | Cancel removal |
-| [US-106](#us-106-acceptance-coverage) | AC-06 | Profile unavailable |
-| [US-110](#us-110-acceptance-coverage) | AC-06 | Switch Volunteers or stop assisting |
-| [US-403](#us-403-acceptance-coverage) | AC-04 | Keep unsaved edits separate |
-| [US-403](#us-403-acceptance-coverage) | AC-08 | End assistance |
-| [US-602](#us-602-acceptance-coverage) | AC-03 | Use scheduled data |
-| [US-602](#us-602-acceptance-coverage) | AC-15 | Retry a failed download |
-| [US-603](#us-603-acceptance-coverage) | AC-02 | See changes after publication |
+Every criterion has at least one test. Each **Partial** row identifies the checks still needed.
 
 ## Shared code
 
@@ -75,6 +62,8 @@ Each story’s coverage table links directly to the test definitions. T1, T2 and
 - Private routes use [`protected`](../src/accounts/access.py) and its nested `decorate` and `checked` functions. [`roles` and `permissions`](../src/accounts/roles.py) resolve the actor’s current grants. [`access_state`](../src/accounts/views.py) and [`checkAccess`](../src/static/app.js) detect changes on open pages.
 - [`coordinator`](../src/activities/views.py) and its nested `decorate` and `checked` functions guard activity management, assignment changes and reports.
 - [Shared pytest fixtures](../tests/conftest.py) provide `person`, `admin` and `task`. Test lists group collected test functions by file. Parameterized cases share one entry. A test can exercise several stories.
+
+The [browser tests](../tests/test_browser.py) use Playwright and headless Chromium against Django’s isolated live server. See the [installation instructions](../README.md).
 
 The tables include entry points, shared helpers, classes and methods. Dotted names identify owners or enclosing functions. Template links and supporting files cover presentation, configuration, migrations and diagnostics. Browser event handlers are grouped under their script.
 
@@ -101,13 +90,13 @@ Create a pending account after checking live and reserved identities. A coordina
 | **AC-01** Create my account | Covered | [T1](../tests/test_accounts.py#L40) | Checks the submitted identity, pending queue, unique account count and empty roles. |
 | **AC-02** Invalid or duplicate details | Partial | [T1](../tests/test_accounts.py#L40), [T4](../tests/test_setup.py#L40) | Duplicate names, duplicate emails and invalid addresses are tested. Submit the registration form with the email omitted. |
 | **AC-03** Login before role assignment | Partial | [T1](../tests/test_accounts.py#L40) | The response contains the first sentence. Check the full notice and denial of a subsequent protected request. |
-| **AC-04** Register a volunteer who never uses the application | Missing | — | Submit the standard form as a signed-in Coordinator and verify validation, the new roleless account and the unchanged actor. |
+| **AC-04** Register a volunteer who never uses the application | Covered | [T5](../tests/test_accounts.py#L228) | Checks duplicate and invalid details, one pending account with no roles and the original Coordinator session. |
 
 **Tests**
 
 | Test file | Test functions |
 | --- | --- |
-| [`tests/test_accounts.py`](../tests/test_accounts.py) | **T1** `test_us101_102_registration`<br>**T2** `test_us103_reconfirm_and_reserve`<br>**T3** `test_us103_self_removal` |
+| [`tests/test_accounts.py`](../tests/test_accounts.py) | **T1** `test_us101_102_registration`<br>**T2** `test_us103_reconfirm_and_reserve`<br>**T3** `test_us103_self_removal`<br>**T5** `test_coordinator_registers_volunteer` |
 | [`tests/test_setup.py`](../tests/test_setup.py) | **T4** `test_local_accounts` |
 
 [Back to index](#user-story-implementation-index)
@@ -137,14 +126,14 @@ Resolve the pending queue again when the reviewer submits a decision. Approval g
 | **AC-02** Unauthorised decision | Partial | [T3](../tests/test_accounts.py#L126) | The non-admin POST is denied. Submit both decisions for a pending target and assert its status is unchanged. |
 | **AC-03** Approve a pending registration | Covered | [T1](../tests/test_accounts.py#L40) | Approval changes the status and removes the queue entry. |
 | **AC-04** Approval is final | Covered | [T1](../tests/test_accounts.py#L40) | A stale rejection after approval leaves the approved status intact. |
-| **AC-05** Reapply after rejection | Missing | — | Reapply with fresh identifiers after rejection and verify a new pending entry. |
+| **AC-05** Reapply after rejection | Covered | [T5](../tests/test_accounts.py#L247) | Only the new application appears in the pending queue. The earlier account remains rejected. |
 | **AC-06** Reuse a name or email after rejection | Partial | [T1](../tests/test_accounts.py#L40), [T2](../tests/test_accounts.py#L84) | Rejected duplicates and reuse after a different deletion are tested separately. Delete the rejected account and retry each identifier. |
 
 **Tests**
 
 | Test file | Test functions |
 | --- | --- |
-| [`tests/test_accounts.py`](../tests/test_accounts.py) | **T1** `test_us101_102_registration`<br>**T2** `test_us103_self_removal`<br>**T3** `test_us109_111_combined` |
+| [`tests/test_accounts.py`](../tests/test_accounts.py) | **T1** `test_us101_102_registration`<br>**T2** `test_us103_self_removal`<br>**T3** `test_us109_111_combined`<br>**T5** `test_reapply_after_rejection` |
 | [`tests/test_domain.py`](../tests/test_domain.py) | **T4** `test_q004_pending` |
 
 [Back to index](#user-story-implementation-index)
@@ -219,9 +208,9 @@ Confirm the reviewed membership set before granting a role and creating or reusi
 | Criterion | Coverage | Tests | Evidence and remaining checks |
 | --- | --- | --- |
 | **AC-01** Assign a role | Partial | [T2](../tests/test_accounts.py#L96), [T3](../tests/test_accounts.py#L126) | Checks combined grants after a service-level grant. Exercise the administrator’s add-Coordinator flow and verify shared identity and private email. |
-| **AC-02** Independent roles | Missing | — | Add Administrator to a Coordinator-only account and check administration succeeds while personal self-service stays denied. |
+| **AC-02** Independent roles | Covered | [T10](../tests/test_accounts.py#L273) | The Coordinator gains account management and keeps coordination rights. Both personal profile routes still deny access. |
 | **AC-03** Assign the first role | Partial | [T2](../tests/test_accounts.py#L96), [T1](../tests/test_accounts.py#L26) | Covers an initial Volunteer grant and administrator bootstrap. Check all three first-role choices via administration, including restoration from zero roles and the resulting tabs. |
-| **AC-04** Add a role to my own account | Missing | — | Have the sole administrator add each missing role to themselves and verify existing grants remain. |
+| **AC-04** Add a role to my own account | Covered | [T11](../tests/test_accounts.py#L287) | The only Administrator adds Volunteer or Coordinator on the same account and retains all original permissions and the active session. |
 | **AC-05** Create a Volunteer profile without additional input | Covered | [T2](../tests/test_accounts.py#L96), [T6](../tests/test_domain.py#L29) | The grant needs no profile fields and creates an empty profile linked to the existing account. |
 | **AC-06** Apply the initial planning rules | Covered | [T6](../tests/test_domain.py#L29), [T5](../tests/test_assignments.py#L178), [T4](../tests/test_assignments.py#L58), [T8](../tests/test_epic5.py#L117) | Checks initial ineligibility, later eligibility and the absence of a warning for an unset maximum. |
 | **AC-07** Exclude anonymised accounts from role assignment | Partial | [T9](../tests/test_volunteers.py#L178) | The directory excludes both names. Check the administration list and reject a stale grant without modifying the account. |
@@ -230,7 +219,7 @@ Confirm the reviewed membership set before granting a role and creating or reusi
 
 | Test file | Test functions |
 | --- | --- |
-| [`tests/test_accounts.py`](../tests/test_accounts.py) | **T1** `test_bootstrap`<br>**T2** `test_us104_105_111`<br>**T3** `test_us109_111_combined` |
+| [`tests/test_accounts.py`](../tests/test_accounts.py) | **T1** `test_bootstrap`<br>**T2** `test_us104_105_111`<br>**T3** `test_us109_111_combined`<br>**T10** `test_administrator_and_coordinator_are_independent`<br>**T11** `test_sole_administrator_adds_own_role` |
 | [`tests/test_assignments.py`](../tests/test_assignments.py) | **T4** `test_assign_with_projected_warnings`<br>**T5** `test_access_and_self_assignment` |
 | [`tests/test_domain.py`](../tests/test_domain.py) | **T6** `test_us104_105_profile_restoration_and_assignment_protection`<br>**T7** `test_q004_pending` |
 | [`tests/test_epic5.py`](../tests/test_epic5.py) | **T8** `test_scope_uses_entire_month_and_counts_people_independently` |
@@ -270,14 +259,14 @@ Protect the final administrator, retain profiles and invalidate sessions or repo
 | **AC-04** Keep scheduled duties | Partial | [T4](../tests/test_domain.py#L29) | Checks a retained assignment after service-level revocation and restoration. Verify past, current and future links immediately after confirmed last-role removal. |
 | **AC-05** Protect the last Administrator | Covered | [T5](../tests/test_domain.py#L54), [T2](../tests/test_accounts.py#L205) | The write guard rejects losing the final administrator and preserves combined permissions. |
 | **AC-06** Remove a role from one’s own account | Partial | [T2](../tests/test_accounts.py#L205) | Confirms giving up administration. Also remove a different role from oneself and verify continued administration. |
-| **AC-07** Cancel removal | Missing | — | Cancel a removal for self and another account and compare grants, settings and assignments before and after. |
+| **AC-07** Cancel removal | Covered | [T15](../tests/test_accounts.py#L302) | Following Cancel for self and another account preserves grants, permissions, profile identity, eligibility, dates, monthly limit and assignment. |
 | **AC-08** Keep retained profiles visible after role removal | Covered | [T11](../tests/test_volunteers.py#L120), [T12](../tests/test_volunteers.py#L178), [T13](../tests/test_volunteers.py#L277), [T14](../tests/test_volunteers.py#L295) | Q-019 supersedes retained-profile readability. Roleless names remain searchable, revoked links fail and anonymised accounts disappear. |
 
 **Tests**
 
 | Test file | Test functions |
 | --- | --- |
-| [`tests/test_accounts.py`](../tests/test_accounts.py) | **T1** `test_us104_105_111`<br>**T2** `test_us105_self_demotion` |
+| [`tests/test_accounts.py`](../tests/test_accounts.py) | **T1** `test_us104_105_111`<br>**T2** `test_us105_self_demotion`<br>**T15** `test_cancel_role_removal` |
 | [`tests/test_assignments.py`](../tests/test_assignments.py) | **T3** `test_stale_interval_role_loss_and_unavailable_list` |
 | [`tests/test_domain.py`](../tests/test_domain.py) | **T4** `test_us104_105_profile_restoration_and_assignment_protection`<br>**T5** `test_us105_last_administrator` |
 | [`tests/test_epic2.py`](../tests/test_epic2.py) | **T6** `test_us203_retained_profile`<br>**T7** `test_assistance_access_ends_on_role_loss` |
@@ -316,7 +305,7 @@ Load the signed-in volunteer’s availability, eligibility and limits. Both edit
 | **AC-03** No eligible tasks | Covered | [T7](../tests/test_volunteers.py#L15), [T3](../tests/test_epic2.py#L27) | Checks the empty eligibility message. |
 | **AC-04** No monthly maximum set | Covered | [T7](../tests/test_volunteers.py#L15), [T4](../tests/test_epic2.py#L119) | Checks the unset maximum message. |
 | **AC-05** Monthly maximum set to zero | Covered | [T7](../tests/test_volunteers.py#L15) | Checks the explicit zero display. |
-| **AC-06** Profile unavailable | Missing | — | Fail the owner profile lookup itself. Assert the unavailable notice, retry action and absence of both field groups. |
+| **AC-06** Profile unavailable | Covered | [T8](../tests/test_volunteers.py#L353) | A failed profile lookup hides tasks and limits on both tabs. Checks the notice, retry link and restored data after retry. |
 
 **Tests**
 
@@ -325,7 +314,7 @@ Load the signed-in volunteer’s availability, eligibility and limits. Both edit
 | [`tests/test_accounts.py`](../tests/test_accounts.py) | **T1** `test_us104_105_111`<br>**T2** `test_us109_111_combined` |
 | [`tests/test_epic2.py`](../tests/test_epic2.py) | **T3** `test_us201_configuration_changes`<br>**T4** `test_us203_live_comparison` |
 | [`tests/test_profile_panel.py`](../tests/test_profile_panel.py) | **T5** `test_tasks_tab`<br>**T6** `test_combined_months` |
-| [`tests/test_volunteers.py`](../tests/test_volunteers.py) | **T7** `test_us106_107_108` |
+| [`tests/test_volunteers.py`](../tests/test_volunteers.py) | **T7** `test_us106_107_108`<br>**T8** `test_owner_profile_unavailable` |
 
 [Back to index](#user-story-implementation-index)
 
@@ -480,7 +469,7 @@ Resolve the volunteer from the assistance URL while preserving the coordinator�
 | **AC-03** Identify the Volunteer throughout the session | Partial | [T12](../tests/test_volunteers.py#L49), [T16](../tests/test_volunteers.py#L254) | Both names and the banner are present across sections. Verify the account menu and banner separately after selecting a search result. |
 | **AC-04** Confirm a save without notifying the Volunteer | Partial | [T12](../tests/test_volunteers.py#L49), [T15](../tests/test_volunteers.py#L214), [T10](../tests/test_profile_panel.py#L101) | Changes and no mail are checked. Verify named confirmations and isolation for task and limit saves as well as dates. |
 | **AC-05** Keep current values only | Partial | [T12](../tests/test_volunteers.py#L49) | Tests replacement of current values and preserved assignments. Check that assisted reads and edits leave no separate history. |
-| **AC-06** Switch Volunteers or stop assisting | Missing | — | Switch between two targets with a draft, then stop. Assert displayed identity, data isolation, return destination and unchanged actor. |
+| **AC-06** Switch Volunteers or stop assisting | Covered | [T19](../tests/test_browser.py#L60), [T20](../tests/test_browser.py#L77), [T21](../tests/test_browser.py#L110) | Checks both names and saved limits, isolated drafts, the unchanged signed-in user and directory return with assistance cleared. |
 | **AC-07** Restrict assistance to current Volunteers | Covered | [T3](../tests/test_epic2.py#L205), [T14](../tests/test_volunteers.py#L178), [T15](../tests/test_volunteers.py#L214), [T17](../tests/test_volunteers.py#L277), [T7](../tests/test_epic4.py#L168) | Stale saves are refused after role loss or anonymisation. Q-019 also blocks reading a revoked profile. |
 
 **Tests**
@@ -495,6 +484,7 @@ Resolve the volunteer from the assistance URL while preserving the coordinator�
 | [`tests/test_planning_checks.py`](../tests/test_planning_checks.py) | **T9** `test_operational_access_only` |
 | [`tests/test_profile_panel.py`](../tests/test_profile_panel.py) | **T10** `test_assisted_combined_draft` |
 | [`tests/test_volunteers.py`](../tests/test_volunteers.py) | **T11** `test_us106_107_108`<br>**T12** `test_us110`<br>**T13** `test_personal_isolation`<br>**T14** `test_us107_anonymised_profiles`<br>**T15** `test_assisted_calendar`<br>**T16** `test_assisted_planning`<br>**T17** `test_directory_does_not_present_removed_volunteer_role_as_current`<br>**T18** `test_readonly_volunteer_tabs` |
+| [`tests/test_browser.py`](../tests/test_browser.py) | **T19** `test_switch_volunteer_and_stop`<br>**T20** `test_switch_discards_only_after_confirmation`<br>**T21** `test_stop_without_saving` |
 
 [Back to index](#user-story-implementation-index)
 
@@ -790,7 +780,7 @@ Work from the scheduled copy so dates and staffing remain editable after catalog
 | --- | --- | --- |
 | **AC-01** Keep the same occurrence | Covered | [T1](../tests/test_epic3.py#L184), [T2](../tests/test_epic3.py#L214) | Only the selected copy changes and the shared staffing default stays intact. |
 | **AC-02** Maintain an activity after configuration changes | Partial | [T1](../tests/test_epic3.py#L184) | Checks copied task fields and successful staffing after deletion. Compare the entire occurrence, task set and retained IDs after rename as well. |
-| **AC-03** Maintain planning after reporting | Partial | [T6](../tests/test_report_review.py#L275), [T2](../tests/test_epic3.py#L214) | Immutable downloads after deletion and live edits are tested separately. Edit a reported occurrence and compare the old PDF with current planning. |
+| **AC-03** Maintain planning after reporting | Covered | [T6](../tests/test_report_review.py#L275), [T2](../tests/test_epic3.py#L214), [T7](../tests/test_report_review.py#L445) | The live schedule reflects edits to a reported occurrence while the original PDF remains byte-for-byte identical. |
 | **AC-04** Enforce Coordinator permissions | Partial | [T3](../tests/test_epic3.py#L302) | Direct edits are denied and staffing is unchanged. Reload both timestamps to exclude a date change. |
 
 **Tests**
@@ -798,7 +788,7 @@ Work from the scheduled copy so dates and staffing remain editable after catalog
 | Test file | Test functions |
 | --- | --- |
 | [`tests/test_epic3.py`](../tests/test_epic3.py) | **T1** `test_us302_304_removed_sources_and_monthly_counts`<br>**T2** `test_us306_307_coverage`<br>**T3** `test_epic3_unauthorized_requests`<br>**T4** `test_us302_306_308_identity_and_stale_routes`<br>**T5** `test_ux307_return_after_management` |
-| [`tests/test_report_review.py`](../tests/test_report_review.py) | **T6** `test_download_exact_snapshot_and_printable_content` |
+| [`tests/test_report_review.py`](../tests/test_report_review.py) | **T6** `test_download_exact_snapshot_and_printable_content`<br>**T7** `test_full_planning_after_publication` |
 
 [Back to index](#user-story-implementation-index)
 
@@ -947,7 +937,7 @@ Reject a staffing requirement below the number of distinct occupants on the task
 
 | Criterion | Coverage | Tests | Evidence and remaining checks |
 | --- | --- | --- |
-| **AC-01** Adjust a single requirement | Partial | [T4](../tests/test_epic3.py#L184), [T5](../tests/test_epic3.py#L214) | Checks per-occurrence isolation and the unchanged default. Generate a report before raising the requirement and verify its original content. |
+| **AC-01** Adjust a single requirement | Covered | [T4](../tests/test_epic3.py#L184), [T5](../tests/test_epic3.py#L214), [T10](../tests/test_report_review.py#L445) | Raising one requirement from two to three leaves the other occurrence, shared default and earlier PDF unchanged. |
 | **AC-02** Reject invalid counts | Partial | [T5](../tests/test_epic3.py#L214) | Invalid values are rejected on an occupied task. Repeat on an empty task to isolate the positive-integer rule. |
 | **AC-03** Prevent overstaffing | Covered | [T5](../tests/test_epic3.py#L214), [T7](../tests/test_epic3.py#L246) | Rejects a reduction below distinct occupancy and accepts equality. Also checks a stale assignment against reduced capacity. |
 | **AC-04** Count actual coverage | Covered | [T6](../tests/test_epic3.py#L238) | Two references yield one occupant, two vacancies and a duplicate flag. |
@@ -959,6 +949,7 @@ Reject a staffing requirement below the number of distinct occupants on the task
 | --- | --- |
 | [`tests/test_domain.py`](../tests/test_domain.py) | **T1** `test_default_provisioning` |
 | [`tests/test_epic3.py`](../tests/test_epic3.py) | **T2** `test_us301_303_305_batch_preview_and_snapshots`<br>**T3** `test_us301_q011_review_again`<br>**T4** `test_us302_304_removed_sources_and_monthly_counts`<br>**T5** `test_us306_307_coverage`<br>**T6** `test_us306_duplicate_references`<br>**T7** `test_us306_stale_assignment`<br>**T8** `test_epic3_unauthorized_requests`<br>**T9** `test_us302_306_308_identity_and_stale_routes` |
+| [`tests/test_report_review.py`](../tests/test_report_review.py) | **T10** `test_full_planning_after_publication` |
 
 [Back to index](#user-story-implementation-index)
 
@@ -1029,7 +1020,7 @@ Confirm the selected occurrence before deleting its tasks and assignment links. 
 | **AC-02** Delete dependent records together | Covered | [T1](../tests/test_epic3.py#L256) | Injected failure preserves the dependent rows and a successful retry removes them together. |
 | **AC-03** Preserve unrelated data | Covered | [T1](../tests/test_epic3.py#L256), [T2](../tests/test_epic3.py#L285) | Other work, reusable configuration, availability, eligibility and limits survive deletion. |
 | **AC-04** Recalculate monthly working days | Covered | [T2](../tests/test_epic3.py#L285) | Only the person without another same-day placement loses a working day. |
-| **AC-05** Preserve earlier reports | Partial | [T5](../tests/test_report_review.py#L275) | The old download stays identical and a fresh PDF differs. Extract the new report and verify the deleted occurrence and its placements are absent. |
+| **AC-05** Preserve earlier reports | Partial | [T5](../tests/test_report_review.py#L275), [T6](../tests/test_report_review.py#L445) | The previous PDF retains the deleted occurrence unchanged. Inspect a fresh PDF for the absence of that occurrence and its placements. |
 | **AC-06** Release the interval | Covered | [T1](../tests/test_epic3.py#L256) | Recreating the released interval succeeds. |
 | **AC-07** Enforce Coordinator permissions | Partial | [T3](../tests/test_epic3.py#L302) | Covers both denied roles and the surviving occurrence. Include assigned tasks and compare all dependent rows. |
 
@@ -1038,7 +1029,7 @@ Confirm the selected occurrence before deleting its tasks and assignment links. 
 | Test file | Test functions |
 | --- | --- |
 | [`tests/test_epic3.py`](../tests/test_epic3.py) | **T1** `test_us308_rollback_then_delete`<br>**T2** `test_us308_same_day`<br>**T3** `test_epic3_unauthorized_requests`<br>**T4** `test_us302_306_308_identity_and_stale_routes` |
-| [`tests/test_report_review.py`](../tests/test_report_review.py) | **T5** `test_download_exact_snapshot_and_printable_content` |
+| [`tests/test_report_review.py`](../tests/test_report_review.py) | **T5** `test_download_exact_snapshot_and_printable_content`<br>**T6** `test_full_planning_after_publication` |
 
 [Back to index](#user-story-implementation-index)
 
@@ -1167,11 +1158,11 @@ Check the coordinator and target before applying one combined availability and l
 | **AC-01** Register a date on behalf of someone else | Partial | [T6](../tests/test_volunteers.py#L49), [T2](../tests/test_epic4.py#L133) | The coordinator acts without Volunteer membership but also has Administrator access. Repeat with Coordinator as the sole role. |
 | **AC-02** Withdraw a date without changing my own list | Partial | [T8](../tests/test_volunteers.py#L214) | Checks same-day isolation and retained placement. Check the day count and next availability warning after the assisted withdrawal. |
 | **AC-03** Confirm the saved change | Partial | [T2](../tests/test_epic4.py#L133), [T8](../tests/test_volunteers.py#L214), [T4](../tests/test_epic4.py#L193) | Checks named, dated feedback and no email. Verify that assistance creates no separate history. |
-| **AC-04** Keep unsaved edits separate | Missing | — | Switch volunteers with unsaved edits. Test both outcomes of the discard prompt and verify no edits transfer. |
+| **AC-04** Keep unsaved edits separate | Covered | [T9](../tests/test_browser.py#L77) | Dismissing the prompt keeps the draft. Confirming loads the other profile without transferring or saving dates or limits. |
 | **AC-05** Handle a failed save | Partial | [T2](../tests/test_epic4.py#L133), [T8](../tests/test_volunteers.py#L214) | Database failure, retries and stale selection are checked. Interrupt the network after submission and verify retry stays bound to the target. |
 | **AC-06** Recheck access | Partial | [T3](../tests/test_epic4.py#L168), [T8](../tests/test_volunteers.py#L214), [T1](../tests/test_epic2.py#L205) | Stale saves are denied and restricted responses omit details. Verify the open browser clears the selection and rendered data. |
 | **AC-07** Enforce Coordinator access | Covered | [T2](../tests/test_epic4.py#L133), [T7](../tests/test_volunteers.py#L84) | Administrator-only and Volunteer-only requests are denied and the target dates are preserved. |
-| **AC-08** End assistance | Missing | — | Stop with an unsaved draft and verify directory return, cleared selection and unchanged dates. |
+| **AC-08** End assistance | Covered | [T10](../tests/test_browser.py#L110) | Stopping returns to the directory and clears the selection. Reopening shows the original dates and limit. |
 | **AC-09** Apply the same permitted-date rules during assistance | Partial | [T8](../tests/test_volunteers.py#L214), [T2](../tests/test_epic4.py#L133) | Covers today, future dates and past withdrawal. Submit an added past date through assistance and verify atomic refusal. |
 | **AC-10** Reuse the calendar for assisted availability | Partial | [T8](../tests/test_volunteers.py#L214), [T5](../tests/test_profile_panel.py#L101) | Tests saved dates and target isolation. Navigate the assisted calendar in a browser and check existing, past and repeated selections. |
 
@@ -1183,6 +1174,7 @@ Check the coordinator and target before applying one combined availability and l
 | [`tests/test_epic4.py`](../tests/test_epic4.py) | **T2** `test_us403_failure_retry_and_access`<br>**T3** `test_us403_anonymisation_clears_target`<br>**T4** `test_us403_confirmation_escapes_display_name` |
 | [`tests/test_profile_panel.py`](../tests/test_profile_panel.py) | **T5** `test_assisted_combined_draft` |
 | [`tests/test_volunteers.py`](../tests/test_volunteers.py) | **T6** `test_us110`<br>**T7** `test_personal_isolation`<br>**T8** `test_assisted_calendar` |
+| [`tests/test_browser.py`](../tests/test_browser.py) | **T9** `test_switch_discards_only_after_confirmation`<br>**T10** `test_stop_without_saving` |
 
 [Back to index](#user-story-implementation-index)
 
@@ -1271,7 +1263,7 @@ Confirm the outgoing placement and either remove its links or replace the occupa
 | **AC-02** Change the Volunteer | Partial | [T2](../tests/test_assignments.py#L113), [T16](../tests/test_planning_checks.py#L314), [T10](../tests/test_epic3_concurrency.py#L10) | Checks rollback, final occupancy, both workloads and warnings. Verify the swap cannot expose an intermediate vacancy or surplus. |
 | **AC-03** Check eligibility again | Partial | [T1](../tests/test_assignments.py#L87), [T4](../tests/test_assignments.py#L158), [T18](../tests/test_volunteers.py#L49) | Current placement survives eligibility loss and re-adding fails. Also validate the unchanged placement and try a move to an ineligible task. |
 | **AC-04** Recount working days | Partial | [T6](../tests/test_assignments.py#L202), [T9](../tests/test_epic3.py#L285) | The first removal preserves one day. The last is tested by deleting an activity. Remove the last placement via the assignment editor and assert the resulting count. |
-| **AC-05** Adjust previously reported work | Partial | [T4](../tests/test_assignments.py#L158), [T17](../tests/test_report_review.py#L275) | Removal and PDF stability after activity deletion are separate. Remove a reported placement alone and verify current planning and previous bytes. |
+| **AC-05** Adjust previously reported work | Partial | [T4](../tests/test_assignments.py#L158), [T17](../tests/test_report_review.py#L275), [T19](../tests/test_report_review.py#L445) | Replacement updates the live schedule and preserves the earlier PDF. Check removal without replacement against a previous download. |
 | **AC-06** Protect changes | Partial | [T5](../tests/test_assignments.py#L178) | Denials are tested. Attempt valid removal and replacement as Administrator alone and compare saved placements after each refusal. |
 | **AC-07** Confirm removal | Covered | [T4](../tests/test_assignments.py#L158), [T15](../tests/test_planning_checks.py#L213) | Checks explicit confirmation, an unconfirmed POST and cancellation back to unchanged placements. |
 | **AC-08** Select a replacement and review warnings | Partial | [T1](../tests/test_assignments.py#L87), [T2](../tests/test_assignments.py#L113), [T16](../tests/test_planning_checks.py#L314) | Covers filtered candidates, intact original and accepted unavailability. Check replacement-specific candidate fields, no eligible people, monthly excess and conflicts. |
@@ -1288,7 +1280,7 @@ Confirm the outgoing placement and either remove its links or replace the occupa
 | [`tests/test_epic3_concurrency.py`](../tests/test_epic3_concurrency.py) | **T10** `test_competing_coordinators` |
 | [`tests/test_epic5.py`](../tests/test_epic5.py) | **T11** `test_preview_tracks_distinct_days_and_independent_changes`<br>**T12** `test_saved_snapshot_and_preview_match_without_writes`<br>**T13** `test_same_day_nonoverlapping_tasks_and_same_task_on_different_dates`<br>**T14** `test_restricted_preview_distinguishes_empty_from_unloaded` |
 | [`tests/test_planning_checks.py`](../tests/test_planning_checks.py) | **T15** `test_correction_returns_to_current_results`<br>**T16** `test_replace_from_warning_preserves_other_issues` |
-| [`tests/test_report_review.py`](../tests/test_report_review.py) | **T17** `test_download_exact_snapshot_and_printable_content` |
+| [`tests/test_report_review.py`](../tests/test_report_review.py) | **T17** `test_download_exact_snapshot_and_printable_content`<br>**T19** `test_full_planning_after_publication` |
 | [`tests/test_volunteers.py`](../tests/test_volunteers.py) | **T18** `test_us110` |
 
 [Back to index](#user-story-implementation-index)
@@ -1551,8 +1543,8 @@ Authorize file actions per session and tab. Preview and download serve the same 
 | Criterion | Coverage | Tests | Evidence and remaining checks |
 | --- | --- | --- |
 | **AC-01** Download the snapshot | Partial | [T4](../tests/test_report_review.py#L275) | Checks PDF content and its persistence after changes. Inspect the PDF for interactive actions that could edit planning. |
-| **AC-02** Preserve previous copies | Partial | [T4](../tests/test_report_review.py#L275) | Preserves the old bytes after deletion. Replace another occupant, download the new report and compare the actual names and deleted rows in both files. |
-| **AC-03** Use scheduled data | Missing | — | Rename and remove source activity and task definitions before generating a PDF and assert copied names and staffing remain printable. |
+| **AC-02** Preserve previous copies | Partial | [T4](../tests/test_report_review.py#L275), [T12](../tests/test_report_review.py#L445) | The earlier download remains identical after replacement and deletion. Check both changes in a new PDF for the same period. |
+| **AC-03** Use scheduled data | Covered | [T10](../tests/test_report_review.py#L424) | After source renaming or deletion, checks retained IDs and the copied names, assigned Volunteer and vacancy count in a new PDF. |
 | **AC-04** Protect personal information | Partial | [T4](../tests/test_report_review.py#L275) | Checks one email and selected private labels. Seed identifiable availability, limits and internal IDs and verify their values are excluded for multiple people. |
 | **AC-05** Restrict download access | Covered | [T6](../tests/test_report_review.py#L331), [T1](../tests/test_planning_checks.py#L150) | A former coordinator with Volunteer access cannot preview or download. Volunteers retain read access to planning. |
 | **AC-06** Produce a printable Dutch PDF | Partial | [T4](../tests/test_report_review.py#L275), [T8](../tests/test_report_review.py#L376) | Checks Dutch content, A4 dimensions, filename, notice, page numbers and grouping. Verify the exact local generation timestamp, logo and absence of alternate formats. |
@@ -1564,7 +1556,7 @@ Authorize file actions per session and tab. Preview and download serve the same 
 | **AC-12** Keep the same PDF through a refresh | Partial | [T5](../tests/test_report_review.py#L312), [T4](../tests/test_report_review.py#L275) | Resume preserves bytes without rendering. Exercise real refresh, preview toggling, repeated downloads and continued access throughout the valid session. |
 | **AC-13** End access on departure or replacement | Partial | [T5](../tests/test_report_review.py#L312), [T9](../tests/test_report_review.py#L397) | API release and per-flow replacement are tested. Exercise actual navigation and tab closure, including before download, and verify no confirmation or restored access. |
 | **AC-14** End access when authorisation ends | Partial | [T6](../tests/test_report_review.py#L331) | Covers role loss, sign-out, new sessions and direct denials. Expire the session and verify an open preview is cleared. |
-| **AC-15** Retry a failed download | Missing | — | Fail the download after successful generation, choose retry and verify identical bytes and timestamp without rerendering. |
+| **AC-15** Retry a failed download | Covered | [T11](../tests/test_browser.py#L130) | Interrupts the first browser download. Retry saves identical bytes, keeps the displayed timestamp and calls the renderer only once overall. |
 | **AC-16** Recover from an unavailable PDF | Partial | [T5](../tests/test_report_review.py#L312), [T6](../tests/test_report_review.py#L331) | Missing credentials yield 410. Verify the visible unavailable notice, both recovery actions and no silent regeneration. |
 | **AC-17** Review current planning before regenerating | Partial | [T6](../tests/test_report_review.py#L331), [T4](../tests/test_report_review.py#L275) | Restart can lead to a fresh report. Assert retained endpoints, editable dates and a new review before generation. |
 
@@ -1573,7 +1565,8 @@ Authorize file actions per session and tab. Preview and download serve the same 
 | Test file | Test functions |
 | --- | --- |
 | [`tests/test_planning_checks.py`](../tests/test_planning_checks.py) | **T1** `test_operational_access_only` |
-| [`tests/test_report_review.py`](../tests/test_report_review.py) | **T2** `test_coordinator_only_access_and_revocation`<br>**T3** `test_equal_count_replacement_and_repeated_checks`<br>**T4** `test_download_exact_snapshot_and_printable_content`<br>**T5** `test_reload_rotates_credentials_and_leave_only_ends_one_tab`<br>**T6** `test_access_ends_on_role_loss_logout_or_anonymisation`<br>**T7** `test_render_failure_rechecks_before_retry`<br>**T8** `test_long_schedule_uses_whole_activity_page_breaks`<br>**T9** `test_replacement_is_local_to_originating_flow` |
+| [`tests/test_report_review.py`](../tests/test_report_review.py) | **T2** `test_coordinator_only_access_and_revocation`<br>**T3** `test_equal_count_replacement_and_repeated_checks`<br>**T4** `test_download_exact_snapshot_and_printable_content`<br>**T5** `test_reload_rotates_credentials_and_leave_only_ends_one_tab`<br>**T6** `test_access_ends_on_role_loss_logout_or_anonymisation`<br>**T7** `test_render_failure_rechecks_before_retry`<br>**T8** `test_long_schedule_uses_whole_activity_page_breaks`<br>**T9** `test_replacement_is_local_to_originating_flow`<br>**T10** `test_pdf_uses_scheduled_copies`<br>**T12** `test_full_planning_after_publication` |
+| [`tests/test_browser.py`](../tests/test_browser.py) | **T11** `test_retry_download_keeps_original_pdf` |
 
 [Back to index](#user-story-implementation-index)
 
@@ -1608,7 +1601,7 @@ Display the full schedule using local start dates and selected filters. Restrict
 | Criterion | Coverage | Tests | Evidence and remaining checks |
 | --- | --- | --- |
 | **AC-01** See the full schedule | Partial | [T6](../tests/test_epic3.py#L368), [T7](../tests/test_epic3.py#L409), [T10](../tests/test_epic6.py#L46) | Covers activity details and team data in separate views. As an unassigned Volunteer, inspect multiple types, other occupants and unstaffed tasks together in full planning. |
-| **AC-02** See changes after publication | Missing | — | Generate a report, change staffing, replace someone and delete another occurrence. Reopen full planning and assert only current data appears. |
+| **AC-02** See changes after publication | Covered | [T20](../tests/test_report_review.py#L445) | Reopening full planning shows the replacement and one of three positions filled. The deleted activity disappears while the earlier PDF stays unchanged. |
 | **AC-03** Keep Volunteer access read-only | Covered | [T5](../tests/test_epic3.py#L302), [T1](../tests/test_assignments.py#L178), [T15](../tests/test_planning_checks.py#L150), [T17](../tests/test_report_review.py#L51) | Volunteer access is read-only across activity, assignment, validation and reporting paths. |
 | **AC-04** Apply cumulative permissions | Covered | [T7](../tests/test_epic3.py#L409), [T8](../tests/test_epic3.py#L436) | A Coordinator alone can manage the full schedule while an Administrator alone receives 403. |
 | **AC-05** Protect contact information | Partial | [T4](../tests/test_epic3.py#L214), [T13](../tests/test_planning_checks.py#L59) | Names appear in full planning and review hides email. Explicitly exclude other people’s addresses in the Volunteer full-schedule response. |
@@ -1631,7 +1624,7 @@ Display the full schedule using local start dates and selected filters. Restrict
 | [`tests/test_epic3.py`](../tests/test_epic3.py) | **T4** `test_us306_307_coverage`<br>**T5** `test_epic3_unauthorized_requests`<br>**T6** `test_us307_folded_summary_per_occurrence`<br>**T7** `test_ux307_scope_filters_and_totals`<br>**T8** `test_ux307_roles_and_full_coverage`<br>**T9** `test_ux307_initial_position` |
 | [`tests/test_epic6.py`](../tests/test_epic6.py) | **T10** `test_one_disclosure_per_occurrence_and_one_day_across_overnight_tasks`<br>**T11** `test_full_filters_restored_without_hiding_personal_work`<br>**T12** `test_empty_shortcut_opens_month_while_tab_restores_range` |
 | [`tests/test_planning_checks.py`](../tests/test_planning_checks.py) | **T13** `test_q504_badges_filter_and_summary`<br>**T14** `test_q503_filter_combinations_no_matches_and_empty_scope`<br>**T15** `test_operational_access_only`<br>**T16** `test_detail_permissions_and_failed_read` |
-| [`tests/test_report_review.py`](../tests/test_report_review.py) | **T17** `test_coordinator_only_access_and_revocation` |
+| [`tests/test_report_review.py`](../tests/test_report_review.py) | **T17** `test_coordinator_only_access_and_revocation`<br>**T20** `test_full_planning_after_publication` |
 | [`tests/test_setup.py`](../tests/test_setup.py) | **T18** `test_belgian_formats` |
 | [`tests/test_volunteers.py`](../tests/test_volunteers.py) | **T19** `test_assisted_planning` |
 

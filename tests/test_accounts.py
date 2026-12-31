@@ -7,7 +7,7 @@ from django.test import Client
 from django.utils import timezone
 
 from accounts.models import User, ResetLink
-from accounts.roles import roles, revoke, grant
+from accounts.roles import grant, permissions, revoke, roles
 from planning.models import Assignment
 
 pytestmark = pytest.mark.django_db
@@ -221,3 +221,105 @@ def test_us111_missing_fields(client):
     for field in ("email", "password"):
         assert response.context["form"].has_error(field, "required")
         assert page.count(f'id="id_{field}_error"') == 1
+
+
+# US-101 AC-04 — A Coordinator registering someone else uses the public validation rules
+# and keeps the original session even when the new account is created.
+def test_coordinator_registers_volunteer(client, person):
+    grant(person, "Coordinator")
+    client.force_login(person)
+    for field, value in (("name", person.name), ("email", person.email),
+                         ("email", "invalid"), ("password", "x")):
+        response = client.post("/register/", DATA | {field: value})
+        assert response.context["form"].has_error(field)
+    assert User.objects.count() == 1
+    assert client.post("/register/", DATA).url == "/overview/"
+    applicant = User.objects.exclude(pk=person.pk).get()
+    assert (applicant.name, applicant.email) == (DATA["name"], DATA["email"])
+    assert applicant.check_password(DATA["password"])
+    assert applicant.status == User.Status.PENDING and not roles(applicant)
+    assert client.get("/overview/").wsgi_request.user == person
+    assert roles(person) == ["Coordinator"]
+
+
+# US-102 AC-05 — Rejected identifiers remain reserved. A valid new application gets
+# its own pending review without reopening the rejected record.
+def test_reapply_after_rejection(client, admin):
+    assert client.post("/register/", DATA).url == "/"
+    old = User.objects.get(email=DATA["email"])
+    reviewer = Client()
+    reviewer.force_login(admin)
+    review = f"/registrations/{old.pk}/"
+    assert reviewer.post(review, {"decision": "reject"}).url == "/registrations/"
+    fresh = DATA | {"name": "José B", "email": "new@example.org"}
+    assert client.post("/register/", fresh).url == "/"
+    new = User.objects.get(email=fresh["email"])
+    old.refresh_from_db()
+    assert new.pk != old.pk and old.status == User.Status.REJECTED
+    assert new.status == User.Status.PENDING and not roles(new)
+    assert list(reviewer.get("/registrations/").context["people"]) == [new]
+
+
+# US-104 — Submit the signed preview so grants exercise the administrator's confirmation flow.
+def confirm_role_addition(client, target, role):
+    base = f"/users/{target.pk}/"
+    path = base + f"add/{role}/"
+    preview = client.get(path).context["preview"]
+    assert client.post(path, {"preview": preview}).url == base
+    target.refresh_from_db()
+
+
+# US-104 AC-02 — Combining administrative and coordination rights leaves self-service closed.
+def test_administrator_and_coordinator_are_independent(client, admin, person):
+    grant(person, "Coordinator")
+    client.force_login(admin)
+    confirm_role_addition(client, person, "Administrator")
+    assert set(roles(person)) == {"Administrator", "Coordinator"}
+    assert permissions(person) == {"manage_accounts", "assist", "directory", "schedule"}
+    client.force_login(person)
+    assert client.get("/users/").status_code == 200
+    assert client.get("/profile/").status_code == 403
+    assert client.get("/personal/tasks/").status_code == 403
+
+
+# US-104 AC-04 — The sole administrator can add either role without losing prior access.
+@pytest.mark.parametrize("role, capability", [("Volunteer", "personal"), ("Coordinator", "assist")])
+def test_sole_administrator_adds_own_role(client, admin, role, capability):
+    client.force_login(admin)
+    before = permissions(admin)
+    assert capability not in before
+    confirm_role_addition(client, admin, role)
+    assert User.objects.get() == admin
+    assert set(roles(admin)) == {"Administrator", role}
+    assert permissions(admin) == before | {capability, "schedule"}
+    response = client.get("/users/")
+    assert response.status_code == 200 and response.wsgi_request.user == admin
+
+
+# US-105 AC-07 — Follow the cancel link for self and another account. Check persisted
+# settings and placement identity as well as permissions after leaving the preview.
+@pytest.mark.parametrize("own_account", [True, False])
+def test_cancel_role_removal(client, admin, person, task, own_account):
+    target = admin if own_account else person
+    grant(target, "Volunteer")
+    profile = target.volunteer
+    profile.tasks.add(task.definition)
+    day = timezone.localdate(task.activity.start)
+    profile.availability.dates.create(date=day)
+    month = day.replace(day=1)
+    profile.availability.limits.create(month=month, days=4)
+    assignment = Assignment.objects.create(volunteer=profile, task=task)
+    before = roles(target), permissions(target)
+    client.force_login(admin)
+    base = f"/users/{target.pk}/"
+    preview = client.get(base + "remove/Volunteer/")
+    assert f'<a href="{base}">Annuleren</a>' in html(preview)
+    assert client.get(base).status_code == 200
+    target.refresh_from_db()
+    assert (roles(target), permissions(target)) == before
+    assert target.volunteer == profile
+    assert profile.tasks.get() == task.definition
+    assert profile.availability.dates.get().date == day
+    limit = profile.availability.limits.get()
+    assert (limit.month, limit.days) == (month, 4)
+    assert Assignment.objects.get(volunteer=profile, task=task) == assignment
