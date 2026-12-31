@@ -17,6 +17,13 @@ Implement the project specifications and technical architecture incrementally. T
 - Verify story IDs against `docs/specs/05 User stories/` and check callers for dependencies. If no user story applies, explain the technical purpose without inventing a reference.
 - Before delivery, check that comments and story lists still match the code. Update shared functions' references whenever a story starts or stops depending on them, even if their implementation stays the same.
 
+## Maintain the user story index
+
+- Keep [the user story implementation index](docs/user-story-index.md) in sync with the code and tests in the same change. Check it whenever you add, move, rename, delete or change code, tests or story dependencies.
+- Use the IDs, titles and status in `docs/specs/05 User stories/`. Keep one linked entry per story and update the navigation table. Retain retired stories with their status, replacement references and any surviving tests. Identify unimplemented stories and gaps in test coverage explicitly.
+- Trace each affected path from its entry point through shared helpers, templates and browser scripts. Update every dependent story, including those outside the current epic. Keep the shared code section, file links, qualified function and method names, and test names consistent with the code comments and actual callers.
+- Before delivery, verify that links resolve, named symbols exist and each listed test belongs to the indicated file. Compare the test lists with `python -m pytest --collect-only -q`, listing parameterized functions once per relevant story. Remove stale references and check that newly collected tests are mapped to the behavior they exercise.
+
 ## Questions and remarks
 
 When information is missing, ambiguous or contradictory, check the project files and existing decisions first. Record unresolved items in [the question log](docs/questions.md). Include the source, the question or observation, and what depends on it. Reuse an existing entry when appropriate.
