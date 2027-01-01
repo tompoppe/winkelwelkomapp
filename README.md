@@ -4,7 +4,21 @@ Local development setup for the Dutch-language Django application. Epic 1 covers
 
 ## Install on macOS
 
-Use Git and CPython 3.13 with SQLite support (tested on Apple Silicon with 3.13.11). From the repository root, run the following once per checkout.
+Use Git and CPython 3.13 with SQLite support (tested on Apple Silicon with 3.13.11). Start in the repository root. A clean checkout can still reuse an existing database if the data directory already exists.
+
+By default, SQLite lives in a sibling folder named after the checkout with `db` appended. For `~/gits/winkelwelkomapp`, the file is `~/gits/winkelwelkomappdb/db.sqlite3`. The Django secret remains in `~/.local/share/winkelwelkom/dev/secret.key`.
+
+For a separate installation, choose an empty, private directory outside Git and cloud sync. Set the override before the first migration, for example
+
+```sh
+export WINKELWELKOM_DATA_DIR="$HOME/.local/share/winkelwelkom/validation"
+```
+
+With this override, Django stores both `db.sqlite3` and `secret.key` in the chosen directory. Keep the same setting for all commands, including server startup. If you use IntelliJ, set the same absolute path in the run configuration’s environment variables.
+
+Use synthetic data only. Registration and recovery are public. The overview requires approval and an assigned role.
+
+Run these commands in the same terminal.
 
 ```sh
 python3.13 -m venv .venv
@@ -29,7 +43,7 @@ On a new database, the `python src/manage.py migrate` command above automaticall
 | Goederen Transport | Chauffeur (1), Bijrijder (1) | 2 |
 | Winkel Onderhoud | Poetsen (1), Rekken bijvullen (1) | 2 |
 
-These are templates. When a Coordinator schedules an activity, Django copies its tasks and staffing requirements into that occurrence. The migration leaves the schedule empty and assigns no volunteers. Follow [Initialise Epic 1](#initialise-epic-1) to create the first Administrator.
+These are templates. When a Coordinator schedules an activity, Django copies its tasks and staffing requirements into that occurrence. The migration leaves the schedule empty and assigns no volunteers. Create the first Administrator in the next step.
 
 To verify provisioning, run the following commands in the same environment you used for installation.
 
@@ -46,6 +60,18 @@ PY
 
 Look for `[X] 0002_defaults` in the migration list. On a fresh database, the second command prints seven activity, task and staffing combinations matching the table. Django records the migration once per database. Running `migrate` again preserves local changes and does not restore deleted defaults.
 
+### Create the first Administrator
+
+Migrations create the **Administrator**, **Coordinator** and **Volunteer** roles. A fresh database has no user accounts.
+
+Run this command once per new database. Substitute the authorised name and address for the example below.
+
+```sh
+python src/manage.py bootstrap_admin --name "Test Beheerder" --email beheerder@example.org
+```
+
+Save the generated password privately. The command prints it once and refuses to run when an Administrator already exists.
+
 ## Run locally
 
 ```sh
@@ -53,11 +79,15 @@ source .venv/bin/activate
 python src/manage.py runserver 127.0.0.1:8010
 ```
 
-Open [Winkel Welkom](http://127.0.0.1:8010/). Stop with Ctrl+C. The settings enable debug mode for local development only. Keep the server on loopback.
+Open [Winkel Welkom](http://127.0.0.1:8010/). If port 8010 is already in use, choose a free port, for example `python src/manage.py runserver 127.0.0.1:8011`, and open [the matching address](http://127.0.0.1:8011/). Stop with Ctrl+C. The settings enable debug mode for local development only. Keep the server on loopback.
 
-By default, SQLite lives in a sibling folder named after the checkout with `db` appended. For `~/gits/winkelwelkomapp`, the file is `~/gits/winkelwelkomappdb/db.sqlite3`. The Django secret remains in `~/.local/share/winkelwelkom/dev/secret.key`.
+Sign in with the email address from `bootstrap_admin` and the generated password. Open **Beheer → Registraties beoordelen** to approve registrations. To schedule activities, open **Beheer**, select the account that will manage planning and choose **Coördinator toevoegen**. Confirm with **Rol toevoegen**. The first Administrator can add this role to their own account.
 
-To override both locations for a validation run, set `export WINKELWELKOM_DATA_DIR="$HOME/.local/share/winkelwelkom/validation"` before migrating and running. Use a private local directory outside Git and cloud sync. Use synthetic data only. Registration and recovery are public. The overview requires approval and an assigned role.
+To check the templates in the application, open **Planning → Activiteit toevoegen** as a Coordinator, choose an activity type and select **Taken bekijken**. Compare the displayed tasks and staffing with the [default catalogue](#default-activity-provisioning). You can cancel without scheduling an activity.
+
+Use **Wachtwoord vergeten?** for recovery. Open the latest local `.eml` in `~/.local/share/winkelwelkom/dev/outbox/` (or `outbox/` under the data override) when using offline delivery. JavaScript transfers the single-use token from the link fragment to the reset form. Links expire after 24 hours. Request a new link after delivery failure.
+
+Volunteers manage their own data. Coordinators can select a Volunteer under **Gebruikers** and choose **Vrijwilliger helpen**. Server permissions apply on every request. Open protected tabs check for changes every two seconds and on focus.
 
 ## Planning and availability (Epics 3–6)
 
@@ -87,32 +117,18 @@ Use **Beheren** to reschedule one occurrence, change staffing per task or confir
 
 ## Epic 2
 
+Preserve the Django secret with the database because it protects reservations for anonymised identities. A pre-Epic 1 database containing unnamed accounts requires a reviewed name mapping before migration 0004 can proceed.
+
 Run `python src/manage.py migrate` when upgrading an Epic 1 checkout. Existing task definitions start with `retired=False`. Set `ActivityTaskDefinition.retired` to true to withdraw a task from eligibility choices and profiles. Existing eligibility references survive both retirement and deletion.
 
 Under **Mijn profiel**, **Beschikbaarheid** combines the calendar, monthly maximum and saved working-day comparison. Navigate months with the calendar arrows. Save or cancel the entire draft across months. Use **Taken** to edit eligibility. Both tabs offer **Naar overzicht**. Assistance uses the same editors and retains access to Planning. See the [profile layouts and screenshots](docs/specs/06%20UX%20requirements/Screen%20layouts/README.md#volunteer-data).
 
-## Initialise Epic 1
-
-Migrations create the three application roles and [default activity catalogue](#default-activity-provisioning) once per database. A pre-Epic 1 database containing unnamed accounts requires a reviewed name mapping before migration 0004 can proceed. Preserve the Django secret with the database because it protects reservations for anonymised identities.
-
-On a **new** database, create the first application Administrator once. Substitute the authorised name and address for the example below.
-
-```sh
-python src/manage.py bootstrap_admin --name "Test Beheerder" --email beheerder@example.org
-```
-
-Save the generated password privately. The command prints it once and refuses to run when an Administrator already exists. The Administrator can approve registrations under **Beheer → Registraties beoordelen** and then assign roles under **Gebruikers**.
-
-Use **Wachtwoord vergeten?** for recovery. Open the latest local `.eml` in `~/.local/share/winkelwelkom/dev/outbox/` (or `outbox/` under the data override) when using offline delivery. JavaScript transfers the single-use token from the link fragment to the reset form. Links expire after 24 hours. Request a new link after delivery failure.
-
-Reporting and configuration screens remain deferred. Current Volunteers manage their own data, and Coordinators can assist them through **Vrijwilligers**. Server permissions apply on every request. Open protected tabs check for changes every two seconds and on focus.
-
 ## IntelliJ IDEA
 
 1. Enable the Python plugin and open the repository root as a project.
-2. In Project Structure, select an existing Python SDK pointing to `.venv/bin/python` in this checkout. Assign it to the project and the `winkelwelkomapp` module.
+2. In Project Structure, add or select a Python SDK pointing to `.venv/bin/python` in this checkout. Assign it to the project and the `winkelwelkomapp` module.
 3. Mark `src` as Sources Root and `tests` as Test Sources Root. Select pytest as the test runner.
-4. Run **Winkel Welkom** from the shared configuration in `.run/`. If your module has a different name, select it in the configuration. The script is `src/manage.py`, the parameters are `runserver 127.0.0.1:8010`, and the working directory is the project root. Stop any previous instance first.
+4. Run **Winkel Welkom** from the shared configuration in `.run/`. If your module has a different name, select it in the configuration. The script is `src/manage.py`, the parameters are `runserver 127.0.0.1:8010`, and the working directory is the project root. If the port is in use, change the port in your local run configuration and open the matching address.
 
 ## Test email delivery
 
